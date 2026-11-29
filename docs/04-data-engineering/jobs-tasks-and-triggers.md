@@ -1,6 +1,6 @@
 # Lakeflow Jobs 태스크와 트리거
 
-> 기준일: 2026-11-09 · 근거: 공식 문서 · 수준: 200
+> 기준일: 2026-11-30 · 근거: 공식 문서 · 수준: 200
 
 ## 한눈에 보기
 
@@ -32,7 +32,7 @@ Lakeflow Jobs는 태스크 의존성 그래프, 실행 이력, 재시도, 알림
 | SQL | |
 | Pipeline | Database Table Sync pipeline, Ingestion pipeline 포함 |
 | SQL Alert | **Public Preview** |
-| Dashboards | |
+| Dashboard | |
 | Power BI | |
 | dbt | |
 | dbt platform | **Public Preview** |
@@ -60,7 +60,7 @@ Lakeflow Jobs는 태스크 의존성 그래프, 실행 이력, 재시도, 알림
 
 문서는 **여러 트리거(Multiple triggers)** 기능을 **Beta** 로 표기합니다. 릴리즈 노트는 2026-10-05에 "Use multiple triggers for Lakeflow Jobs (Beta)"를 발표했습니다. 잡 하나에 최대 5개 트리거를 두고 각각 독립적으로 일시 정지할 수 있습니다.
 
-문서는 Scheduled, Table update, File arrival, Model update, Job completion 트리거에 **SQL 조건(SQL condition)** 을 추가해 데이터가 준비됐을 때만 실행을 시작하게 하는 기능을 **Beta** 로 표기합니다. 트리거의 SQL 조건 확인이 오류로 실패하면 잡의 Failure 알림이 그 오류를 받습니다.
+문서는 Scheduled, Table update, File arrival, Model update, Job completion 트리거에 **SQL 조건(SQL condition)** 을 추가해 데이터가 준비됐을 때만 실행을 시작하게 하는 기능을 **Beta** 로 표기합니다. 트리거의 SQL 조건 확인이 오류로 실패하면 잡의 Failure 알림이 그 오류를 받습니다. 트리거의 SQL 조건(Beta)에서는 잡 파라미터(job parameters)도 쓸 수 있습니다.
 
 ### 트리거 제한
 
@@ -69,7 +69,7 @@ Lakeflow Jobs는 태스크 의존성 그래프, 실행 이력, 재시도, 알림
 - 여러 트리거 Beta 기간 동안 잡 하나당 최대 **5개** 트리거.
 - Continuous 트리거는 다른 트리거와 **함께 쓸 수 없습니다**.
 - 워크스페이스 전체에서 활성 트리거는 모든 잡과 트리거 종류를 합쳐 최대 **12,000개**. 일시 정지된 트리거는 이 한도에 포함되지 않습니다.
-- 기본적으로 잡 하나의 실행은 한 번에 하나만 활성화됩니다. 대부분의 트리거 종류에서 최대 동시 실행(max concurrency)을 넘는 실행은 건너뜁니다. Job completion 트리거는 다른 실행을 시작할 수 있을 때까지 준비된 완료를 보존합니다.
+- 기본적으로 잡 하나의 실행은 한 번에 하나만 활성화됩니다. 잡에 큐잉(queueing)이 꺼져 있으면, 대부분의 트리거 종류에서 최대 동시 실행(max concurrency)을 넘는 실행은 건너뜁니다. Job completion 트리거는 다른 실행을 시작할 수 있을 때까지 준비된 완료를 보존합니다.
 
 ## 어떻게 쓰는가
 
@@ -108,7 +108,7 @@ UI 경로는 다음과 같습니다. 워크스페이스 사이드바에서 **Job
 
 파일 도착 트리거의 제한입니다.
 
-- 새 파일만 트리거합니다. 같은 이름으로 덮어쓴 파일은 트리거하지 않습니다.
+- 새 파일만 트리거합니다. 같은 이름으로 덮어쓴 파일은 트리거하지 않습니다. 단, 저장 위치에 파일 이벤트가 켜져 있고 파일의 메타데이터가 롤링 보존 기간을 벗어난 경우는 예외입니다.
 - 경로에 외부 테이블, 카탈로그나 스키마의 관리형 위치, 와일드카드(`*`, `?`)는 포함할 수 없습니다.
 - 파일 이벤트를 켠 경우 파일 수 제한은 없지만, 불필요한 파일 업데이트가 많으면 트리거가 시간 초과될 수 있습니다. 메타데이터가 보존 기간을 넘어선 수정 파일은 새 도착으로 취급됩니다.
 - 파일 이벤트를 쓰지 않으면 해당 위치를 쓰는 잡은 워크스페이스당 최대 50개, 경로의 파일은 최대 10,000개입니다.
@@ -135,9 +135,9 @@ UI 경로는 다음과 같습니다. 워크스페이스 사이드바에서 **Job
 
 ## 주의사항
 
-- **파일 덮어쓰기**: 같은 이름으로 덮어쓴 파일은 파일 도착 트리거를 발생시키지 않습니다. 새 파일 이름 규칙을 쓰거나, 처리 방식을 맞추십시오.
+- **파일 덮어쓰기**: 같은 이름으로 덮어쓴 파일은 파일 도착 트리거를 발생시키지 않습니다(파일 이벤트가 켜진 위치에서 메타데이터가 롤링 보존 기간을 벗어난 경우 제외). 새 파일 이름 규칙을 쓰거나, 처리 방식을 맞추십시오.
 - **스케줄 지연**: 정확한 초 단위 시작이 필요하면 스케줄러를 쓰지 마십시오.
-- **동시 실행**: 기본 설정에서 실행이 겹치면 대부분의 트리거에서 새 실행은 건너뜁니다(Job completion 트리거는 준비된 완료를 보존). 겹침을 허용하려면 최대 동시 실행 값을 바꿔야 하며, 그 전에 태스크가 동시 실행을 견딜 수 있는지 확인하십시오.
+- **동시 실행**: 큐잉이 꺼진 잡에서 실행이 겹치면 대부분의 트리거에서 새 실행은 건너뜁니다(Job completion 트리거는 준비된 완료를 보존). 겹침을 허용하려면 최대 동시 실행 값을 바꿔야 하며, 그 전에 태스크가 동시 실행을 견딜 수 있는지 확인하십시오.
 - **Continuous와 재시도**: Continuous 잡은 재시도가 지수 백오프로 자동 적용된다고 문서가 설명합니다. 자세한 내용은 [재시도·알림·Repair run](jobs-retries-notifications-repair.md) 참고.
 - **트리거 한도**: 활성 트리거 12,000개 한도는 워크스페이스 전체 기준입니다. 많은 잡을 같은 방식으로 만들면 한도에 가까워질 수 있습니다.
 
@@ -155,3 +155,4 @@ UI 경로는 다음과 같습니다. 워크스페이스 사이드바에서 **Job
 - [Release notes, 2026년 11월: AI Function tasks for jobs (Beta)](https://docs.databricks.com/aws/en/release-notes/product/2026/november#ai-function-tasks-for-jobs-beta)
 - [Release notes, 2026년 11월: Trigger Lakeflow Jobs when upstream jobs complete (Beta)](https://docs.databricks.com/aws/en/release-notes/product/2026/november#trigger-lakeflow-jobs-when-upstream-jobs-complete-beta)
 - [Job notifications](https://docs.databricks.com/aws/en/jobs/notifications)
+- [Configure job parameters](https://docs.databricks.com/aws/en/jobs/job-parameters)

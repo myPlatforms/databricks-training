@@ -1,6 +1,6 @@
 # Structured Streaming 기초
 
-> 기준일: 2026-11-17 · 근거: 공식 문서 · 수준: 300
+> 기준일: 2026-11-30 · 근거: 공식 문서 · 수준: 300
 
 ## 한눈에 보기
 
@@ -31,7 +31,7 @@ Structured Streaming은 Apache Spark의 스트리밍 엔진입니다. 공식 문
 
 | 트리거 | Python 문법 (문서) | 동작 |
 |---|---|---|
-| 기본값 (지정 없음) | 없음 | 일반 목적 스트리밍. 문서는 3~5초 지연을 설명 |
+| 기본값 (지정 없음) | 없음 | 일반 목적 스트리밍. 간격 0ms인 `processingTime` 트리거와 같음. 각 마이크로배치가 이전 배치가 끝나자마자 시작하므로 지연은 마이크로배치 처리 시간에 달림 |
 | 고정 간격 | `.trigger(processingTime='10 seconds')` | 지정한 간격마다 마이크로배치 실행. 비용과 성능의 균형 |
 | 사용 가능한 데이터 전부 | `.trigger(availableNow=True)` | 트리거 시점에 쌓인 데이터를 모두 처리한 뒤 종료 |
 | 실시간 모드 | `.trigger(realTime='5 minutes')` | 서브 초 단위 지연이 필요한 운영 워크로드 |
@@ -97,6 +97,8 @@ from pyspark.sql.functions import window
 - `groupBy()`와 `window()`에서는 컬럼을 **이름으로** 참조해 이벤트 시간 표시를 유지하라고 문서가 설명합니다.
 - 문서는 Python과 Scala 문법만 보여 줍니다. SQL 형태는 이 페이지에서 확인하지 못했습니다.
 
+> **참고** Databricks Runtime 19부터 실시간 모드의 새 스트리밍 쿼리는 실시간 워터마크 전파(real-time watermark propagation)를 기본으로 씁니다. 상태 저장 연산자가 배치 안에서 이벤트 시간 워터마크를 전진시키므로, 늦은 이벤트가 현재 워터마크로 걸러지고 상태가 이전보다 빨리 제거됩니다. 기존 체크포인트에서 재시작한 쿼리는 원래 동작을 유지합니다. 새 쿼리에서 이전 동작을 유지하려면 시작 전에 `spark.databricks.streaming.realTimeMode.realTimeWatermark.enabled`를 `false`로 설정합니다.
+
 **트레이드오프**: 워터마크가 짧으면 지연이 줄고 상태가 작아지지만 늦은 데이터를 덜 받아들입니다. 길면 늦은 데이터를 더 받아들이지만 상태가 커지고 결과 출력이 늦어집니다.
 
 ### 출력 모드
@@ -128,7 +130,7 @@ from pyspark.sql.functions import window
 
 이 예시는 `trigger(availableNow=True)`를 쓰므로 실행 후 종료합니다. 상시 실행이 필요하면 트리거를 바꾸거나 생략하고, 운영에서는 Lakeflow 파이프라인이나 Jobs를 쓰는 편이 관리하기 쉽습니다([스트리밍 테이블과 구체화된 뷰](pipelines-streaming-tables-and-mvs.md), [Lakeflow Jobs 태스크와 트리거](jobs-tasks-and-triggers.md) 참고).
 
-> **참고** Structured Streaming에서 Lakebase로 쓸 때 병합 전략(merge strategies)으로 upsert가 개별 컬럼을 갱신하는 방식을 정할 수 있습니다. 첫 값 또는 마지막 값 유지, null 무시, 정렬 컬럼 기준 값 선택이 가능하며 Databricks Runtime 19 이상이 필요합니다.
+> **참고** Structured Streaming의 네이티브 Lakebase 싱크는 GA이며, 마이크로 배치와 실시간 모드에서 같은 커넥터로 동작한다고 Databricks 블로그가 발표했습니다. Lakebase로 쓸 때 병합 전략(merge strategies)으로 upsert가 개별 컬럼을 갱신하는 방식을 정할 수 있습니다. 첫 값 또는 마지막 값 유지, null 무시, 정렬 컬럼 기준 값 선택이 가능하며 Databricks Runtime 19 이상이 필요합니다.
 
 ## 트레이드오프
 
@@ -161,3 +163,5 @@ from pyspark.sql.functions import window
 - [Introducing Apache Spark 4.3, now available in Databricks Runtime 19 (Databricks 블로그)](https://www.databricks.com/blog/introducing-apache-spark-43-now-available-databricks-runtime-19)
 - [Real-time mode reference](https://docs.databricks.com/aws/en/structured-streaming/real-time/reference)
 - [Control Lakebase sink upserts with merge strategies (릴리즈 노트, 2026년 11월)](https://docs.databricks.com/aws/en/release-notes/product/2026/november#control-lakebase-sink-upserts-with-merge-strategies)
+- [Databricks Runtime 19 릴리즈 노트 (2026-11-16)](https://docs.databricks.com/aws/en/release-notes/runtime/19#databricks-runtime-19-november-16-2026)
+- [Announcing General Availability of the native Lakebase Postgres sink for Spark Structured Streaming (Databricks 블로그)](https://www.databricks.com/blog/announcing-general-availability-native-lakebase-postgres-sink-spark-structured-streaming)

@@ -1,6 +1,6 @@
 # 피처 스토어
 
-> 기준일: 2026-10-28 · 근거: 공식 문서 · 수준: 300
+> 기준일: 2026-11-30 · 근거: 공식 문서 · 수준: 300
 
 Databricks 피처 스토어(Databricks Feature Store)는 모델 학습과 서빙에 쓰는 피처(feature)를 Unity Catalog에 등록하고, 같은 정의를 학습과 실시간 서빙에서 재사용하게 하는 기능입니다. 피처를 담는 기본 단위는 **피처 테이블(Feature Table)** 이며, 문서는 신규 작업에 **피처 뷰(Feature View)** 를 권장합니다. 실시간 조회용 저장소는 **Databricks Online Feature Stores** 로, Lakebase 기반입니다.
 
@@ -84,7 +84,7 @@ fe.log_model(
 
 ### 3. 피처 뷰 정의 (개념 예제)
 
-피처 뷰는 원본 테이블, 엔터티(키), 타임스탬프 컬럼, 집계 함수를 정의합니다. 문서는 대부분의 단일 단계 배치 피처를 피처 뷰가 네이티브로 처리한다고 설명합니다. 교차 테이블 조인, 다단계 집계, 지원되지 않는 집계는 선언형 파이프라인(Spark Declarative Pipelines)으로 Delta 테이블에 쓰는 방법을 권장합니다.
+피처 뷰는 원본 테이블, 엔터티(키), 타임스탬프 컬럼, 집계 함수를 정의합니다. 문서는 대부분의 단일 단계 배치 피처를 피처 뷰가 네이티브로 처리한다고 설명합니다. 교차 테이블 조인, 다단계 집계, 지원 목록에 없는 집계 함수는 Lakeflow pipeline으로 처리하고, 파이프라인 출력 테이블에 `SdpSource`로 피처 뷰를 정의해 작업을 나누는 방법을 권장합니다. 이 경우 Feature Store가 구체화 전마다 파이프라인을 실행하고 구체화 일정과 백필을 관리합니다. 파이프라인을 직접 스케줄링한다면 출력 테이블에 `DeltaTableSource`를 씁니다.
 
 ```python
 latest_amount = fe.create_feature(
@@ -174,13 +174,13 @@ fe.delete_online_store(name="my-online-store")
 | 항목 | 내용 (원문) |
 |---|---|
 | 게시 가능 상태 | 온라인 스토어가 `AVAILABLE`이어야 게시할 수 있다 |
-| 읽기 복제본 | 생성·업데이트 시 `read_replica_count`로 설정. 최대 3개(기본 인스턴스 포함 4개 컴퓨트). 고가용성을 끄면 연결된 엔드포인트를 재시작할 때까지 깨진다 |
+| 읽기 복제본 | `fe.create_online_store`로 만든 온라인 스토어에서만 `read_replica_count`로 설정. 최대 3개(기본 인스턴스 포함 4개 컴퓨트). Lakebase UI나 Lakebase Projects API로 만든 프로젝트는 Lakebase UI 또는 API에서 읽기 복제본과 고가용성을 설정한다. 고가용성을 끄면 연결된 엔드포인트를 재시작할 때까지 깨진다 |
 | 지원 테이블 | Unity Catalog 피처 테이블만 지원 |
 | 게시 시 미지원 인자 | `filter_condition`, `checkpoint_location`, `mode`, `trigger`, `features` |
 | 같은 피처 테이블의 여러 온라인 테이블 | 특정 온라인 테이블을 지정할 수 없고, 엔드포인트는 생성 시각이 가장 오래된 온라인 테이블을 쓴다 |
 | 이름 규칙 | 온라인 테이블의 카탈로그 이름은 Lakebase 데이터베이스 이름과 같아야 한다. 아니면 서빙 엔드포인트 배포가 실패한다 |
-| Lakebase 자동 확장 인스턴스 | API나 UI로 만든 인스턴스는 `creator`, `read_replica_count`, `capacity`를 업데이트할 수 없다 |
-| 다중 스토어 조회 | Lakebase 자동 확장 인스턴스에서 여러 온라인 스토어의 피처를 조회하는 새 엔드포인트는 만들 수 없다. 기존 엔드포인트는 계속 동작한다 |
+| Lakebase UI·Projects API로 만든 프로젝트 | `fe.update_online_store`가 이런 프로젝트 기반 온라인 스토어를 지원하지 않는다. 변경은 Lakebase에서 한다 |
+| 다중 스토어 조회 | Lakebase 프로젝트에서 여러 온라인 스토어의 피처를 조회하는 새 엔드포인트는 만들 수 없다. 기존 엔드포인트는 계속 동작한다 |
 | 스케일 투 제로 | Lakebase 스케일 투 제로는 지원되지 않는다 |
 
 ### 온라인 스토어 비용 구조

@@ -1,6 +1,6 @@
 # AI/BI 개요와 제품 구분
 
-> 기준일: 2026-10-29 · 근거: 공식 문서 · 수준: 100
+> 기준일: 2026-11-30 · 근거: 공식 문서 · 수준: 100
 
 ## 한눈에 보기
 
@@ -88,12 +88,12 @@ AI/BI를 쓰는 사용자는 **엔타이틀먼트**(entitlement, 워크스페이
 | 사용자 유형 | 할 수 있는 일 | 근거 |
 |---|---|---|
 | Databricks SQL access 엔타이틀먼트 보유자 | 대시보드와 Genie Agent를 만들 수 있음. 대시보드·Genie Agent를 보고 편집하고 관리할 권한 부여 가능 | AI/BI 관리 가이드 |
-| Consumer access 엔타이틀먼트 보유자 | 공유된 게시 대시보드, Genie Agent, Databricks Apps를 보고 대화. 접근 화면은 Genie One | Consumer access 문서 |
-| 계정 사용자(Account user) | 공유 데이터 권한으로 게시된 대시보드를 봄. 워크스페이스 추가와 컴퓨트 접근은 필요 없음 | AI/BI 관리 가이드 |
+| Consumer access 엔타이틀먼트 보유자 | 워크스페이스 수준 Genie One과 Lakeflow Designer에 접근. 이미 권한이 있는 대시보드, Genie Agent, Databricks Apps 등을 씀. 권한이 허용하는 범위에서 워크스페이스 리소스를 읽고 쓰고 새로 만들 수 있음(Beta) | Consumer access 문서 |
+| 계정 사용자(Account user) | 공유 데이터 권한으로 게시된 대시보드를 봄. 워크스페이스 추가와 컴퓨트 접근은 필요 없음. 자동 ID 관리나 계정 수준 SCIM으로 프로비저닝된 사용자는 워크스페이스 할당이나 엔타이틀먼트 없이 계정 수준 Genie One을 쓸 수 있음(GA). 접근 범위는 Unity Catalog 권한이 정함 | AI/BI 관리 가이드, AI/BI 릴리즈 노트 (2026) |
 
 Genie Agent와 상호작용하려면 사용자가 적절한 데이터 권한과 컴퓨트 권한을 가져야 하며, 이 권한은 워크스페이스 사용자에게만 부여할 수 있습니다. 계정 사용자는 공유된 게시 대시보드를 보는 용도로만 씁니다.
 
-> **참고** Consumer access 엔타이틀먼트를 가진 사용자는 새 객체를 만들 수 없습니다. 문서는 "Users with only consumer access cannot create new objects in the workspace."라고 명시합니다. Consumer access 사용자는 SQL 웨어하우스와 Query History를 볼 수 없다는 제약도 문서에 있습니다.
+> **참고** Consumer access 사용자의 워크스페이스 리소스 접근은 Beta입니다. 문서는 "Users with consumer access can read and write existing workspace resources and create new resources where their permissions allow."라고 설명합니다. Consumer access 자체는 추가 권한을 주지 않으며, 기존 ACL이 무엇을 열고 실행하고 저장할 수 있는지 정합니다. 따라서 users 그룹, 컴퓨트, 서비스 프린시펄, 잡에 부여된 권한을 먼저 점검하십시오. Consumer access 사용자는 SQL 웨어하우스와 Query History를 볼 수 없다는 제약도 문서에 있습니다.
 
 ## 4. 트레이드오프
 
@@ -132,3 +132,4 @@ Genie Agents의 답 일관성을 높이는 장치(인스트럭션, 신뢰 자산
 - [AI/BI 관리 가이드](https://docs.databricks.com/aws/en/ai-bi/admin/)
 - [Consumer access](https://docs.databricks.com/aws/en/ai-bi/consumers/)
 - [AI/BI 릴리즈 노트 (2026)](https://docs.databricks.com/aws/en/ai-bi/release-notes/2026)
+- [Account-only user access to Genie One (릴리즈 노트)](https://docs.databricks.com/aws/en/ai-bi/release-notes/2026#account-only-user-access-to-genie-one-is-generally-available)

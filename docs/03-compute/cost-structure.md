@@ -1,6 +1,6 @@
 # 비용 구조 비교
 
-> 기준일: 2026-10-29 · 근거: 공식 문서 · 수준: 300
+> 기준일: 2026-11-30 · 근거: 공식 문서 · 수준: 300
 
 이 페이지는 컴퓨트 유형별로 비용이 어떤 구성 요소로 나뉘어 청구되는지, 그리고 그 사용량을 `system.billing.usage` 로 어떻게 조회하는지를 다룹니다. 단가 숫자는 다루지 않습니다. 단가는 리전, 플랜, 계약에 따라 달라지므로 [Databricks 공식 가격 페이지](https://www.databricks.com/product/pricing)에서 확인하십시오. 이 페이지의 목적은 "같은 워크로드라도 어떤 항목이 청구되는가"를 이해하고, 청구 데이터를 직접 집계하는 것입니다. 계정 단위의 예산·태그·알림 운영은 [비용 관리](../12-security-operations/cost-management.md)에서, 청구 개념의 기초는 [청구 기초](../01-platform-overview/billing-basics.md)에서 다룹니다.
 
@@ -25,6 +25,8 @@
 | Pro·Classic SQL 웨어하우스 | 사용량 기준 DBU | 고객 AWS 계정에 별도 청구 (위치 설명에서 추론) | 컴퓨트 레이어가 고객 AWS 계정에 존재 |
 
 > **참고** "문서에서 명시 확인 못 함"은 서버리스 개요, 서버리스 사용량 모니터링, 청구 시스템 테이블 레퍼런스, 사용량 모니터링 개요 페이지가 서버리스 청구에 인프라 요금이 포함되는지 여부를 직접 설명하지 않았다는 뜻입니다. 서버리스 개요 페이지는 비용 추정 방법으로 "대표 워크로드를 실행해 벤치마크한 뒤 청구 시스템 테이블을 분석"할 것을 권장할 뿐입니다. 포함 여부는 공식 가격 페이지나 계약 문서에서 따로 확인하십시오. 이 장은 특정 클라우드의 서버리스 청구 구성을 단정하지 않습니다.
+
+> **참고** AWS에서는 2027년 1월 1일 이후부터, 서버리스 컴퓨트가 AWS PrivateLink 같은 사설 연결로 고객 리소스에 연결할 때의 시간당 private endpoint 사용량에 요금이 부과됩니다. 지금까지 Databricks가 부담하던 비용입니다. GB당 사설 연결, 공개 연결, 리전 간·인터넷 egress 등 나머지 AWS 서버리스 네트워킹 요금은 기존과 같이 청구됩니다.
 
 > **주의** Pro·Classic 행의 클라우드 청구 설명은 "컴퓨트가 고객 계정에서 실행된다"는 위치 설명에서 추론한 것입니다. 청구 세부 구조는 워크스페이스 청구 내역과 공식 가격 페이지로 확인하십시오.
 
@@ -157,6 +159,7 @@ WHERE usage.custom_tags [:key] = :value
 | 성능 모드를 바꾸면 비용이 달라지는가 | 서버리스 Job의 Standard 모드는 DBU를 적게 소비한다고 문서가 설명합니다 |
 | 같은 워크로드를 Photon으로 바꾸면 DBU가 어떻게 되는가 | DBU 소비율이 달라집니다. 실제 값은 가격 페이지와 측정으로 확인합니다 |
 | `system.billing.usage` 만으로 총비용을 알 수 있는가 | 아닙니다. DBU 사용량과 목록가 환산만 나옵니다. 클라우드 인프라 요금은 클라우드 청구 내역에 있습니다 |
+| 서버리스 자동 확장 크기를 제한할 수 있는가 | Serverless Compute Rate Limit(Beta)을 켜면 Spark executor 자동 확장 최대 크기를 지정한 자동화 컴퓨트 객체를 만들 수 있고, 이를 쓰는 잡·파이프라인마다 한도가 적용됩니다. 총 지출의 절대 상한은 아닙니다 |
 
 ## 5. 주의사항
 
@@ -182,3 +185,4 @@ WHERE usage.custom_tags [:key] = :value
 - [Photon (AWS)](https://docs.databricks.com/aws/en/compute/photon)
 - [High-level architecture (AWS)](https://docs.databricks.com/aws/en/getting-started/high-level-architecture)
 - [SQL warehouse 유형 (AWS)](https://docs.databricks.com/aws/en/compute/sql-warehouse/warehouse-types)
+- [What's coming? — AWS serverless networking charges](https://docs.databricks.com/aws/en/release-notes/whats-coming#upcoming-changes-to-aws-serverless-networking-charges)

@@ -1,6 +1,6 @@
 # 스트리밍 테이블과 구체화된 뷰
 
-> 기준일: 2026-11-17 · 근거: 공식 문서 · 수준: 200
+> 기준일: 2026-11-30 · 근거: 공식 문서 · 수준: 200
 
 ## 한눈에 보기
 
@@ -22,7 +22,7 @@ Lakeflow 파이프라인(Lakeflow pipelines)은 **무엇을 만들지** 만 선�
 
 | 개념 | 문서 정의 요약 | 기본 흐름 |
 |---|---|---|
-| 흐름(flow) | 쿼리와 (보통) 대상을 가진 단위. 배치로 또는 스트림으로 증분 실행. 파이프라인이 업데이트될 때마다 실행되어 증분으로 갱신하거나 원천을 전부 다시 처리 | 스트리밍 테이블과 구체화된 뷰마다 같은 이름의 append flow가 기본으로 생김 |
+| 흐름(flow) | 쿼리와 (보통) 대상을 가진 단위. 배치로 또는 스트림으로 증분 실행. 파이프라인이 업데이트될 때마다 실행되어 증분으로 갱신하거나 원천을 전부 다시 처리 | 스트리밍 테이블과 구체화된 뷰마다 같은 이름의 기본 흐름이 생김. 스트리밍 테이블의 기본 흐름은 append flow이고, 구체화된 뷰의 기본 흐름은 데이터를 배치로 처리 |
 | 스트리밍 테이블 | 증분 처리 기능이 추가된 Delta 테이블. 하나 이상의 흐름이 대상으로 삼을 수 있음 | 원천 행을 한 번만 처리하고 추가 |
 | 구체화된 뷰 | 쿼리 결과를 캐시한 객체. 조회할 때마다 재계산하는 일반 뷰와 달리 지정한 주기나 트리거로 갱신 | 가능한 경우 증분으로 갱신, 일부 변경은 전체 재계산 |
 
@@ -32,7 +32,7 @@ Lakeflow 파이프라인(Lakeflow pipelines)은 **무엇을 만들지** 만 선�
 
 | 유형 | 설명 | 상태 |
 |---|---|---|
-| Append flow | 가장 흔한 유형. 업데이트마다 새 원천 레코드를 대상에 추가. Structured Streaming의 append 모드와 같음. 하나의 대상에 여러 append flow 가능 | 문서에 상태 라벨 없음 |
+| Append flow | 가장 흔한 유형. 업데이트마다 새 원천 레코드를 대상에 추가. Structured Streaming의 append 모드를 씀. 단, 워터마크 없는 스트리밍 집계처럼 append 모드로 돌 수 없는 쿼리가 스트리밍 테이블에 쓰는 유일한 흐름이면 complete 모드로 실행. 하나의 대상에 여러 append flow 가능하며, 이때는 각 흐름이 append 모드를 지원해야 함 | 문서에 상태 라벨 없음 |
 | ONCE 플래그 | append flow에 붙여 "데이터를 한 번만 넣는" 배치 쿼리로 표시. 전체 새로 고침 전까지 다시 넣지 않음 | 문서에 상태 라벨 없음 |
 | AUTO CDC flow | 변경 데이터 캡처(CDC) 데이터를 반영. 이전 이름은 "apply changes". 하나의 스트리밍 테이블에 여러 AUTO CDC 흐름 가능 | 상세는 [Expectations와 AUTO CDC](pipelines-expectations-and-cdc.md) 참고 |
 | Update flow | 전역 비워터마크 스트리밍 집계를 싱크로 출력. 각 배치에서 바뀐 레코드만 출력 | **Public Preview**. Python에서만 사용 가능 |
@@ -74,7 +74,7 @@ SELECT * FROM STREAM read_files("/databricks-datasets/retail-org/customers/*", f
 `CREATE OR REFRESH STREAMING TABLE`의 전체 문법은 다음 절을 가집니다. 문서가 제시한 구조입니다.
 
 - 컬럼 목록(`table_specification`): 컬럼 이름과 타입, `COMMENT`, `GENERATED ALWAYS AS (expr)`
-- 테이블 절: `PARTITIONED BY`, `CLUSTER BY`, `TBLPROPERTIES`, `LOCATION`
+- 테이블 절: `PARTITIONED BY`, `CLUSTER BY`, `TBLPROPERTIES`, `LOCATION`(Hive 메타스토어에 게시할 때만 사용. Unity Catalog에서는 위치가 자동으로 관리됨)
 - 원천: `AS query`. 문서는 "This query must be a streaming query."라고 명시
 
 ### 스트리밍 테이블 (Python)
@@ -138,7 +138,7 @@ CREATE OR REPLACE MATERIALIZED VIEW regional_sales
 
 | 항목 | 스트리밍 테이블 | 구체화된 뷰 |
 |---|---|---|
-| 증분 방식 | 새 행만 추가 | 가능한 경우 증분, 일부 변경은 전체 재계산 |
+| 증분 방식 | 새 행만 추가 | 가능한 경우 증분, 일부 변경은 전체 재계산. 증분 갱신은 서버리스 컴퓨트가 필요하며, 클래식 컴퓨트에서는 업데이트마다 전체 재계산 |
 | 비용 | 원천 증가분만 처리 | 재계산 범위에 따라 비용 증가 |
 | 소유 | 하나의 파이프라인만 갱신 가능 | 파이프라인이 갱신 |
 | 복잡도 | 원천이 변하거나 삭제되면 `AUTO CDC`가 필요 | 쿼리 결과 중심 |

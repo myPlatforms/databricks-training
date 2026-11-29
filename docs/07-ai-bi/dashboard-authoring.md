@@ -1,6 +1,6 @@
 # 대시보드 작성: 데이터셋·위젯·필터·파라미터
 
-> 기준일: 2026-11-17 · 근거: 공식 문서 · 수준: 200
+> 기준일: 2026-11-30 · 근거: 공식 문서 · 수준: 200
 
 ## 한눈에 보기
 
@@ -104,6 +104,7 @@ FROM catalog.schema.metric_view(discount => :discount)
 - 실행 시점에 값을 대입하므로 **항상 쿼리를 다시 실행** 합니다.
 - 쿼리 안 어디에든 둘 수 있습니다. 조인 앞이나 서브쿼리 안도 가능합니다.
 - 필드 필터는 작은 데이터셋에서 브라우저 안에서 처리되므로 대개 더 빠릅니다.
+- SQL 데이터셋이나 로컬 메트릭 뷰 파라미터에 값 목록(value list)을 추가해, 뷰어가 고정된 순서의 값 중에서 고르게 할 수 있습니다(GA). **Parameter details** 대화상자의 **Value** 섹션에서 추가하며, 뷰어는 여전히 파라미터 타입에 맞는 다른 값을 입력할 수 있습니다.
 
 > **참고** 문서는 파라미터의 데이터 타입을 명시하지 않습니다. 파라미터 타입을 쓰기 전에 대상 기능 페이지에서 확인하십시오.
 
@@ -124,6 +125,7 @@ FROM catalog.schema.metric_view(discount => :discount)
 | 페이지당 위젯(시각화·필터·텍스트·이미지 포함) | 100 |
 | 드롭다운·다중 선택 필터의 고유 값 표시 | 100,000 |
 | 다중 선택 필터에 한 번에 붙여넣기 | 1,000 값 |
+| 파라미터 값 목록(value list)의 값 | 50 |
 | 대부분의 시각화(막대·선·영역·산점도·원형·히트맵 등) 렌더링 행 수 | 15,000 |
 | 테이블 시각화 렌더링 행 수 | 100,000 |
 | 작은 데이터셋 기준(브라우저에서 처리) | 100,000행 또는 100 MB 이하 |
@@ -192,3 +194,4 @@ FROM catalog.schema.metric_view(discount => :discount)
 - [메트릭 뷰 쿼리(Query metric views)](https://docs.databricks.com/aws/en/uc-semantics/metric-views/query)
 - [AI/BI 릴리즈 노트 (2026)](https://docs.databricks.com/aws/en/ai-bi/release-notes/2026)
 - [Dashboard relationships are now generally available (AI/BI 릴리즈 노트)](https://docs.databricks.com/aws/en/ai-bi/release-notes/2026#dashboard-relationships-are-now-generally-available)
+- [Value lists for AI/BI dashboard parameters are generally available (릴리즈 노트, 2026년 11월)](https://docs.databricks.com/aws/en/release-notes/product/2026/november#value-lists-for-aibi-dashboard-parameters-are-generally-available)

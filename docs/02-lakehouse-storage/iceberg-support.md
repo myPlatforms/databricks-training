@@ -1,6 +1,6 @@
 # Apache Iceberg 지원
 
-> 기준일: 2026-11-17 · 근거: 공식 문서 · 수준: 300
+> 기준일: 2026-11-30 · 근거: 공식 문서 · 수준: 300
 
 Apache Iceberg는 Delta Lake와 같은 오픈 테이블 포맷이지만, 여러 엔진이 같은 테이블을 읽고 쓰는 시나리오에 더 초점을 둔 포맷입니다. Databricks는 Unity Catalog 안에서 Iceberg 테이블을 **관리형(Managed)** 으로 만들 수 있고, Iceberg REST 카탈로그 API를 통해 외부 Iceberg 엔진이 접근하게 할 수 있습니다. 또한 Delta 테이블에 Iceberg 메타데이터를 덧붙여 Iceberg 클라이언트가 읽게 하는 방법도 있습니다. 이 페이지는 세 가지 경로를 구분하고, 외부 클라이언트가 할 수 있는 작업을 표로 정리합니다.
 
@@ -121,6 +121,8 @@ Iceberg v3 테이블의 주요 특징과 제한은 다음과 같습니다.
 ### 3.3 외부 Iceberg 클라이언트에서 쓰기 제약
 
 관리형 Iceberg 테이블에 외부 클라이언트가 쓸 때는 다음 제약을 지켜야 합니다.
+
+- 외부 클라이언트(예: Apache Spark)에서 관리형 Iceberg 테이블을 만들려면 주체에게 카탈로그의 `USE CATALOG`, 스키마의 `USE SCHEMA`와 `CREATE TABLE`을 부여합니다. `CREATE TABLE`에 `LOCATION`을 지정해도 Unity Catalog는 이를 무시하고 관리형 스토리지에 저장합니다. 새 테이블은 Iceberg format version 2이며, v3 테이블은 `TBLPROPERTIES ('format-version' = '3')`를 추가해 만듭니다.
 
 - 외부 클라이언트는 `UUID`, `Fixed(L)`, `TIME`, 필수 필드를 가진 중첩 `STRUCT` 타입으로 관리형 Iceberg 테이블을 만들 수 없습니다.
 - 외부 클라이언트는 스냅샷 만료(expire snapshots)나 고아 파일 제거(remove orphan files) 같은 테이블 유지보수를 실행할 수 없습니다.

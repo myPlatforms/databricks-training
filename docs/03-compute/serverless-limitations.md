@@ -1,6 +1,6 @@
 # 서버리스 제약과 지원 기능
 
-> 기준일: 2026-11-09 · 근거: 공식 문서 · 수준: 300
+> 기준일: 2026-11-30 · 근거: 공식 문서 · 수준: 300
 
 서버리스 컴퓨트는 편리한 만큼 클래식 컴퓨트와 다른 제약이 있습니다. 같은 노트북 코드라도 서버리스에서 실패하거나 결과가 달라질 수 있습니다. 이 페이지는 공식 서버리스 제약 목록을 영역별로 정리하고, DataFrame 캐싱(Public Preview)과 데이터 소스 지원 범위를 다룹니다. 옮기기 전에 이 목록을 먼저 대조하는 것을 권장합니다.
 
@@ -81,7 +81,9 @@ df = spark.read.csv("/Volumes/main/raw/landing/orders.csv", header=True)
 | `Trigger.Continuous(interval)` | 지원하지 않음 |
 | 기본 트리거 `Trigger.ProcessingTime("0 seconds")` | 지원하지 않음. 지원되는 트리거를 명시적으로 지정해야 합니다 |
 
-지원하지 않는 트리거를 쓰면 `INFINITE_STREAMING_TRIGGER_NOT_SUPPORTED` 오류가 납니다. 파이프라인의 처리 모드(processing mode)는 이 트리거 제한에서 예외입니다. 문서는 Lakeflow 파이프라인 처리 모드는 트리거 제한과 무관하다고 설명합니다.
+지원하지 않는 트리거를 쓰면 `INFINITE_STREAMING_TRIGGER_NOT_SUPPORTED` 오류가 납니다.
+
+> **참고** Real-Time Mode 트리거도 서버리스 노트북과 Job에서는 실행되지 않습니다. Databricks 블로그는 Real-Time Mode가 클래식 컴퓨트와 Lakeflow Spark Declarative Pipelines(서버리스 파이프라인 포함)에서 실행된다고 설명합니다. 파이프라인의 처리 모드(processing mode)는 이 트리거 제한에서 예외입니다. 문서는 Lakeflow 파이프라인 처리 모드는 트리거 제한과 무관하다고 설명합니다.
 
 ```python
 # 서버리스 스트리밍: 지원되는 AvailableNow 트리거를 명시합니다.
@@ -196,7 +198,7 @@ orders.unpersist()    # 더 이상 필요 없으면 해제합니다
 
 커스텀 데이터 소스는 지원하지 않습니다. 외부 DB를 읽을 때는 Lakehouse Federation 경로를 씁니다.
 
-Hive SerDe 테이블은 지원하지 않습니다. `LOAD DATA`로 Hive SerDe 테이블에 적재하면 예외가 납니다. Hive 변수와 `${var}` 설정 참조도 지원하지 않으므로 `DECLARE VARIABLE`, `SET VARIABLE`, 세션 변수, 파라미터 마커, `IDENTIFIER` 절을 쓰십시오.
+Hive SerDe 테이블은 지원하지 않습니다. 단, Hive 메타스토어 연합(Hive metastore federation)으로 만든 외부 카탈로그에서 Parquet, ORC, Avro, JSON, text, RCFile SerDe를 쓰는 테이블을 읽는 것은 예외입니다. `LOAD DATA`로 Hive SerDe 테이블에 적재하면 예외가 납니다. Hive 변수와 `${var}` 설정 참조도 지원하지 않으므로 `DECLARE VARIABLE`, `SET VARIABLE`, 세션 변수, 파라미터 마커, `IDENTIFIER` 절을 쓰십시오.
 
 ## 5. 트레이드오프
 
@@ -223,3 +225,4 @@ Hive SerDe 테이블은 지원하지 않습니다. `LOAD DATA`로 Hive SerDe 테
 - [2026년 10월 릴리즈 노트 (AWS)](https://docs.databricks.com/aws/en/release-notes/product/2026/october)
 - [2026년 8월 릴리즈 노트 (AWS)](https://docs.databricks.com/aws/en/release-notes/product/2026/august)
 - [2026년 10월 릴리즈 노트: Serverless log delivery to Unity Catalog volumes (Beta)](https://docs.databricks.com/aws/en/release-notes/product/2026/october#serverless-log-delivery-to-unity-catalog-volumes-beta)
+- [What is Real-Time Mode? (Databricks 블로그)](https://www.databricks.com/blog/what-is-real-time-mode)

@@ -1,6 +1,6 @@
 # 비용 관리
 
-> 기준일: 2026-10-28 · 근거: 공식 문서 · 수준: 200
+> 기준일: 2026-11-30 · 근거: 공식 문서 · 수준: 200
 
 ## 한눈에 보기
 
@@ -64,14 +64,15 @@ Databricks는 청구 기록을 시스템 테이블로 제공하고, 태그와 �
 | 측정 단위 | USD, SKU 정가 기준. 플랫폼 부가 기능 포함. 크레딧과 할인은 반영하지 않음 |
 | 기본 범위 | 계정 전체 |
 | 범위 축소 | 워크스페이스, 리소스 유형(**All** 또는 **Unity Gateway**), 사용자 정의 리소스 태그 |
-| 임계값 | 예산당 공유 임계값 최대 4개. 각각 월별 금액을 고유하게 지정 |
-| 알림 수신자 | 임계값마다 별도 이메일 목록. 목록이 비어 있으면 메일은 안 가지만 계정 콘솔에서는 보임 |
+| 임계값 | 예산당 공유 임계값 최대 4개. 각각 월별 금액을 고유하게 지정. 공유 임계값은 월별만 지원 |
+| 알림 수신자 | 임계값마다 별도 이메일 목록(선택). 메일을 보내지 않아도 계정 콘솔에서 추적 가능 |
+| 웹훅 (Beta) | 임계값에 도달하면 계정 수준 알림 대상(notification destination)으로 웹훅 페이로드를 보냄. 계정 관리자가 Account-level Webhook Destinations 프리뷰를 켜야 함. 워크스페이스 수준 알림 대상은 예산에 쓸 수 없음 |
 | 수신자 자격 | Databricks 사용자가 아니어도 됨 |
 | 개수 한도 | 계정당 예산 최대 1,000개 |
 
-Unity Gateway 예산에는 추가 기능이 있습니다. 사용자별 임계값(Per-user spend threshold)을 기본값 하나로 두고, 사용자나 그룹별 재정의를 줄 수 있습니다. 여러 그룹에 속한 사용자는 가장 높은 임계값이 적용됩니다.
+Unity Gateway 예산에는 추가 기능이 있습니다. 사용자별 임계값(per-user threshold)으로 각 사용자의 Unity Gateway 지출을 추적합니다. 기본 일별 임계값과 기본 월별 임계값을 하나씩 둘 수 있으며, 일별은 UTC 기준 매일 00:00에, 월별은 매월 1일에 초기화됩니다. 문서는 일별 임계값을 월별보다 낮게 잡으라고 안내합니다. 사용자나 그룹별 재정의는 같은 기간의 기본값보다 높아야 하고, 그 기간의 기본 임계값이 있어야 추가할 수 있습니다. 여러 그룹에 속한 사용자는 기간별로 가장 높은 임계값이 적용됩니다.
 
-**차단**(Block usage)은 Unity Gateway 예산에서만 쓸 수 있습니다. 공유 임계값 중 하나에서만 차단할 수 있고, 반드시 가장 높은 임계값이어야 합니다. 문서는 차단이 근사치로 동작하며, 사용자가 한도에 도달하기 전에 막히거나 차단 적용 전에 지출이 한도를 넘을 수 있다고 설명합니다. 진행 중인 요청은 중단되지 않으며, 절대적 지출 상한을 보장하지 않습니다.
+**차단**(Block usage)은 Unity Gateway 예산에서만 쓸 수 있습니다. 사용자별 임계값의 차단은 사용자가 임계값에 도달하면 기간이 초기화될 때까지 Unity Gateway 요청을 막습니다. 공유 임계값 중 하나에서만 차단할 수 있고, 반드시 가장 높은 임계값이어야 합니다. 문서는 차단이 근사치로 동작하며, 사용자가 한도에 도달하기 전에 막히거나 차단 적용 전에 지출이 한도를 넘을 수 있다고 설명합니다. 진행 중인 요청은 중단되지 않으며, 절대적 지출 상한을 보장하지 않습니다.
 
 예산 알림 메일은 사용량보다 최대 24시간 늦을 수 있습니다. Unity Gateway 알림은 거의 실시간입니다. `system.billing.usage`는 몇 시간마다 갱신되므로, 같은 시점의 수치가 메일이나 상세 페이지와 다를 수 있습니다.
 
@@ -165,3 +166,4 @@ ORDER BY usage_month DESC, total_usage DESC;
 - [Monitor costs with system tables](https://docs.databricks.com/aws/en/admin/usage/system-tables)
 - [Billing system table](https://docs.databricks.com/aws/en/admin/system-tables/billing)
 - [Release notes, October 2026](https://docs.databricks.com/aws/en/release-notes/product/2026/october)
+- [Release notes, November 2026: Budget alerts can now trigger webhooks (Beta)](https://docs.databricks.com/aws/en/release-notes/product/2026/november#budget-alerts-can-now-trigger-webhooks-beta)
