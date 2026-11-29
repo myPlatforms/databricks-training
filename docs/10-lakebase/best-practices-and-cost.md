@@ -1,6 +1,6 @@
 # 베스트 프랙티스와 비용
 
-> 기준일: 2026-10-28 · 근거: 공식 문서 · 수준: 300
+> 기준일: 2026-11-30 · 근거: 공식 문서 · 수준: 300
 
 이 페이지는 Lakebase를 운영할 때 설정으로 바로 확인할 수 있는 기준과, 문서에 적힌 과금 구조를 정리합니다. 단가(가격)는 이 페이지에서 다루지 않습니다. 공식 pricing 페이지에서 단가를 확인하지 못했기 때문입니다(아래 "비용 확인 방법" 참조).
 
@@ -57,6 +57,7 @@
 
 - 브랜치당 읽기 복제본은 최대 6개입니다.
 - 분석이나 보고서 쿼리를 읽기 복제본으로 보내면 주 컴퓨트 부하를 줄일 수 있습니다. 문서는 수평 읽기 확장과 읽기 전용 접근 용도로 설명합니다.
+- Databricks 블로그에 따르면 Lakebase 읽기 복제본은 주 컴퓨트와 같은 스토리지를 읽는 별도 컴퓨트이므로 데이터 사본을 만들지 않습니다. 복제본마다 자동 확장 범위가 있어 주 컴퓨트와 독립적으로 크기가 바뀌고, 읽는 사용자가 없으면 스케일 투 제로로 일시 중지됩니다.
 - 읽기 전용 풀러 연결은 고가용성(HA) 엔드포인트에서 읽기 접근을 켠 경우에만 사용할 수 있다고 문서가 설명합니다.
 
 > **참고** 고가용성 구성의 보조 컴퓨트는 주 컴퓨트의 현재 CU보다 작게 줄일 수 없고, 스케일 투 제로도 쓸 수 없습니다(AWS 문서).
@@ -68,7 +69,7 @@
 | 토큰 갱신 | 새 연결마다 발급하거나 만료 전에 갱신 |
 | 재연결 | 유휴 24시간, 최대 연결 수명 3일을 전제로 지수 백오프 재시도 |
 | 풀링 | 네이티브 비밀번호 역할 + 내장 PgBouncer 풀러 (OAuth와는 배타) |
-| 세션 설정 | 트랜잭션 풀 모드에서는 `SET` 대신 `ALTER ROLE ... SET` |
+| 세션 설정 | 트랜잭션 풀 모드에서 세션 수준 `SET`은 서버 연결에 남아 같은 데이터베이스·역할로 접속한 다른 클라이언트에 넘어갈 수 있음. 한 트랜잭션에만 필요하면 `SET LOCAL`, 역할 기본값은 `ALTER ROLE ... SET` |
 | 장시간 작업 | 풀러 대신 직접 연결 |
 
 자세한 내용은 [연결과 인증](connect-and-auth.md)을 참조하십시오.
@@ -189,3 +190,4 @@
 - [Databricks 가격 (Lakebase 항목)](https://www.databricks.com/product/pricing/lakebase)
 - [Serverless usage policies (AWS)](https://docs.databricks.com/aws/en/admin/usage/budget-policies)
 - [Custom tags (AWS)](https://docs.databricks.com/aws/en/admin/account-settings/usage-detail-tags)
+- [Rethinking read replicas in the lakebase architecture (Databricks 블로그)](https://www.databricks.com/blog/rethinking-read-replicas-lakebase-architecture)

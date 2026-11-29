@@ -1,6 +1,6 @@
 # Model Serving 커스텀 모델
 
-> 기준일: 2026-10-28 · 근거: 공식 문서 · 수준: 200
+> 기준일: 2026-11-30 · 근거: 공식 문서 · 수준: 200
 
 Model Serving은 등록된 모델을 REST 엔드포인트로 노출하는 관리형 서빙 기능입니다. 이 페이지는 **커스텀 모델**(MLflow 형식의 Python 모델)의 엔드포인트를 다룹니다. Foundation Model APIs와 외부 모델은 [Foundation Model APIs](foundation-model-apis.md)에서, 게이트웨이 거버넌스는 [Unity Gateway](unity-gateway.md)에서 다룹니다.
 
@@ -130,7 +130,7 @@ databricks permissions get serving-endpoints <endpoint-id>
 | 설정 | 문서 원문의 설명 |
 |---|---|
 | `workload_size` | 워크로드 크기. 예시 응답에 등장하며 UI에서는 Small, Medium, Large로 고른다 |
-| 동시성 | 최소·최대 provisioned concurrency가 있으며 값은 4의 배수여야 한다 |
+| 동시성 | 최소·최대 provisioned concurrency가 있으며 값은 4의 배수여야 한다. 리소스 한도 문서 기준 provisioned concurrency는 엔드포인트·모델당 1024, 워크스페이스당 4096 |
 | GPU 워크로드 유형 | `GPU_SMALL`, `GPU_MEDIUM`, `MULTIGPU_MEDIUM`, `GPU_MEDIUM_8` |
 | CPU 워크로드 유형 | `CPU_MEDIUM`, `CPU_LARGE`. 메모리가 큰 CPU 모델용 |
 | 스케일 투 제로 | `scale_to_zero_enabled`로 켠다. 문서는 운영 엔드포인트에 권장하지 않는다고 설명 |
@@ -159,3 +159,4 @@ databricks permissions get serving-endpoints <endpoint-id>
 - [Create and manage serving endpoints](https://docs.databricks.com/aws/en/machine-learning/model-serving/create-manage-serving-endpoints/)
 - [Manage serving endpoints](https://docs.databricks.com/aws/en/machine-learning/model-serving/manage-serving-endpoints/)
 - [Unity Catalog의 모델 (권한 요건)](https://docs.databricks.com/aws/en/machine-learning/manage-model-lifecycle/)
+- [Resource limits](https://docs.databricks.com/aws/en/resources/limits)

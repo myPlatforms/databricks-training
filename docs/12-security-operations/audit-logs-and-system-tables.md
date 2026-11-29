@@ -1,6 +1,6 @@
 # 감사 로그와 시스템 테이블
 
-> 기준일: 2026-10-30 · 근거: 공식 문서 · 수준: 200
+> 기준일: 2026-11-30 · 근거: 공식 문서 · 수준: 200
 
 ## 한눈에 보기
 
@@ -48,7 +48,7 @@ GRANT SELECT ON SCHEMA system.access TO `audit-team`;
 | `access` | `column_lineage`, `table_lineage` | 라벨 없음 | 365일 (계보 페이지는 롤링 1년) |
 | `billing` | `usage`, `list_prices` | 라벨 없음 | `usage`: 365일. `list_prices`: 무기한 |
 | `compute` | `clusters`, `instance_events`, `instance_pools`, `node_timeline`, `node_types`, `warehouse_events`, `warehouses` | `instance_events`, `instance_pools`: Public Preview | 대부분 365일. `node_timeline`: 90일. `node_types`: 무기한 |
-| `query` | `history` | 라벨 없음 | 365일 |
+| `query` | `history` | 라벨 없음 | 395일 |
 | `lakeflow` | `job_run_timeline`, `job_task_run_timeline`, `job_tasks`, `jobs`, `pipeline_update_timeline`, `pipelines`, `zerobus_stream`, `zerobus_ingest` | `zerobus_stream`, `zerobus_ingest`: Beta. 나머지는 라벨 없음 (`pipelines`, `pipeline_update_timeline`은 릴리즈 노트 2026-10-21 GA) | 365일 |
 | `lakeflow_pipeline_events_preview` | `pipeline_events` | Beta | 365일 |
 | `alert` | `alerts`, `alert_evaluation_history` | Public Preview | 365일 |
@@ -60,7 +60,7 @@ GRANT SELECT ON SCHEMA system.access TO `audit-team`;
 | `tags` | `governed_tags` | Beta | 365일 |
 | `sharing` | `materialization_history` | 라벨 없음 | 365일 |
 | `replication` | `states` | 라벨 없음 | 365일 |
-| `storage` | `table_auto_upgrade_operations_history`, `predictive_optimization_operations_history` | Public Preview | 180일 |
+| `storage` | `auto_upgrade_operations_history`, `predictive_optimization_operations_history` | Public Preview | 395일 |
 | `mlflow` | `experiments_latest`, `runs_latest`, `run_metrics_history` | Public Preview | 180일 |
 | `marketplace` | `listing_funnel_events`, `listing_access_events` | Public Preview | 365일 |
 | `lineage` | (지원 중단) | 라벨 없음 | 빈 테이블 |
@@ -154,8 +154,8 @@ LIMIT 100;
 
 ## 5. 주의사항
 
-- **보존 기간을 기준으로 계획하십시오.** 시스템 테이블의 무료 보존 기간이 짧은 테이블(예: `node_timeline` 90일, Lakebase 7일)은 필요한 기간보다 먼저 사라질 수 있습니다. 필요한 기간이 365일보다 길다면 주기적으로 복사하거나 계정 수준 S3 전달을 설정하십시오.
-- **보존 기간 확장은 Beta입니다.** 계정 관리자가 계정 수준 Previews 페이지에서 "System Tables Configurable Retention"을 켜면 지원 스키마의 무료 보존 기간이 395일로 늘어난다고 문서가 설명합니다. 적용에 최대 24시간이 걸리며, `data_classification`, `data_quality_monitoring`, `lakebase`에는 적용되지 않습니다.
+- **보존 기간을 기준으로 계획하십시오.** 시스템 테이블의 무료 보존 기간이 짧은 테이블(예: `node_timeline` 90일, Lakebase 7일)은 필요한 기간보다 먼저 사라질 수 있습니다. 필요한 기간이 기본 무료 보존 기간보다 길다면 보존 기간 설정, 주기적 복사, 계정 수준 S3 전달 중 하나를 검토하십시오.
+- **보존 기간 설정은 GA입니다.** 지원 시스템 테이블의 무료 보존 기간은 기본 395일이며, 계정 관리자가 계정 전체 보존 기간을 30~3,650일로 설정할 수 있습니다. 처음 395일은 무료이고, 395일을 넘겨 보존하는 데이터는 DSU 단위 Databricks 저장 요금이 발생합니다. 395일 이하로 설정해도 저장 비용이 무료 기본값 아래로 줄지는 않습니다. 보존 기간이 무기한인 테이블과 `data_classification`, `data_quality_monitoring`, `lakebase` 스키마에는 적용되지 않습니다.
 - **`event_date`로 필터링하십시오.** `event_time`만 쓰면 조회가 느려질 수 있다고 문서가 권장합니다.
 - **비공개 프리뷰 테이블은 기본으로 비어 있습니다.** 문서는 다른 테이블이 계정에 보일 수 있으며 비어 있고, 쓰려면 Databricks 계정팀에 문의하라고 설명합니다.
 - **비용 테이블은 몇 시간 늦게 갱신됩니다.** `system.billing.usage`는 몇 시간마다 갱신되므로 알림 메일이나 상세 페이지와 수치가 다를 수 있습니다. 비용 페이지에서 자세히 다룹니다.
@@ -169,3 +169,4 @@ LIMIT 100;
 - [Audit logs](https://docs.databricks.com/aws/en/admin/account-settings/audit-logs)
 - [Account-level audit log delivery](https://docs.databricks.com/aws/en/admin/account-settings/audit-log-delivery)
 - [Release notes, October 2026](https://docs.databricks.com/aws/en/release-notes/product/2026/october)
+- [Release notes, November 2026: Configurable retention for system tables GA](https://docs.databricks.com/aws/en/release-notes/product/2026/november#configurable-retention-for-system-tables-is-generally-available)

@@ -1,6 +1,6 @@
 # 쿼리 프로필 읽기
 
-> 기준일: 2026-10-29 · 근거: 공식 문서 · 수준: 200
+> 기준일: 2026-11-30 · 근거: 공식 문서 · 수준: 200
 
 쿼리 프로필(Query profile)은 쿼리가 실행된 과정을 시각화한 화면입니다. 왼쪽에는 요약 지표 탭이, 오른쪽에는 연산자(operator)의 방향성 비순환 그래프(DAG)가 있습니다. 가장 느린 부분을 찾고, 쿼리를 바꾼 효과를 평가하고, 조인 폭발(exploding join)이나 전체 테이블 스캔(full table scan) 같은 실수를 찾는 1차 도구입니다.
 
@@ -89,6 +89,7 @@
 | 메모리 부족 | Memory peak | `DATA_SPILL` |
 | 작은 파일 | Scan 시간 | `DATA_FILE_SIZE` |
 | 큐 대기 | wall-clock 분해 | `EXCESSIVE_QUEUE_TIME` |
+| 서버리스 컴퓨트 객체 크기 한도 도달 (서버리스 잡·파이프라인) | Performance insights 탭 | `COMPUTE_SIZE` |
 
 ### 공유·내려받기·가져오기
 

@@ -1,12 +1,12 @@
 # 데이터 공유와 Clean Rooms
 
-> 기준일: 2026-11-17 · 근거: 공식 문서 · 수준: 200
+> 기준일: 2026-11-30 · 근거: 공식 문서 · 수준: 200
 
 ## 한눈에 보기
 
 공식 문서의 현재 명칭은 **OpenSharing** 입니다(구 명칭 Delta Sharing). 공식 페이지 본문은 플랫폼을 OpenSharing으로 부르며, Delta Sharing이라는 이름은 오픈소스 프로젝트 링크와 커넥터 이름(예: OpenSharing Spark 커넥터)에 남아 있습니다. 이 장도 공식 문서 명칭을 따릅니다.
 
-OpenSharing은 **프로바이더**(데이터를 공유하는 쪽)가 **공유**(Share)를 만들어 **리시피언트**(받는 쪽)에게 읽기 전용으로 제공하는 기능입니다. 공유에 담을 수 있는 자산은 테이블, 뷰, 볼륨, 모델, 노트북 파일입니다.
+OpenSharing은 **프로바이더**(데이터를 공유하는 쪽)가 **공유**(Share)를 만들어 **리시피언트**(받는 쪽)에게 읽기 전용으로 제공하는 기능입니다. 공유에 담을 수 있는 자산은 테이블, 뷰, 볼륨, 모델, Unity Catalog 에이전트 스킬(agent skills), 노트북 파일입니다.
 
 **Clean Rooms** 는 한 단계 더 나아갑니다. 여러 참여자가 **각자의 원본 데이터를 서로에게 노출하지 않고** 공동으로 분석하는 보안 환경입니다. 데이터는 중앙 Clean Room으로 옮겨져 노트북으로만 처리되고, 결과는 참여자별 임시 읽기 전용 테이블로 나옵니다.
 
@@ -35,7 +35,7 @@ Clean Rooms는 "데이터를 합치지 않고 분석 결과만 얻고 싶다"는
 
 | 객체 | 역할 |
 |---|---|
-| 공유(Share) | 테이블, 뷰, 볼륨, 모델, 노트북 파일을 묶은 읽기 전용 묶음 |
+| 공유(Share) | 테이블, 뷰, 볼륨, 모델, 에이전트 스킬, 노트북 파일을 묶은 읽기 전용 묶음 |
 | 프로바이더(Provider) | 공유를 만드는 쪽. Databricks 기반 프로바이더는 Unity Catalog가 켜진 워크스페이스가 필요합니다. |
 | 리시피언트(Recipient) | 공유를 받는 쪽. 보통 Unity Catalog 보안 객체로 표현됩니다. |
 
@@ -45,7 +45,7 @@ Clean Rooms는 "데이터를 합치지 않고 분석 결과만 얻고 싶다"는
 
 | 방식 | 수신자 조건 | 인증 | 지원 자산 |
 |---|---|---|---|
-| Databricks-to-Databricks | Unity Catalog가 켜진 Databricks 워크스페이스를 쓰는 수신자 | 토큰 불필요 | 테이블, 뷰, 노트북, 볼륨, 모델 |
+| Databricks-to-Databricks | Unity Catalog가 켜진 Databricks 워크스페이스를 쓰는 수신자. 같은 환경 유형 안과 규제 도메인 간(예: Commercial과 AWS GovCloud) 공유 지원 | 토큰 불필요 | 테이블, 뷰, 노트북, 볼륨, 모델, 에이전트 스킬 |
 | Databricks-to-Open | Databricks를 쓰지 않아도 됨 | 장기 베어러 토큰 또는 OIDC 연합 | 공식 문서의 Open 공유 페이지에서 확인 |
 
 공식 문서는 Databricks-to-Open을 "Open sharing lets you share data with any user, whether or not they have access to Databricks"라고 설명합니다. 이 외에 직접 운영하는 오픈소스 OpenSharing 서버와 SAP Business Data Cloud(BDC) 커넥터도 옵션으로 나열됩니다.
@@ -68,7 +68,7 @@ Clean Rooms는 "데이터를 합치지 않고 분석 결과만 얻고 싶다"는
 | 구성 요소 | 설명 |
 |---|---|
 | 중앙 Clean Room | Databricks가 관리하는 격리된 임시 환경. 참여자가 여기로 자산을 공유합니다. |
-| 참여자(Collaborator) | 한 Clean Room에 최대 10명(곳)까지 참여할 수 있습니다. |
+| 참여자(Collaborator) | 한 Clean Room에 최대 10명(곳)까지 참여할 수 있습니다. 생성자를 포함한 모든 참여자가 Databricks를 써야 하며, Databricks 워크스페이스가 없는 조직은 참여할 수 없습니다. |
 | 노트북 | 중앙 Clean Room에서 공유 데이터를 처리하는 코드. 모든 노트북은 참여자 승인을 받아야 실행됩니다. 최신 버전만 실행할 수 있습니다. |
 | 출력(Output) | 노트북이 만든 출력 테이블. 각 참여자의 메타스토어에 임시 읽기 전용으로 나타납니다. |
 
@@ -78,7 +78,7 @@ Clean Room의 신뢰 모델은 "모든 참여자가 동등한 권한"입니다. 
 
 | 구분 | 내용 |
 |---|---|
-| 다른 참여자에게 보이지 않음 | 다른 참여자의 테이블, 뷰, 볼륨 데이터. 열 이름과 타입과 공유 메타데이터만 보입니다. |
+| 다른 참여자에게 보이지 않음 | 다른 참여자의 테이블, 뷰, 볼륨 데이터. 열 이름과 타입과 공유 메타데이터만 보입니다. 단, 승인된 노트북 실행 결과에는 데이터가 포함될 수 있습니다. 실행자는 실행 결과를 볼 수 있고, 출력 테이블에는 노트북이 쓴 내용이 담깁니다. |
 | 다른 참여자에게 공유됨 | Clean Room 이름, 중앙 Clean Room의 클라우드와 리전, 조직 이름, 공유 식별자, 공유 자산 별칭, 열 메타데이터, 노트북(읽기 전용), 출력 테이블(읽기 전용, 임시), Clean Room 이벤트 시스템 테이블, 실행 이력 |
 | 중앙 Clean Room에만 공유됨 | 위 항목과 함께 읽기 전용 테이블, 볼륨, 뷰, 노트북 자체 |
 
@@ -155,6 +155,8 @@ REVOKE SELECT ON SHARE <share-name> FROM RECIPIENT <recipient-name>;
 | 공유 객체의 테이블 업데이트 트리거 | GA (2026-09-30 공지) | 릴리즈 노트 |
 | SecureConnect(방화벽 뒤 공유) | GA (2026-08-13 공지) | 릴리즈 노트 |
 | 이메일로 OpenSharing 수신자 초대 | Beta (2026-09-22 공지) | 공식 문서, 릴리즈 노트 |
+| 규제 도메인 간 Databricks-to-Databricks 공유 | GA. Commercial 워크스페이스가 AWS GovCloud, AWS GovCloud DoD, Azure China와 공유 가능. Azure China와 AWS GovCloud·GovCloud DoD 간 공유는 미지원 | 릴리즈 노트 |
+| 에이전트 스킬 공유 (OpenSharing·Marketplace) | GA. 일부 계정은 Agent Skill Sharing 프리뷰를 켜야 하고, Beta인 Enhanced Unity AI Gateway 프리뷰가 필요 | 릴리즈 노트 |
 | Clean Room: 공유 출력 | GA (2026-10-13 공지) | 릴리즈 노트 |
 | Clean Room: JAR 워크로드 | GA (2026-10-13 공지) | 릴리즈 노트 |
 | Clean Room: 서버리스 GPU 노트북 | GA (2026-10-28 공지). 2026-11-26 이후 Enterprise 가격 등급 계정에서 기본으로 켜질 예정이며, 그 전에는 계정 관리자가 계정 콘솔 Previews에서 Clean Rooms AI Runtime을 켬 | 릴리즈 노트, What's coming |
@@ -170,6 +172,7 @@ REVOKE SELECT ON SHARE <share-name> FROM RECIPIENT <recipient-name>;
 | 항목 | 내용 |
 |---|---|
 | 워크스페이스 | 서버리스 컴퓨트 사용 가능, Unity Catalog 사용, 메타스토어에서 OpenSharing 사용 |
+| 데이터 자산 형식 | 데이터 자산으로 추가하는 테이블은 Delta 또는 관리형 Iceberg여야 합니다. Parquet, ORC, CSV, JSON 형식 외부 테이블은 추가할 수 없습니다. Parquet은 `CONVERT TO DELTA`로, ORC·CSV·JSON은 `CREATE TABLE AS SELECT`로 Delta 테이블에 복사합니다. |
 | 스토리지 방화벽 | 참여자의 S3 버킷이 방화벽 뒤에 있으면 Clean Room 서버리스 컴퓨트가 기본으로는 접근할 수 없습니다. 우회 방법은 Databricks 기본 스토리지 사용, Databricks 서버리스 컴퓨트 허용, SecureConnect 사용 중 하나입니다. |
 | 기본 스토리지 볼륨 | 중앙 Clean Room이 볼륨과 같은 클라우드와 리전에 있을 때만 접근할 수 있습니다. 공식 문서는 테이블이 아니라 볼륨에 적용된다고 설명합니다. |
 | 런타임 | 필요한 Databricks Runtime 버전에 서비스 자격 증명 Scala 라이브러리가 포함되지 않는다고 공식 문서가 설명합니다. 세부 버전은 원문 확인이 필요합니다. |
@@ -204,3 +207,5 @@ REVOKE SELECT ON SHARE <share-name> FROM RECIPIENT <recipient-name>;
 - [Row filters and column masks](https://docs.databricks.com/aws/en/tables/row-and-column-filters)
 - [ABAC requirements](https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/requirements)
 - [Databricks SQL release notes 2026](https://docs.databricks.com/aws/en/sql/release-notes/2026)
+- [Release notes, November 2026: Sharing agent skills GA](https://docs.databricks.com/aws/en/release-notes/product/2026/november#sharing-unity-catalog-agent-skills-with-opensharing-and-databricks-marketplace-is-now-generally-available)
+- [Release notes, November 2026: Sharing across regulatory domains GA](https://docs.databricks.com/aws/en/release-notes/product/2026/november#databricks-to-databricks-delta-sharing-across-regulatory-domains-is-now-generally-available)

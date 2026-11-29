@@ -1,6 +1,6 @@
 # 예약 작업 (Scheduled tasks)
 
-> 기준일: 2026-10-29 · 근거: 공식 문서 · 수준: 200
+> 기준일: 2026-11-30 · 근거: 공식 문서 · 수준: 200
 
 ## 왜 필요한가
 
@@ -96,6 +96,7 @@
 |------|------------------------------|-----------------------------------|
 | 실행 단위 | 반복 일정에 따른 하나의 Genie Code 세션 | Job 실행 안의 한 태스크 |
 | 입력 | Title, Prompt, Schedule, Timezone | Prompt와 Job 파라미터, 상위 태스크 값 |
+| 생성 경로 | Genie Code 채팅, 제안된 작업, Scheduled tasks 패널 | Jobs UI에서만 추가. Declarative Automation Bundles, Jobs API, Databricks SDK로 정의하는 것은 지원되지 않음 |
 | 실행 결과 | 실행마다 새 채팅 | Run output의 대화 링크와 응답, 다음 태스크가 참조하는 출력 |
 | 다음 단계 연결 | 문서상 없음 | `{{tasks.<task_name>.output.response}}`, 조건 분기, 다른 태스크 파라미터 |
 | 재시도·알림 | 문서에 명시 없음 | Advanced 설정에서 재시도, 임계값, 알림 설정 |

@@ -1,6 +1,6 @@
 # Databricks Apps 개요와 리소스 바인딩
 
-> 기준일: 2026-10-28 · 근거: 공식 문서 · 수준: 100
+> 기준일: 2026-11-30 · 근거: 공식 문서 · 수준: 100
 
 Databricks Apps는 워크스페이스 안에서 웹 애플리케이션을 실행하는 서버리스 플랫폼입니다. 앱은 컨테이너로 돌아가며, Unity Catalog와 Databricks SQL에 통합됩니다. 이 페이지는 지원 프레임워크, 앱이 쓰는 리소스, 두 가지 권한 모델(앱 권한과 사용자 권한), 앱 상태를 다룹니다. 설정 파일과 배포 절차는 [앱 설정과 배포](configure-and-deploy.md)에서 다룹니다.
 
@@ -41,7 +41,7 @@ Flask 예시는 앱 실행 설정 페이지(app-runtime)의 `app.yaml` 예시에
 | 용어 | 정의 (페이지 요지) |
 |------|--------------------|
 | App | 서버리스 플랫폼에서 컨테이너로 실행되는 웹 앱 |
-| App URL | `https://<app-name>-<workspace-id>.<region>.databricksapps.com` 형식으로 자동 할당. 생성 후 바꿀 수 없음 |
+| App URL | `https://<app-name>-<workspace-id>.<cloud>.databricksapps.com` 형식으로 자동 할당. `<cloud>`는 워크스페이스를 호스팅하는 클라우드(`aws`, `azure`, `gcp`). 생성 후 바꿀 수 없음 |
 | Template | 기본 파일 구조, `app.yaml`, `requirements.txt`, 샘플 코드를 담은 스캐폴드 |
 | System environment | Databricks가 관리하는 사전 구성 실행 환경. 의존성은 `requirements.txt`·`pyproject.toml`(Python) 또는 `package.json`(Node.js)으로 관리 |
 | App resources | 앱이 쓰는 워크스페이스 리소스. 아래 5절 |
@@ -83,6 +83,10 @@ App URL의 `<app-name>`은 앱 이름이고, 이름은 생성 후 바꿀 수 없
 2. 배포할 때 Databricks Apps UI가 선언된 리소스를 실제 워크스페이스 인스턴스에 연결합니다.
 3. 앱은 **기존** 리소스만 쓸 수 있습니다. 원문: "Apps must use existing resources and can't create new ones."
 4. 워크스페이스 관리자가 접근 요청을 승인하고, 앱의 서비스 프린시펄에 필요한 권한을 줍니다.
+
+리소스는 앱을 만들거나 편집할 때 Databricks Apps UI에서 추가하거나, Databricks CLI의 `databricks apps create-update`에 `resources` 배열을 넘겨 추가할 수 있습니다. 각 리소스의 `name`은 `app.yaml`에서 참조하는 키입니다.
+
+> **주의** CLI 업데이트는 앱의 리소스 목록 전체를 교체합니다. 새로 추가하는 리소스만이 아니라 앱에 필요한 리소스를 모두 넣으십시오. 현재 목록은 `databricks apps get <앱 이름>`으로 확인합니다.
 
 > **참고** 1번의 `databricks.yml`과 `app.yaml`의 역할 분담은 이 두 페이지에서 명확히 설명하지 않습니다. `app.yaml`은 실행 명령과 환경 변수를 정의하는 파일입니다. 리소스 선언이 어느 파일에 들어가는지는 번들 기능 페이지와 함께 확인하십시오.
 
