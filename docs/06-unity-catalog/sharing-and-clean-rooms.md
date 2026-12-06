@@ -1,6 +1,6 @@
 # 데이터 공유와 Clean Rooms
 
-> 기준일: 2026-11-17 · 근거: 공식 문서 · 수준: 200
+> 기준일: 2026-12-07 · 근거: 공식 문서 · 수준: 200
 
 ## 한눈에 보기
 
@@ -155,15 +155,15 @@ REVOKE SELECT ON SHARE <share-name> FROM RECIPIENT <recipient-name>;
 | 공유 객체의 테이블 업데이트 트리거 | GA (2026-09-30 공지) | 릴리즈 노트 |
 | SecureConnect(방화벽 뒤 공유) | GA (2026-08-13 공지) | 릴리즈 노트 |
 | 이메일로 OpenSharing 수신자 초대 | Beta (2026-09-22 공지) | 공식 문서, 릴리즈 노트 |
-| Clean Room: 공유 출력 | GA (2026-10-13 공지) | 릴리즈 노트 |
-| Clean Room: JAR 워크로드 | GA (2026-10-13 공지) | 릴리즈 노트 |
+| Clean Room: 공유 출력 | GA (2026-10-13 공지). 2026-11-07 공지로 Enterprise 가격 등급 계정에서 기본으로 켜짐 | 릴리즈 노트 |
+| Clean Room: JAR 워크로드 | GA (2026-10-13 공지). JAR 분석과 JAR UDF는 2026-11-07 공지로 Enterprise 가격 등급 계정에서 기본으로 켜짐 | 릴리즈 노트 |
 | Clean Room: 서버리스 GPU 노트북 | GA (2026-10-28 공지). 2026-11-26 이후 Enterprise 가격 등급 계정에서 기본으로 켜질 예정이며, 그 전에는 계정 관리자가 계정 콘솔 Previews에서 Clean Rooms AI Runtime을 켬 | 릴리즈 노트, What's coming |
 | Marketplace 메트릭 뷰 리스팅 | GA (2026-11-05 공지). 공유된 메트릭 뷰는 Databricks 수신자만 사용 가능 | 릴리즈 노트 |
 | 공유받은 뷰·구체화된 뷰·스트리밍 테이블에 수신자가 ABAC 행 필터·열 마스크 적용 | 공유 뷰는 Beta이며 ABAC on views 프리뷰 필요 (2026-10-29 공지) | 릴리즈 노트 |
 | Genie Clean Rooms | Beta | 공식 문서 |
-| Clean Room: 신원 해석 프로바이더를 한 단계로 생성 | GA (2026-10-13 공지) | 릴리즈 노트 |
+| Clean Room: 신원 해석 프로바이더를 한 단계로 생성 | GA (2026-10-13 공지). 2026-11-07 공지로 Enterprise 가격 등급 계정에서 기본으로 켜짐 | 릴리즈 노트 |
 
-> **참고** Clean Rooms 페이지 자체에는 상태 라벨이 없습니다(마지막 업데이트 2026-11-04). 위 표의 GA는 개별 릴리즈 노트 항목의 표기이며, Clean Rooms 기능 전체의 상태로 읽지 마십시오.
+> **참고** Clean Rooms 페이지 자체에는 상태 라벨이 없습니다(마지막 업데이트 2026-11-04). 위 표의 GA는 개별 릴리즈 노트 항목의 표기이며, Clean Rooms 기능 전체의 상태로 읽지 마십시오. Databricks 블로그(2026-12-03)는 표준 Clean Room이 세 클라우드 모두에서 GA이며 Clean Room당 최대 10명의 참여자를 지원한다고 설명합니다. Enterprise 가격 등급 계정에서는 JAR 분석, JAR UDF, 공유 출력, 신원 해석 프로바이더를 통한 한 단계 생성이 기본으로 켜져 있어 계정 관리자가 계정 콘솔 Previews 페이지에서 따로 켤 필요가 없습니다.
 
 ### Clean Rooms 요구 사항과 제약
 
@@ -177,6 +177,12 @@ REVOKE SELECT ON SHARE <share-name> FROM RECIPIENT <recipient-name>;
 ## 5. 주의사항
 
 > **주의** 공유는 Databricks-to-Open 방식에서 장기 베어러 토큰을 쓸 수 있습니다. 토큰이 유출되면 해당 리시피언트 접근이 공유 회수 전까지 계속됩니다. 토큰 기반 리시피언트는 정기적으로 점검하고, 가능하면 OIDC 연합을 검토하십시오.
+
+> **참고** 클라우드 토큰(cloud token) 접근으로 공유된 테이블의 경우, 공식 문서가 밝힌 클라우드 토큰의 보안 특성은 다음과 같습니다.
+>
+> - 읽기 전용입니다. 테이블 디렉터리에 대한 읽기·목록 접근만 주며, 수신자가 스토리지의 데이터를 쓰거나 고치거나 지울 수 없습니다.
+> - 최대 1시간 유효합니다. Databricks-to-Databricks 공유에서는 오래 걸리는 쿼리 중 수신자 컴퓨트가 새 토큰을 자동으로 요청합니다.
+> - 수신자가 토큰을 요청할 때마다 Databricks가 리시피언트 존재와 공유 접근 권한을 확인합니다. 권한을 회수하거나 리시피언트를 삭제하면 새 토큰 발급이 멈추지만, 이미 발급된 토큰은 만료될 때까지 유효합니다.
 
 > **주의** GRANT 정책이 걸린 모델은 OpenSharing으로 공유할 수 없습니다. 공식 문서가 명시한 제약입니다. 모델 공유를 계획하기 전에 해당 모델에 GRANT 정책이 있는지 확인하십시오(「거버넌스 태그와 ABAC 정책」 페이지 참조).
 
@@ -204,3 +210,5 @@ REVOKE SELECT ON SHARE <share-name> FROM RECIPIENT <recipient-name>;
 - [Row filters and column masks](https://docs.databricks.com/aws/en/tables/row-and-column-filters)
 - [ABAC requirements](https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/requirements)
 - [Databricks SQL release notes 2026](https://docs.databricks.com/aws/en/sql/release-notes/2026)
+- [Reaching for the right tool: A practitioner's guide to ad-tech data collaboration (Databricks 블로그)](https://www.databricks.com/blog/reaching-right-tool-practitioners-guide-ad-tech-data-collaboration)
+- [JAR workloads, shared output, and identity resolution providers are on by default in clean rooms](https://docs.databricks.com/aws/en/release-notes/product/2026/november#jar-workloads-shared-output-and-identity-resolution-providers-are-on-by-default-in-clean-rooms)

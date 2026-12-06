@@ -1,6 +1,6 @@
 # 연결과 인증
 
-> 기준일: 2026-11-17 · 근거: 공식 문서 · 수준: 200
+> 기준일: 2026-12-07 · 근거: 공식 문서 · 수준: 200
 
 Lakebase에 접속하는 방법은 두 가지입니다. **OAuth 토큰** 을 Postgres 비밀번호로 쓰는 방식과, Postgres **네이티브 비밀번호 역할** 을 쓰는 방식입니다. 이 페이지는 두 방식의 차이, 토큰 만료와 연결 수명, 역할과 권한, 커넥션 풀링을 다룹니다.
 
@@ -158,6 +158,8 @@ SELECT databricks_create_role('8c01cfb1-62c9-4a09-88a8-e195f4b01b08', 'SERVICE_P
 SELECT databricks_create_role('My Group Name', 'GROUP');
 ```
 
+문서 기준으로 OAuth 역할은 Lakebase UI, SQL의 `databricks_auth` 확장, Postgres API, Terraform(`databricks_postgres_role` 리소스), Declarative Automation Bundles(번들 설정의 `postgres_roles` 키)로 만들 수 있으며, 문서 예제 탭에는 Python SDK, Java SDK, CLI, curl도 있습니다. 어느 방법이든 `identity_type`을 `USER`, `SERVICE_PRINCIPAL`, `GROUP` 중 하나로, `postgres_role`을 각각 이메일 주소, 애플리케이션 ID(UUID), 그룹 표시 이름으로 지정하며, 이 값이 연결 문자열과 GRANT 문에 쓰는 Postgres 역할 이름이 됩니다. 네이티브 비밀번호 역할은 Lakebase UI, SQL, Postgres API로 만듭니다.
+
 같은 작업을 CLI로 할 때의 예시는 다음과 같습니다.
 
 ```bash
@@ -214,7 +216,7 @@ databricks postgres create-role projects/my-project/branches/production \
 | 사용자 | Postgres 역할 이름 |
 | 비밀번호 | 네이티브 역할 비밀번호, 또는 OAuth 토큰 |
 
-클라이언트 쪽 방화벽을 쓰면 Lakebase IP 주소를 허용 목록에 넣어야 한다고 문서가 안내합니다. IP 주소와 도메인은 "IP addresses and domains for Databricks services" 문서를 확인하십시오.
+Lakebase에 공개(public) Postgres 연결로 접속하려면 네트워크에서 TCP 5432 포트의 아웃바운드 트래픽을 허용해야 합니다. 네트워크가 목적지 IP 주소를 필터링한다면, "IP addresses and domains for Databricks services" 문서에 리전별로 게시된 Lakebase IP 주소와 범위를 모두 허용합니다. 문서는 Lakebase가 그 범위 안에서 서로 다른 주소를 쓸 수 있다고 설명합니다.
 
 Django 예시(문서 원문):
 

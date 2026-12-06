@@ -1,6 +1,6 @@
 # 클래식 컴퓨트
 
-> 기준일: 2026-11-09 · 근거: 공식 문서 · 수준: 200
+> 기준일: 2026-12-07 · 근거: 공식 문서 · 수준: 200
 
 클래식 컴퓨트(Classic compute)는 올-퍼포즈(All-purpose), Job, Lakeflow 파이프라인용 자원으로, 사용자가 직접 만들고 설정하고 관리합니다. 자원은 고객 클라우드 계정에서 실행됩니다. 이 페이지는 클래식 컴퓨트를 설정할 때 가장 먼저 정하는 항목인 액세스 모드(Access mode), Databricks Runtime(DBR) 버전, 오토스케일링(Autoscaling), 자동 종료(Auto termination)를 다룹니다. 풀과 정책은 [인스턴스 풀과 컴퓨트 정책](pools-and-policies.md) 페이지에서 다룹니다.
 
@@ -47,6 +47,8 @@ Standard 모드의 제약은 Standard 제약 페이지에 정리되어 있으며
 
 > **주의** 문서는 위 아웃바운드 포트 제한이 Databricks가 관리하는 서비스뿐 아니라 워크스페이스 VPC CIDR 범위 안의 모든 대상에 적용된다고 설명합니다. 예를 들어 인터페이스가 워크스페이스 VPC 안의 주소로 확인되는 Private Link 또는 VPC 엔드포인트에도 적용됩니다. 다른 포트로 이런 엔드포인트에 연결해야 하면 워크스페이스 CIDR 범위 밖의 VPC에 엔드포인트를 만들고 VPC 피어링으로 연결하라고 문서가 안내합니다.
 
+Standard 컴퓨트의 스트리밍 쿼리는 지원되는 모든 Databricks Runtime 버전에서 PySpark 사용자 정의 데이터 소스와 문서에 나열된 소스·싱크(예: Delta Lake 테이블, Auto Loader, Apache Kafka, Google Pub/Sub, Apache Pulsar, Amazon Kinesis, `foreach`, `foreachBatch`)를 쓸 수 있습니다. 지원하지 않는 소스나 싱크(예: Avro)를 쓰면 `UNSUPPORTED_STREAMING_SOURCE_PERMISSION_ENFORCED` 또는 `UNSUPPORTED_STREAMING_SINK_PERMISSION_ENFORCED` 오류로 실패하며, 커넥터 라이브러리를 허용 목록에 추가해도 스트리밍 소스·싱크로 쓸 수 있게 되지는 않습니다.
+
 R은 지원하지 않습니다. 권한 상승이 필요한 머신 접근, RDD API, 분산 머신러닝, GPU, R이 필요하면 Dedicated를 쓰라고 문서가 안내합니다.
 
 #### Dedicated 모드
@@ -60,6 +62,7 @@ Dedicated 모드의 제약 요점은 다음과 같습니다.
 | 세밀한 접근 제어(Fine-grained access control) | DBR 15.4 LTS 이상과 서버리스 컴퓨트 활성화가 필요합니다 |
 | 그룹 할당 | Public Preview |
 | 주된 사용 목적 | RDD API, GPU 인스턴스, R 언어, 권한 상승이 필요한 머신 접근 |
+| 라이브러리 설치 | 워크스페이스가 Dedicated 컴퓨트에 할당 아이덴티티 권한(assigned-identity permissions)을 강제하면, `CAN MANAGE` 권한이 있어도 할당된 아이덴티티나 그 아이덴티티로 동작할 수 있는 사용자만 컴퓨트 범위 라이브러리를 설치할 수 있습니다. 사용자나 그룹에 할당된 컴퓨트에서는 워크스페이스 관리자도 예외가 아닙니다 |
 
 > **주의** 문서의 Dedicated 페이지는 Unity Catalog 지원 범위를 따로 명시하지 않습니다. 세부 기능은 Dedicated 제약 페이지에서 확인해야 합니다. 이 장에서는 확인하지 못했습니다.
 

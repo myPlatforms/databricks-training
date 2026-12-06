@@ -1,6 +1,6 @@
 # 트레이싱·평가·피드백
 
-> 기준일: 2026-11-17 · 근거: 공식 문서 · 수준: 200
+> 기준일: 2026-12-07 · 근거: 공식 문서 · 수준: 200
 
 ## 왜 필요한가
 
@@ -94,6 +94,7 @@ Agent Bricks CLI로 만든 프로젝트는 `agentbricks tracing bind --experimen
 | 데이터셋 추가 | Add to dataset | 문서에 명시 없음 | 판정한 트레이스를 평가 데이터셋으로 이동 |
 | 리뷰 앱 | Review App | 문서에 명시 없음 | 도메인 전문가가 좋은 응답의 기준을 정하고 LLM 판정기를 맞춤 |
 | 리뷰 큐 | Review queues | Beta | 트레이스와 데이터셋 레코드를 리뷰어에게 한 건씩 배정 |
+| 커스텀 트레이스 뷰 | Custom trace views (MLflow trace explorer) | GA (2026-10-03 항목) | 원하는 레이아웃을 자연어로 설명하면 Genie가 리뷰 워크플로에 맞는 트레이스 필드, 메트릭, 피드백 컨트롤을 보여 주는 재사용 가능한 뷰를 생성 |
 
 리뷰 앱은 두 방식으로 씁니다. Chat UI로 에이전트를 테스트하는 방식과, 전문가가 기존 트레이스에 라벨을 붙이는 방식입니다. 문서는 신규 사람 검토 워크플로에는 리뷰 큐를 권장합니다.
 
@@ -166,3 +167,4 @@ set_databricks_monitoring_sql_warehouse_id(
 - [Set up production monitoring](https://docs.databricks.com/aws/en/mlflow3/genai/eval-monitor/production-monitoring)
 - [Databricks release notes, November 2026 — Managed warehouse for MLflow (Beta)](https://docs.databricks.com/aws/en/release-notes/product/2026/november#managed-warehouse-for-mlflow-beta)
 - [Claude Platform now supports native OpenTelemetry observability with Databricks MLflow (Databricks 블로그)](https://www.databricks.com/blog/claude-platform-now-supports-native-opentelemetry-observability-databricks-mlflow)
+- [Databricks release notes, October 2026 — Custom trace views in the MLflow trace explorer are now generally available](https://docs.databricks.com/aws/en/release-notes/product/2026/october)

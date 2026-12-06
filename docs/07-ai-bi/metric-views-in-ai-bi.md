@@ -1,6 +1,6 @@
 # 메트릭 뷰 소비하기: 대시보드·Genie Agent에서 쓰기
 
-> 기준일: 2026-10-28 · 근거: 공식 문서 · 수준: 200
+> 기준일: 2026-12-07 · 근거: 공식 문서 · 수준: 200
 
 > **참고** 메트릭 뷰의 **정의 방식**(YAML, SQL DDL), 권한, 공유, 거버넌스는 [06장 메트릭 뷰의 거버넌스](../06-unity-catalog/metric-views-governance.md)에서 다룹니다. 이 페이지는 정의된 메트릭 뷰를 **쓰는 쪽**, 즉 쿼리, 대시보드, Genie Agent, 알림에서 소비하는 방법만 다룹니다.
 
@@ -41,7 +41,7 @@
 - **모든 측정값은 `MEASURE` 집계 함수로 감싸야 합니다.** Databricks Runtime 18.1 이상에서는 `AGG`도 쓸 수 있습니다.
 - **`SELECT *`를 쓸 수 없습니다.** 각 차원과 측정값을 개별 열로 명시해야 합니다.
 - **묶기** 는 `GROUP BY ALL`을 쓰는 예시가 문서에 있습니다. 필터는 일반 `WHERE`로 씁니다.
-- **다른 테이블과 직접 조인할 수 없습니다.** 메트릭 뷰 쿼리를 CTE로 감싸고, 그 CTE 결과를 조인해야 합니다. 문서는 "Metric views cannot be directly joined with other tables at query time."이라고 명시합니다.
+- **쿼리 시점 조인(Query-time joins)은 Beta입니다.** 메트릭 뷰를 다른 메트릭 뷰, 테이블, 뷰와 직접 조인할 수 있으며, 필드로 조인하고 각 측정값은 `MEASURE()`로 감쌉니다. 컴퓨트 요건과 지원 조인 유형·제약은 문서의 Requirements와 "Join metric views in SQL"에서 확인합니다. 이미 집계한 결과를 조인하려면 메트릭 뷰 쿼리를 CTE로 감싸며, 이때 집계 값은 일반 열이 됩니다.
 - **매개변수가 있는 메트릭 뷰** 는 명명된 인자(named argument)를 쓰는 테이블 반환 함수 형태로 호출합니다.
 - 정의 확인은 `DESCRIBE TABLE EXTENDED ... AS JSON`으로 합니다. 결과에 YAML 정의와 에이전트 메타데이터가 나옵니다.
 
@@ -80,7 +80,20 @@ DESCRIBE TABLE EXTENDED catalog.schema.orders_metrics AS JSON
 
 ### 다른 테이블과 조인하기
 
-조인은 메트릭 뷰를 CTE로 감싸 결과를 먼저 만든 뒤 수행합니다.
+쿼리 시점 조인(Beta)을 쓰면 메트릭 뷰를 테이블과 직접 조인합니다. 다음은 문서 예시로, 주문 측정값을 조인한 고객 테이블의 속성으로 묶습니다. 메트릭 뷰가 `o_custkey`를 필드로 노출해야 합니다.
+
+```sql
+SELECT
+  c.c_mktsegment,
+  MEASURE(o.`Order Count`) AS order_count,
+  MEASURE(o.`Total Revenue`) AS total_revenue
+FROM orders_metric_view o
+JOIN samples.tpch.customer c ON o.o_custkey = c.c_custkey
+GROUP BY c.c_mktsegment
+ORDER BY c.c_mktsegment;
+```
+
+이미 집계한 결과를 조인할 때는 메트릭 뷰를 CTE로 감싸 결과를 먼저 만든 뒤 수행합니다.
 
 ```sql
 WITH m AS (
@@ -134,7 +147,7 @@ FROM catalog.schema.metric_view(discount => 0.20)
 
 ## 4. 트레이드오프
 
-- **메트릭 뷰는 일관성을 주지만 쿼리 형태를 제한합니다.** `SELECT *`를 쓸 수 없고, 직접 조인도 안 됩니다. 기존 SQL을 옮길 때 이 규칙 때문에 CTE 구조가 늘어날 수 있습니다.
+- **메트릭 뷰는 일관성을 주지만 쿼리 형태를 제한합니다.** `SELECT *`를 쓸 수 없고, 직접 조인은 Beta 기능(쿼리 시점 조인)입니다. Beta를 쓰지 않는 환경에서 기존 SQL을 옮기면 CTE 구조가 늘어날 수 있습니다.
 - **대시보드 데이터셋으로 쓰면 편하지만 편집 범위가 좁습니다.** 열 제외나 임의 필터를 쿼리에서 바꿀 수 없습니다.
 - **로컬 메트릭 뷰는 빠르게 만들지만 UC 거버넌스 밖에 있습니다.** 여러 대시보드가 같은 정의를 써야 하면 UC에 게시한 메트릭 뷰가 맞습니다. 정의와 공유 설계는 06장을 참고하십시오.
 - **구체화(Materialization)는 성능을 주지만 상태 라벨을 확인해야 합니다.** 2026-10-01 릴리즈 노트는 SQL 데이터셋과 로컬 메트릭 뷰의 구체화를 **Beta** 로 기록합니다. 메트릭 뷰 내보내기는 데이터셋 문서에서 **Public Preview** 로 표기됩니다.
@@ -147,7 +160,7 @@ FROM catalog.schema.metric_view(discount => 0.20)
 
 - **모든 측정값을 `MEASURE()`로 감쌉니다.** 하나라도 빠지면 쿼리가 실패합니다.
 - **열을 명시합니다.** `SELECT *` 대신 차원과 측정값을 하나씩 씁니다.
-- **다른 테이블과 조인할 때는 CTE로 감쌉니다.** 직접 조인 구문은 쓰지 않습니다.
+- **조인 방식을 상태 라벨과 함께 고릅니다.** 직접 조인은 쿼리 시점 조인(Beta)이며 컴퓨트 요건을 먼저 확인합니다. 이미 집계한 결과를 조인할 때는 CTE로 감쌉니다.
 - **대시보드 데이터셋은 메트릭 뷰 정의를 그대로 보여 줍니다.** 노출하고 싶지 않은 차원이 있으면 메트릭 뷰 정의 쪽에서 설계를 바꿉니다. 대시보드에서 열을 숨기는 방식으로는 데이터 노출을 막을 수 없습니다.
 - **라벨을 확인합니다.** 로컬 메트릭 뷰는 GA, 구체화는 Beta, 메트릭 뷰 내보내기는 Public Preview로 기록되어 있습니다. 기능마다 다릅니다.
 - **외부 BI 도구에서 메트릭 뷰를 쓰는 방식은 도구마다 다릅니다.** Power BI, Tableau의 연결 방식과 제약은 [9페이지](external-bi-tools.md)에서 확인하십시오.
