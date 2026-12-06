@@ -1,6 +1,6 @@
 # 계보와 데이터 분류
 
-> 기준일: 2026-10-28 · 근거: 공식 문서 · 수준: 200
+> 기준일: 2026-12-07 · 근거: 공식 문서 · 수준: 200
 
 ## 한눈에 보기
 
@@ -40,7 +40,7 @@
 | 잡, 대시보드 | 테이블의 Lineage 탭에 소비자로 나타납니다. |
 | 노트북 | 계보 그래프에 작업 부하(workload)로 나타납니다. |
 | ML 모델과 모델 서비스 | 모델 버전이 그래프의 노드가 되고, 모델 서비스와 외부 모델 제공자는 자체 계보를 가집니다. |
-| 외부 자산 | 외부 메타데이터(External metadata)로 등록하면 같은 그래프에 표시됩니다. |
+| 외부 자산 | 외부 메타데이터(External metadata)로 등록하면 같은 그래프에 표시됩니다. Power BI 연결에서는 Unity Catalog가 외부 자산을 자동으로 기록합니다. |
 | UDF | SQL, Python, Scala UDF에 대해 테이블 수준 계보를 기록합니다. |
 | 임시 테이블 | 임시 테이블은 노드로 나타나지 않고, 영구 상류·하류 테이블이 직접 연결됩니다. 영구 스테이징 테이블은 별도 노드로 나타납니다. |
 
@@ -77,6 +77,7 @@
 |---|---|
 | 대상 | 테이블, 스트리밍 테이블, 구체화된 뷰. 일반 뷰는 Beta입니다. |
 | 증분 스캔 | 새 테이블과 열은 생성 후 보통 24시간 안에 스캔된다고 공식 문서가 설명합니다. |
+| 재생성·임시 테이블 | 같은 이름과 열로 다시 만든 테이블(예: `CREATE OR REPLACE TABLE`, `DROP SCHEMA ... CASCADE`, 전체 새로 고침 파이프라인)은 다시 스캔하지 않고 이전 분류 결과를 유지합니다. 뷰 스캔이 켜져 있으면 뷰에도 적용됩니다. 흔한 수집·변환·BI 도구가 만드는 짧게 쓰고 지우는 스테이징·임시 테이블은 삭제 전에 스캔하지 않습니다. 이 동작은 자동이며 설정이 필요 없습니다. |
 | 분류 체계 | 글로벌 태그, 지역 태그, PII, PCI DSS, GDPR, HIPAA 같은 규정 준수 프레임워크로 나뉩니다. 세부 목록은 별도 페이지에 있습니다. |
 | 제외 대상 | 메트릭 뷰는 스캔하지 않습니다. 안전하지 않은 뷰 정의는 건너뛰고 `UNSUPPORTED_VIEW_DEFINITION` 상태로 보고합니다. |
 | 결과 저장 | 결과 페이지와 `system.data_classification.results` 시스템 테이블에 기록됩니다. 샘플 값은 이 테이블에 `SELECT` 권한이 있는 사용자만 봅니다. |
@@ -91,6 +92,8 @@
 ### 계보 조회 (시스템 테이블 없이)
 
 계보는 카탈로그 탐색기에서 보는 것이 기본 경로입니다. 프로그램으로 조회하려면 계보 시스템 테이블을 씁니다. 세부 테이블 구조와 쿼리 예제는 12장에서 다룹니다.
+
+테이블이나 열을 바꾸거나 지우기 전에는 **영향 분석(Impact analysis, Beta)** 으로 그 테이블·열에 의존하는 하류 자산을 영향 수준과 소유자와 함께 볼 수 있습니다. Genie Code가 영향을 요약하고 소유자 CSV를 내보낼 수 있습니다.
 
 Genie Code는 `/getTableLineages` 명령으로 계보 질문에 답할 수 있다고 공식 문서가 설명합니다. Genie Code의 사용법은 [11장 Genie Code](../11-developer-tools/genie-code/README.md)를 참고하십시오.
 
@@ -174,3 +177,5 @@ has_tag("class.email_address")
 - [Governed tags](https://docs.databricks.com/aws/en/admin/governed-tags/)
 - [Data governance with Unity Catalog](https://docs.databricks.com/aws/en/data-governance/)
 - [Databricks release notes, October 2026](https://docs.databricks.com/aws/en/release-notes/product/2026/october)
+- [Impact analysis in Unity Catalog lineage (Beta)](https://docs.databricks.com/aws/en/release-notes/product/2026/november#impact-analysis-in-unity-catalog-lineage-beta)
+- [Data classification release notes: Data Classification no longer rescans recreated tables or scans short-lived temporary tables](https://docs.databricks.com/aws/en/release-notes/data-classification#data-classification-no-longer-rescans-recreated-tables-or-scans-short-lived-temporary-tables)

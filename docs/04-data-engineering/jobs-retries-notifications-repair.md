@@ -1,6 +1,6 @@
 # 재시도·알림·Repair run
 
-> 기준일: 2026-11-09 · 근거: 공식 문서 · 수준: 300
+> 기준일: 2026-12-07 · 근거: 공식 문서 · 수준: 300
 
 ## 한눈에 보기
 
@@ -56,7 +56,7 @@
 **알림 대상**
 
 - 이메일 주소
-- 시스템 대상(system destination): Slack, Microsoft Teams, PagerDuty, HTTP 웹훅. 워크스페이스 관리자가 관리자 설정에서 만들어야 합니다.
+- 시스템 대상(system destination): Slack, Microsoft Teams, PagerDuty, HTTP 웹훅. 워크스페이스 관리자가 관리자 설정에서 만들어야 합니다. 웹훅 알림 대상은 OAuth 2.0 client credentials로 인증해, 구성한 OAuth 토큰 엔드포인트에서 받은 액세스 토큰으로 알림을 보낼 수 있습니다(2026년 11월 릴리즈 노트 GA).
 - Amazon SES, SNS는 이메일 경로로 받을 수 있다고 문서가 설명합니다.
 
 **웹훅 이벤트 코드**
@@ -69,6 +69,8 @@
 | `jobs.on_duration_warning_threshold_exceeded` | Duration warning |
 
 ### Repair run
+
+> **참고** 잡 알림은 실행 실패를 알려 줄 뿐입니다. 문서는 진단과 수정 제안까지 받으려면 Genie Code에 예약 작업(scheduled task)을 만들도록 요청하라고 안내합니다. 문서의 예시 요청은 "Every morning at 8 AM, check my jobs for runs that failed since yesterday. Diagnose each failure and suggest a fix. Notify me only if something failed."입니다.
 
 실패한 실행을 복구하는 기능입니다. UI 절차는 다음과 같습니다.
 
@@ -138,3 +140,4 @@
 - [Jobs API: Repair a job run](https://docs.databricks.com/api/workspace/jobs/repairrun)
 - [Control flow in jobs](https://docs.databricks.com/aws/en/jobs/control-flow)
 - [Disabled tasks](https://docs.databricks.com/aws/en/jobs/disabled-tasks)
+- [OAuth authentication for webhook notification destinations is generally available](https://docs.databricks.com/aws/en/release-notes/product/2026/november#oauth-authentication-for-webhook-notification-destinations-is-generally-available)

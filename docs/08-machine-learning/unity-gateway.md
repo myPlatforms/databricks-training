@@ -1,6 +1,6 @@
 # Unity Gateway
 
-> 기준일: 2026-11-17 · 근거: 공식 문서 · 수준: 300
+> 기준일: 2026-12-07 · 근거: 공식 문서 · 수준: 300
 
 Unity Gateway는 Unity Catalog 위에서 모델, 모델 제공자 서비스, MCP 서버, 에이전트 도구의 **런타임 호출** 을 관리하는 엔터프라이즈 AI 거버넌스 계층입니다. 접근 제어, 트래픽 한도, 가드레일(서비스 정책), 사용량 추적을 한 체계로 묶습니다. 문서는 Unity Gateway를 "엔터프라이즈 AI 거버넌스 솔루션"이라고 소개하며, 2026-08-04에 일반 공개(GA)되었다고 릴리즈 노트가 밝힙니다.
 
@@ -34,7 +34,9 @@ Unity Gateway는 Unity Catalog 위에서 모델, 모델 제공자 서비스, MCP
 | 서비스 정책 (Service policies) | 가드레일 | Beta (2026-08-04 항목 "여전히 Beta") |
 | 민감 데이터 탐지 | 가드레일 | Beta (2026-08-13) |
 | MCP 도구 호출 탈옥 탐지 | 가드레일 | Beta (2026-10-21) |
-| 파트너 가드레일 (외부 서비스 정책) | 가드레일 | Beta (2026-10-07) |
+| 외부 가드레일 (External guardrail, 구 파트너 가드레일·외부 서비스 정책) | 가드레일 | Beta (2026-10-07) |
+| 임베딩 입력 가드레일 | 가드레일 | Beta (2026-11-18) |
+| 스트리밍 응답 평가 (Streaming responses) | 가드레일 | Beta (2026-11-18) |
 
 ## 접근 제어
 
@@ -90,7 +92,7 @@ Unity Catalog 권한이 "누가 서비스를 호출할 수 있는가"를 정하�
 - 초과하면 HTTP **429** 가 반환됩니다. 클라이언트는 지수 백오프로 재시도해야 합니다.
 - 동시 요청은 미리 검사되지 않으므로 순간 폭주는 사용량 집계 전에 통과할 수 있습니다. 한도는 서비스 인스턴스마다 따로 적용되어, 특히 생성 직후에는 짧은 초과가 생길 수 있고 평균은 설정 한도로 수렴한다고 문서가 설명합니다.
 
-> **주의** 한도는 "정확한 상한"이 아니라 평균 수렴 방식입니다. 비용이나 계약상 상한이 필요하면 예산 기능(Manage budgets, 문서 목차에 있음)과 사용량 대시보드를 함께 확인하십시오. 2026-11-01부터 예산에는 `ai_parse_document`, `ai_extract`, `ai_classify` 같은 작업별 AI Functions 지출도 포함됩니다. Spend Status API로 예산 대비 사용량을 조회할 수 있고, 지출 임계값 소진 시 웹훅을 호출하는 예산 알림은 Beta입니다.
+> **주의** 한도는 "정확한 상한"이 아니라 평균 수렴 방식입니다. 비용이나 계약상 상한이 필요하면 예산 기능(Manage budgets, 문서 목차에 있음)과 사용량 대시보드를 함께 확인하십시오. 2026-11-01부터 예산에는 `ai_parse_document`, `ai_extract`, `ai_classify` 같은 작업별 AI Functions 지출도 포함됩니다. Genie 예산을 포함해 Unity Gateway 범위 예산은 월별 사용자당 임계값 외에 일별 사용자당 임계값도 지원하며, 기간마다 알림·웹훅·사용 차단 조치를 따로 설정할 수 있습니다. 일별 임계값은 00:00 UTC에 초기화됩니다. Spend Status API로 예산 대비 사용량을 조회할 수 있고, 지출 임계값 소진 시 웹훅을 호출하는 예산 알림은 Beta입니다.
 
 ## 사용량 추적 (Usage tracking)
 
@@ -134,6 +136,8 @@ Unity Gateway는 모델 서비스, 모델 제공자 서비스, MCP 서비스의 
 
 ## 가드레일과 서비스 정책 (Service policies, Beta)
 
+> **참고** 공식 문서는 이 영역을 **Guardrails for AI services** (구 Service policies for AI securables)로 개편했습니다. 가드레일은 Unity Gateway에서 AI 서비스로 가는 각 요청과 응답의 내용을 검사해 상호작용을 진행할지 정하며, 서비스에 서비스 정책을 붙이는 방식으로 적용합니다. 가드레일 유형은 **내장 가드레일(Built-in guardrails)**, **커스텀 가드레일(Custom guardrails)**, **외부 가드레일(External guardrails)** 세 가지이고, 한 서비스에 유형과 관계없이 여러 가드레일을 붙일 수 있습니다. 문서는 내장 가드레일이 위험을 다루면 그것부터 쓰고, 내장 가드레일이 다루지 않는 규칙은 커스텀 가드레일로, 벤더의 판단을 따르려면 외부 가드레일을 쓰라고 안내합니다.
+
 서비스 정책은 등록된 AI 서비스와의 상호작용 **내용** 을 제어합니다. 요청 또는 응답 내용과 호출자를 기준으로 각 상호작용의 처리 방식을 **ALLOW, DENY, ASK** 중 하나로 결정합니다. ASK는 MCP 서비스에만 적용됩니다. 커스텀 정책 함수가 모델 서비스나 모델 제공자 서비스에서 ASK를 반환하면 요청 또는 응답이 차단됩니다. 채팅형 API에서 DENY는 오류 상태 대신 **HTTP 200** 응답으로 돌아오며, 차단한 정책 이름과 차단 사유가 함께 담깁니다. 전체 대화 이력을 다시 보내는 코딩 에이전트가 이후 턴마다 같은 차단을 다시 일으키지 않도록 하기 위해서입니다.
 
 ### 정책 종류
@@ -148,15 +152,16 @@ Unity Gateway는 모델 서비스, 모델 제공자 서비스, MCP 서비스의 
 | 커스텀 정책 | SQL 사용자 정의 함수 | 직접 정한 규칙으로 판단 |
 | 커스텀 정책 | Python 함수 (Beta) | 정규식, Python 패키지, 서비스 자격 증명을 통한 외부 가드레일 호출처럼 SQL로 표현하기 어려운 규칙. 일부 리전에서만 제공 |
 | 커스텀 정책 | LLM-as-a-judge | 자연어 기준으로 내용을 분류 |
-| 외부 서비스 정책 | 제3자 가드레일 벤더 | 벤더의 판단을 따름. ALLOW 또는 DENY를 반환하며, MCP 도구 호출에서는 사용자 승인을 기다리는 ASK도 반환 가능. 내용 가림(redact)은 불가 |
+| 외부 가드레일 (외부 서비스 정책) | 제3자 가드레일 벤더 | 벤더의 판단을 따름. ALLOW 또는 DENY를 반환하며, MCP 도구 호출에서는 사용자 승인을 기다리는 ASK도 반환 가능. 내용 가림(redact)은 불가 |
 
 ### 적용 대상과 활성화
 
 - 적용 대상은 MCP 서비스, 모델 서비스, 모델 제공자 서비스입니다.
+- 단건 또는 배치 임베딩 입력에도 서비스 정책을 적용해 민감 데이터를 마스킹하거나 해당 요청을 거부하고, 모델 실행 전에 안전하지 않은 내용을 거부할 수 있습니다(Beta, 2026-11-18 릴리즈 노트).
 - 내장 정책은 Unity Gateway UI에서 이름으로 붙입니다.
 - 정책을 서비스에 붙이려면 대상 서비스의 `MANAGE` 권한이 필요합니다.
 - 내장 정책의 평가 모델은 모델 서비스에 `EXECUTE`가 있어야 하며, 카탈로그와 스키마의 `USE CATALOG`, `USE SCHEMA`도 필요합니다. 붙일 때 검사합니다.
-- 관리자는 **Previews** 페이지에서 **Unity Gateway Service Policies** 프리뷰를 켜야 합니다. 정책은 Beta입니다.
+- 관리자는 **Previews** 페이지에서 **Unity Gateway Service Policies** 프리뷰를 켜야 합니다. 정책은 Beta입니다. 규정 준수 보안 프로필(compliance security profile)을 쓰지 않는 워크스페이스에서는 Enhanced Unity Gateway에 등록된 계정이면 이 프리뷰가 기본으로 켜져 있고, 워크스페이스 관리자가 끌 수 있습니다.
 
 ### 평가 순서와 실패 동작
 
@@ -165,6 +170,7 @@ Unity Gateway는 모델 서비스, 모델 제공자 서비스, MCP 서비스의 
 | 순서 | 각 연결에 **rank** 가 있으며, 입력은 오름차순, 출력은 내림차순으로 평가. 한 rank에서 DENY가 나오면 이후 rank는 평가하지 않음 |
 | 같은 rank | 두 단계로 평가. 첫 단계에서 DENY가 없을 때만 커스텀 정책 함수, 외부 서비스 정책, `system.ai.detect_sensitive_data`, ASK 정책이 순차 단계에서 실행됨. 순차 단계는 DENY가 나와도 멈추지 않고 모두 실행됨 |
 | 로그 모드 | 정책을 Log 모드로 두면 차단하지 않고 결정만 기록 |
+| 스트리밍 응답 (Beta) | 모델 출력 정책은 기존 정책을 포함해 기본적으로 스트리밍 평가를 씀. 이미 내보낸 텍스트는 회수할 수 없으며, 응답을 버퍼링하려면 **Full response evaluation** 을 선택. 외부 가드레일은 스트리밍 평가 시 출력 단계에서 응답당 벤더를 여러 번 호출할 수 있음 |
 | 평가 실패 | "평가 중 발생한 오류는 DENY"로 처리 (fail closed). 타임아웃도 오류에 포함 |
 | 외부 정책 | Enforce 모드에서 벤더 엔드포인트에 닿지 않거나 쓸 수 없는 응답이 와도 DENY. 벤더 장애 시 통과시키도록 설정할 수 없음. 호출자의 인증된 신원은 보내지 않지만, 호출자가 붙인 요청 태그(request tags)는 Log 모드에서도 보냄 |
 
@@ -186,7 +192,7 @@ Model Serving 엔드포인트 생성 화면의 **AI Gateway** 섹션은 문서�
 | 안전 필터 (Public Preview) | "Safety" 선택 | 안전하지 않은 내용 필터링 |
 | PII 탐지 (Public Preview) | Block, Mask, None 중 선택 | 이름, 주소, 카드번호 등 |
 
-> **주의** 내장 안전·PII 가드레일은 OpenAI 호환 Chat Completions·Completions 요청과 비스트리밍 응답을 지원하고, 임베딩 요청은 입력 가드레일만 지원합니다. 네이티브 Anthropic Messages 형식이나 Gemini `generateContent`·`streamGenerateContent` 형식 요청은 엔드포인트에 가드레일을 설정해도 내장·커스텀 가드레일이 평가하지 않습니다.
+> **주의** 내장 안전·PII 가드레일은 OpenAI 호환 Chat Completions·Completions 요청과 비스트리밍 응답을 지원하고, 임베딩 요청은 입력 가드레일만 지원합니다. 네이티브 Anthropic Messages 형식이나 Gemini `generateContent`·`streamGenerateContent` 형식 요청은 내장·커스텀 가드레일이 지원하지 않으며, 가드레일이 켜져 있으면 HTTP 400 오류를 반환합니다. 내장 입력 안전·PII 가드레일을 켰다면 Chat Completions 요청에 지원되는 대화 이력(chat history)을 보내야 합니다. 지원되지 않는 이력은 입력 검사를 완전히 거치지 않고 모델에 닿을 수 있고, 게이트웨이가 요청을 모델에 보내기 전에 HTTP 400을 반환할 수도 있습니다.
 
 - 엔드포인트 관리 작업에는 `CAN MANAGE`가 필요합니다. 생성자에게 자동 부여됩니다.
 - 가드레일과 한도를 우회하지 못하도록 엔드포인트 생성과 `CAN MANAGE`는 관리자에게만 주고, 나머지는 쿼리 권한만 주라고 문서가 권장합니다.
@@ -215,11 +221,14 @@ Model Serving 엔드포인트 생성 화면의 **AI Gateway** 섹션은 문서�
 - [AI governance with Unity Gateway (개요)](https://docs.databricks.com/aws/en/ai-gateway/)
 - [Apply rate limits](https://docs.databricks.com/aws/en/ai-gateway/rate-limits)
 - [Monitor usage](https://docs.databricks.com/aws/en/ai-gateway/usage-tracking)
-- [Service policies for AI securables](https://docs.databricks.com/aws/en/data-governance/unity-catalog/service-policies/)
-- [Enforce a partner guardrail with an external service policy](https://docs.databricks.com/aws/en/data-governance/unity-catalog/service-policies/external-policies)
+- [Guardrails for AI services (구 Service policies for AI securables)](https://docs.databricks.com/aws/en/data-governance/unity-catalog/service-policies/)
+- [Enforce an external guardrail](https://docs.databricks.com/aws/en/data-governance/unity-catalog/service-policies/external-policies)
 - [Configure governance on model serving endpoints (legacy)](https://docs.databricks.com/aws/en/ai-gateway/configure-ai-gateway-endpoints)
 - [Unity Gateway 릴리즈 노트](https://docs.databricks.com/aws/en/release-notes/unity-gateway)
 - [Write custom service policies in Python (릴리즈 노트, 2026년 11월)](https://docs.databricks.com/aws/en/release-notes/product/2026/november#write-custom-service-policies-in-python-beta)
 - [AI Functions usage is now included in Unity Gateway budgets](https://docs.databricks.com/aws/en/release-notes/product/2026/november#ai-functions-usage-is-now-included-in-unity-gateway-budgets)
 - [Check budget usage with the Spend Status API](https://docs.databricks.com/aws/en/release-notes/product/2026/october#check-budget-usage-with-the-spend-status-api)
 - [Budget alerts can now trigger webhooks (Beta)](https://docs.databricks.com/aws/en/release-notes/unity-gateway#budget-alerts-can-now-trigger-webhooks-beta)
+- [Budgets now support daily thresholds in addition to monthly thresholds](https://docs.databricks.com/aws/en/release-notes/unity-gateway#budgets-now-support-daily-thresholds-in-addition-to-monthly-thresholds)
+- [Evaluate streaming responses incrementally with service policies (Beta)](https://docs.databricks.com/aws/en/release-notes/unity-gateway#evaluate-streaming-responses-incrementally-with-service-policies-beta)
+- [Service policies protect embedding inputs (Beta)](https://docs.databricks.com/aws/en/release-notes/unity-gateway#service-policies-protect-embedding-inputs-beta)

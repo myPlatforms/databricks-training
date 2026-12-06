@@ -1,6 +1,6 @@
 # 동기화 테이블 (Synced Tables)
 
-> 기준일: 2026-10-30 · 근거: 공식 문서 · 수준: 200
+> 기준일: 2026-12-07 · 근거: 공식 문서 · 수준: 200
 
 동기화 테이블(Synced Table)은 Unity Catalog의 Delta 테이블을 Lakebase Postgres 데이터베이스에 복사해 **저지연 읽기** 를 제공하는 기능입니다. 방향은 레이크하우스 → Lakebase입니다. 반대 방향(Lakebase 변경을 Delta로 옮기는 기능)은 [변경 데이터 반출](change-data-out.md)에서 다룹니다.
 
@@ -31,7 +31,7 @@
 
 ### 동기화 모드
 
-문서 표의 설명을 옮깁니다. 상태 라벨은 페이지에 모드별로 명시되어 있지 않으며, 페이지 전체가 동기화 테이블을 "generally available"로 설명합니다. LTAP Direct Writes만 Beta로 표기되어 있습니다.
+문서 표의 설명을 옮깁니다. 상태 라벨은 페이지에 모드별로 명시되어 있지 않으며, 페이지 전체가 동기화 테이블을 "generally available"로 설명합니다. LTAP Direct Writes도 Lakebase 릴리즈 노트에서 GA로 발표되었습니다. LTAP Direct Writes는 동기화 테이블 로드를 컴퓨트 엔드포인트를 거치지 않고 Lakebase 스토리지에 바로 써서, 큰 초기 로드와 전체 새로 고침이 더 빨리 끝나고 애플리케이션 쿼리와 경쟁하지 않습니다.
 
 | 모드 | 문서 설명 | 적합한 경우 | 지연·효율 |
 |---|---|---|---|
@@ -216,7 +216,8 @@ Continuous는 자동으로 스트리밍합니다. Snapshot과 Triggered는 파�
 - **기본 키를 설계 단계에서 확정합니다.** 기본 키를 바꾸려면 삭제 후 재생성해야 합니다.
 - **삭제 순서를 확인합니다.** 동기화 테이블 삭제는 Postgres 테이블 삭제로 이어집니다. 의존하는 뷰가 있다면 함께 영향을 받습니다.
 - **재생성 전에 상태를 확인합니다.** 실패한 동기화의 상태를 본 뒤 정리하십시오.
-- **상태 라벨은 모드별로 확인합니다.** 문서가 모드별 GA 라벨을 달지 않았으므로, LTAP Direct Writes(Beta)를 쓰는 경우에는 Beta 제약을 따로 확인하십시오. LTAP Direct Writes는 Postgres 16, 17, 18이 필요하고, 워크스페이스 관리자가 프리뷰를 켜야 할 수 있습니다.
+- **LTAP Direct Writes는 생성 시점에 고릅니다.** LTAP Direct Writes는 Postgres 16, 17, 18을 쓰는 Lakebase 프로젝트에서 지원됩니다. 동기화 테이블을 만들 때 선택하므로 기존 동기화 테이블에는 추가할 수 없고, 기존 테이블에 쓰려면 삭제한 뒤 새로 만들어야 합니다.
+- **Lakebase 카탈로그를 대상으로 할 때 저장 위치를 지정합니다.** 대상 카탈로그가 Lakebase 카탈로그(Unity Catalog에 등록한 데이터베이스)라면 API 요청에 `new_pipeline_spec`의 `storage_catalog`와 `storage_schema`도 설정해야 하며, 없으면 요청이 실패합니다. 문서 예제 탭에는 Terraform과 Declarative Automation Bundles도 추가되었습니다.
 
 ### 관련 AI 기능 (릴리즈 노트)
 
@@ -227,3 +228,4 @@ Continuous는 자동으로 스트리밍합니다. Snapshot과 Triggered는 파�
 - [Sync tables (AWS)](https://docs.databricks.com/aws/en/oltp/projects/sync-tables)
 - [Quickstart: Serve lakehouse data (AWS)](https://docs.databricks.com/aws/en/oltp/projects/quickstart-synced-tables)
 - [Release notes, 2026년 9월 (AWS)](https://docs.databricks.com/aws/en/release-notes/product/2026/september)
+- [LTAP Direct Writes for synced tables is now generally available](https://docs.databricks.com/aws/en/release-notes/lakebase#ltap-direct-writes-for-synced-tables-is-now-generally-available)

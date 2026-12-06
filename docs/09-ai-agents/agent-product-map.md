@@ -1,6 +1,6 @@
 # Databricks 에이전트 제품 지도
 
-> 기준일: 2026-11-17 · 근거: 공식 문서 · 수준: 200
+> 기준일: 2026-12-07 · 근거: 공식 문서 · 수준: 200
 
 ## 왜 필요한가
 
@@ -52,11 +52,13 @@ Agent Bricks FAQ는 두 방식 사이의 선택 기준을 한 줄로 정리합�
 |---|---|
 | 무엇 | 데이터셋(UC 테이블, 뷰, 메트릭 뷰, 구체화 뷰), 지식 저장소, 지침, 예시 SQL, SQL 함수, 신뢰 자산, 벤치마크로 구성되는 도메인 채팅 에이전트 |
 | 언제 | 정형 데이터에 대해 한 번의 SQL로 답할 수 있는 질문. 복잡한 탐색형 질문은 Agent 모드. 파일과 외부 도구는 Agent 모드 필요 |
-| 상태 | 제품 라벨 없음. 기능별로 Inspect는 Public Preview, Flash는 Beta, 볼륨 접근은 Public Preview, Agent 모드는 리전 가용성이 다름 |
+| 상태 | 제품 라벨 없음. 기능별로 Inspect는 Public Preview, Flash는 Beta, 볼륨 접근은 문서에서 Public Preview 표기가 빠짐, 하위 에이전트(Subagents)는 Beta, Agent 모드는 리전 가용성이 다름 |
 | 대체 경로 | Knowledge Assistant의 대체(문서 권장). 코드가 필요하면 Agent Bricks CLI |
 | 제약 | Chat 모드는 정형 데이터만 다룸. 사용자가 권한이 없는 데이터를 물으면 빈 응답. 생성 쿼리는 항상 읽기 전용 |
 
 Genie Agents 문서는 모드별 차이를 명확히 나눕니다. Chat 모드는 단일 쿼리 답변으로 제한됩니다. Agent 모드는 "breaks complex questions into sub-tasks"하고 발견 사항과 시각화가 담긴 보고서를 돌려줍니다. Flash는 속도를 우선하고 응답이 더 간결합니다. 문서는 대화 중간에 모드를 바꿀 수 없으므로 새 대화를 시작해야 한다고 명시합니다.
+
+Genie Agent에는 다른 Genie Agent를 하위 에이전트(Subagents, Beta)로 붙여 한 에이전트가 여러 데이터 영역의 질문에 답하게 할 수 있습니다. Agent 모드는 작성자가 붙인 볼륨의 비정형 파일, MCP 커넥터와 외부 MCP 서버, 하위 에이전트로 붙인 다른 Genie Agent를 소스로 쓸 수 있습니다.
 
 Genie Agents는 에이전트의 도구로도 쓸 수 있습니다. 레거시 페이지는 `agentbricks tools add genie-agent` 명령으로 추가할 수 있다고 안내합니다. 워크스페이스 MCP 엔드포인트 경로도 있습니다. 이 경로는 Public Preview이며 Managed MCP Servers 설정이 필요합니다.
 
@@ -111,7 +113,7 @@ Databricks Apps의 정의는 다음과 같습니다. "Databricks Apps enables de
 | 새 에이전트 배포 | Agent Runtime. 배포마다 `agent-bricks-<name>`이라는 앱이 생기고 고유 URL을 가짐. 여러 인스턴스에 걸쳐 에이전트를 확장 실행할 수 있음(Databricks Apps 수평 확장) |
 | 실행 위치 설명 | 배포 페이지는 Agent Runtime이 "runs your agent on Databricks Apps"라고 설명. Agent Runtime 페이지는 "runs your agent on Databricks-hosted serverless compute"라고 설명 |
 | 상태 | 두 페이지 모두 Agent Runtime의 상태 라벨 없음 |
-| 레거시 배포 | Model Serving (legacy). 기존 에이전트는 Databricks Apps 이전 가이드 참고 |
+| 기존 배포 | Model Serving. 배포 문서는 이 항목의 "legacy" 표기를 뺐고, Model Serving 엔드포인트에 배포된 에이전트를 Databricks Apps로 옮기는 이전 가이드를 안내함. 새 에이전트는 Agent Runtime |
 
 MCP 서버는 Databricks Apps 템플릿으로 만듭니다. 이때 Apps는 MCP 서버의 실행 환경입니다. 실행 위치 설명이 엇갈리는 항목은 아래 상충 항목에서 다시 다룹니다. 배포 권한과 인증 모델은 [배포와 인증](deploy-and-authentication.md)에 있습니다.
 
@@ -121,8 +123,8 @@ MCP 서버는 Databricks Apps 템플릿으로 만듭니다. 이때 Apps는 MCP �
 
 | 제품 | 문서 원문 | 대체 경로 | 날짜 |
 |---|---|---|---|
-| Knowledge Assistant | "This is a legacy offering. For new low-code agents over your documents and data, use Genie Agents." / "For new agents written in code, use the Agent Bricks CLI." | 저코드는 Genie Agents, 코드는 Agent Bricks CLI | 퇴역일 없음. 페이지 갱신일 2026-10-14 |
-| Supervisor Agent | "Supervisor Agent is a legacy offering and is not recommended for new systems." | 저코드는 Genie Agents, 다중 에이전트 조율을 코드로 하려면 Agent Bricks CLI | 퇴역일 없음. 페이지 갱신일 2026-10-14 |
+| Knowledge Assistant | "This is a legacy offering. For new low-code agents over your documents and data, use Genie Agents." / "For new agents written in code, use the Agent Bricks CLI." | 저코드는 Genie Agents, 코드는 Agent Bricks CLI. 기존 Knowledge Assistant는 "Migrate a Knowledge Assistant to a Genie Agent" 가이드로 Genie Agent로 이전 | 퇴역일 없음. 페이지 갱신일 2026-12-01 |
+| Supervisor Agent | "Supervisor Agent is a legacy offering and is not recommended for new systems." | 저코드는 Genie Agents, 데이터·AI로 지식 업무를 돕는 AI 동료가 필요하면 Genie One, 다중 에이전트 조율을 코드로 하려면 Agent Bricks CLI | 퇴역일 없음. 페이지 갱신일 2026-11-18 |
 | Supervisor API | "(deprecated)" 표기 | 직접 에이전트 루프를 작성해 Agent Bricks CLI로 배포 | 명시 없음 |
 | 레거시 에이전트 서버 | 문서에 "legacy" 표기 | Agent Bricks CLI, DurableAgentServer | 명시 없음 |
 | Model Serving 커스텀 에이전트 | 레거시 | Agent Bricks CLI, 기존 에이전트는 마이그레이션 가이드 | 명시 없음 |
@@ -138,7 +140,7 @@ MCP 서버는 Databricks Apps 템플릿으로 만듭니다. 이때 Apps는 MCP �
 | 코드로 새 에이전트를 만들려면 | Agent Bricks CLI | 레거시 에이전트 서버, Model Serving 커스텀 에이전트 |
 | 저코드로 데이터 질의 에이전트를 만들려면 | Genie Agents | Knowledge Assistant |
 | 여러 에이전트를 조율하려면 | 직접 작성한 루프를 Agent Bricks CLI로 배포 | Supervisor Agent, Supervisor API |
-| 에이전트 배포 대상은 | Agent Runtime | Model Serving (legacy) |
+| 에이전트 배포 대상은 | Agent Runtime | Model Serving (기존 에이전트. 배포 문서에서 legacy 표기는 빠짐) |
 | 대화 상태와 장기 기억은 | 에이전트 세션과 에이전트 메모리 | Managed agent memory (legacy) |
 | 모델 접근과 도구 거버넌스는 | Unity Gateway | 문서에 명시 없음 |
 
@@ -175,7 +177,7 @@ MCP 서버는 Databricks Apps 템플릿으로 만듭니다. 이때 Apps는 MCP �
 > **주의** Agent Bricks CLI 퀵스타트와 CLI 문서는 Beta로 표기되어 있습니다. 운영 환경에 올리기 전에 지원 조건을 확인하십시오.
 
 - 제품 이름을 강의 자료에 옮기기 전에 해당 제품 페이지의 현재 제목을 확인하십시오. 예를 들어 Vector Search 문서는 현재 AI Search 제목을 씁니다.
-- 레거시 제품 설명을 인용할 때는 날짜를 함께 적으십시오. 레거시 페이지는 2026-10-14 갱신본입니다.
+- 레거시 제품 설명을 인용할 때는 날짜를 함께 적으십시오. 레거시 허브 페이지는 2026-12-02 갱신본입니다.
 - Genie 이름은 세 가지가 섞여 나옵니다. Genie Agents(구 Genie Spaces), Genie One(비즈니스 사용자용 통합 채팅), Genie Code(개발자용). 이름을 혼동하지 마십시오. Genie Code는 [11장 Genie Code](../11-developer-tools/genie-code/README.md)에서 다룹니다.
 
 ## 참고 문서

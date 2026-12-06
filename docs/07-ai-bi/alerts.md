@@ -1,6 +1,6 @@
 # 알림(Alerts)
 
-> 기준일: 2026-10-29 · 근거: 공식 문서 · 수준: 200
+> 기준일: 2026-12-07 · 근거: 공식 문서 · 수준: 200
 
 ## 한눈에 보기
 
@@ -13,6 +13,8 @@ Databricks SQL **알림**(Alerts)은 쿼리 결과를 정해진 주기로 확인
 | `ERROR` | 평가 중 오류 |
 
 공식 문서는 기존 알림의 `UNKNOWN` 상태를 최신 알림에서 지원하지 않는다고 명시합니다. 전환 기간에는 최신 알림과 기존(legacy) 알림이 함께 동작할 수 있습니다. 기존 알림 동작은 "What are legacy alerts?" 페이지에서 확인합니다.
+
+> **참고** Databricks SQL 릴리즈 노트(2026-11-23)는 알림용 Genie Code 분석을 **Beta** 로 발표했습니다. Alertv2 Genie Analysis 프리뷰가 켜져 있으면 알림 소유자가 **Advanced settings** 에서 Genie Code 분석을 켤 수 있고, 알림이 Triggered 또는 Error로 바뀌면 Genie Code가 조사를 시작해 알림 이력에 **Investigate** 링크를 추가합니다. 서비스 프린시펄로 실행되는 알림은 Genie Code 분석을 시작하지 않습니다.
 
 > **참고** 2026-08~10월 AI/BI 릴리즈 노트에는 알림 자체의 기능 변경 항목이 없습니다. 다만 2026-08-10 릴리즈 노트는 알림 시스템 테이블(`system.alert`)이 Public Preview라고 발표했습니다. 이 페이지의 내용은 공식 알림 문서를 기준으로 합니다.
 
@@ -160,7 +162,7 @@ WHERE sale_date = current_date() - INTERVAL 1 DAY;
 
 - **알림은 간단하지만 쿼리를 따로 관리해야 합니다.** 대시보드의 데이터셋을 재사용할 수 없으므로, 같은 계산이 두 곳에 생길 수 있습니다.
 - **웹훅은 어디든 연결할 수 있지만 페이로드 형식을 직접 처리해야 합니다.** 위 예시처럼 필드 일부는 조건에 따라 생략됩니다. 수신 측은 이를 전제로 짜야 합니다.
-- **알림 대상 종류**: 문서는 알림 대상을 notification destination으로 설명하고 웹훅 페이로드를 자세히 다룹니다. 이메일이나 Slack 같은 다른 대상 종류가 가능한지는 이 페이지에서 확인하지 않았습니다. 대상 워크스페이스의 알림 대상 설정에서 확인하십시오.
+- **알림 대상 종류**: 문서는 알림 대상을 notification destination으로 설명하고 웹훅 페이로드를 자세히 다룹니다. 릴리즈 노트에 따르면 웹훅 알림 대상의 OAuth 2.0 client credentials 인증(구성한 OAuth 토큰 엔드포인트의 액세스 토큰 사용)이 GA(2026-11-20 공지)이고, Databricks Genie 앱을 쓰는 Slack·Microsoft Teams 알림 대상이 GA(2026-12-03 공지)입니다. Genie 앱 대상은 워크스페이스 관리자가 앱을 연결하고 채널을 고릅니다. 이메일 같은 다른 대상 종류는 이 페이지에서 확인하지 않았습니다.
 - **레거시 알림과의 차이**: 아래 표를 기준으로 판단합니다.
 
 | 항목 | 최신 Databricks SQL 알림 | 레거시 알림 |
@@ -177,7 +179,7 @@ WHERE sale_date = current_date() - INTERVAL 1 DAY;
 
 ## 5. 주의사항
 
-- **알림이 실행되는 자격 증명을 확인합니다.** 공식 알림 문서는 쿼리가 소유자의 권한으로 도는지, 다른 사용자의 권한으로 도는지 명시하지 않습니다. 소유자가 바뀌거나 권한이 바뀌었을 때 알림이 실패하지 않는지, 운영 전에 테스트하십시오.
+- **알림이 실행되는 자격 증명(run-as identity)을 확인합니다.** 알림은 쿼리를 실행 주체(run-as identity)로 실행하며, 실행 주체는 사용자 또는 서비스 프린시펄입니다. 기본값은 알림을 만든 사용자입니다. 실행 주체는 알림, SQL 웨어하우스, 쿼리가 읽는 데이터에 대한 권한이 있어야 합니다. 실행 주체를 바꾸려면 알림에 `CAN MANAGE` 권한이 필요하고, 자기 자신이나 Service Principal User 역할을 가진 서비스 프린시펄로만 지정할 수 있습니다. UI에서는 **Alerts** > 알림 선택 > 상세 패널의 실행 주체 옆 연필 아이콘 > **Change run as** 대화상자에서 고르고 **Save** 합니다. API에서는 `run_as` 필드를 쓰며, 기존 알림을 바꿀 때는 `update_mask`에 `run_as`를 넣습니다. 소유자가 바뀌거나 권한이 바뀌었을 때 알림이 실패하지 않는지 운영 전에 테스트하십시오.
 - **`ERROR` 상태를 감시합니다.** 조건이 맞지 않아 `OK`인 것과 쿼리 실패로 `ERROR`인 것은 다릅니다. `ERROR`를 `OK`로 착각하면 장애를 놓칩니다.
 - **`UNKNOWN` 상태에 기대지 않습니다.** 공식 문서는 최신 알림이 이 상태를 지원하지 않는다고 명시합니다. 기존 알림을 옮길 때 이 상태를 보고 있던 로직을 고치십시오.
 - **쿼리 재사용 제약을 설계에 넣습니다.** 저장된 쿼리를 알림에 바로 붙일 수 없습니다.
@@ -194,3 +196,6 @@ WHERE sale_date = current_date() - INTERVAL 1 DAY;
 - [메트릭 뷰 쿼리(Query metric views)](https://docs.databricks.com/aws/en/uc-semantics/metric-views/query)
 - [Release notes, 2026년 8월 (알림 시스템 테이블 Public Preview, 2026-08-10)](https://docs.databricks.com/aws/en/release-notes/product/2026/august)
 - [AI/BI 릴리즈 노트 (2026)](https://docs.databricks.com/aws/en/ai-bi/release-notes/2026)
+- [Databricks SQL release notes 2026: Genie Code analysis for alerts is in Beta](https://docs.databricks.com/aws/en/sql/release-notes/2026#genie-code-analysis-for-alerts-is-in-beta)
+- [OAuth authentication for webhook notification destinations is generally available](https://docs.databricks.com/aws/en/release-notes/product/2026/november#oauth-authentication-for-webhook-notification-destinations-is-generally-available)
+- [Slack and Microsoft Teams Genie app notification destinations are generally available](https://docs.databricks.com/aws/en/release-notes/product/2026/december#slack-and-microsoft-teams-genie-app-notification-destinations-are-generally-available)

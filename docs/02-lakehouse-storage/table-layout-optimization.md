@@ -1,6 +1,6 @@
 # 테이블 레이아웃 최적화
 
-> 기준일: 2026-11-09 · 근거: 공식 문서 · 수준: 200
+> 기준일: 2026-12-07 · 근거: 공식 문서 · 수준: 200
 
 레이크하우스 테이블은 쓰기가 반복되면서 작은 파일이 많이 쌓이고, 데이터가 쿼리 조건과 무관하게 흩어집니다. 그러면 같은 쿼리도 읽는 파일 수가 늘어나 느려집니다. 이 페이지는 파일 레이아웃을 정리하는 네 가지 도구를 다룹니다. 데이터를 쿼리 조건에 맞춰 묶는 **리퀴드 클러스터링(Liquid clustering)**, 최적화 작업을 Databricks가 대신 실행하는 **예측 최적화(Predictive optimization)**, 파일을 실제로 다시 쓰는 **`OPTIMIZE`**, 오래된 파일을 지우는 **`VACUUM`** 입니다.
 
@@ -24,7 +24,8 @@
 | 항목 | 내용 |
 |---|---|
 | 상태 (Delta Lake) | GA, Databricks Runtime 15.4 LTS 이상 |
-| 상태 (Apache Iceberg) | Public Preview, Databricks Runtime 16.4 LTS 이상 |
+| 상태 (Apache Iceberg) | 관리형 Apache Iceberg 테이블에서 GA, Databricks Runtime 16.4 LTS 이상 |
+| 관리형 Iceberg v3 | 삭제 벡터, 행 추적, 행 수준 동시성, 자동 리퀴드 클러스터링 지원. Databricks Runtime 18 LTS 이상 필요 |
 | 클러스터링 키 개수 | 테이블당 최대 4개 |
 | 통계 | 키는 통계가 수집되어 있어야 함. 기본적으로 처음 32개 컬럼에 통계가 수집됨 |
 | 지원 타입 | Date, Timestamp, TimestampNTZ, String, Integer, Long, Short, Byte, Float, Double, Decimal |
@@ -40,6 +41,7 @@
 | `OPTIMIZE table_name` | 증분 실행. 새로 들어온 데이터나 아직 클러스터링되지 않은 데이터만 다시 씀. 키와 맞는 파일은 건너뜀 | 리퀴드 클러스터링 GA는 Databricks Runtime 15.4 LTS 이상. 클러스터링 `OPTIMIZE` 트리거는 13.3 LTS 이상 (호환성 표 기준) |
 | `OPTIMIZE table_name FULL` | 기존 데이터 전체를 다시 클러스터링 | 문서 기준 Databricks Runtime 16.4 LTS 이상 |
 | `OPTIMIZE table_name FULL WHERE <predicate>` | 조건에 맞는 일부만 다시 클러스터링 | Databricks Runtime 18.1 이상 |
+| `OPTIMIZE table_name EXTENDED` (Beta) | 대표 쿼리를 실행한 뒤 쓰면, 자동 리퀴드 클러스터링 테이블에서는 키를 고르고 클러스터링까지 실행. 다른 테이블에서는 키를 바꾸지 않고 클러스터링 권장안만 반환. 기본적으로 최근 1일 쿼리 기록 사용. 워크스페이스 관리자가 **Previews** 페이지에서 OPTIMIZE EXTENDED를 켜야 함 | 문서에 명시 없음 |
 
 리퀴드 클러스터링을 쓰는 관리형 Apache Iceberg 테이블도 `OPTIMIZE <table_name> FULL`과 `OPTIMIZE <table_name> FULL WHERE <predicate>`를 지원합니다. 세부 내용은 [Apache Iceberg 지원](iceberg-support.md)을 참고하십시오.
 
@@ -62,6 +64,8 @@
 | 요구 사항 | Premium 이상 플랜, 지원 리전, SQL 웨어하우스 또는 Databricks Runtime 12.2 LTS 이상 |
 | 기본 설정 | 기본 활성화. 계정에서 활성화되어 있는지는 문서의 "Verify whether predictive optimization is enabled" 절차로 확인 |
 | 상태 라벨 | 기능 페이지에 상태 라벨 없음 (문서 명시 없음) |
+| 적용 시작 조건 | 예측 최적화를 켠 뒤 테이블에 Databricks 컴퓨트의 커밋이 한 번 있어야 적용됨. 그전에도 카탈로그·스키마에는 활성화로 표시됨. 새 커밋이 없는 테이블은 `VACUUM`을 한 번 실행하면 이후 매일 평가됨 |
+| 구체화된 뷰·스트리밍 테이블 보존 | `delta.deletedFileRetentionDuration`을 7일 미만으로 설정해도 데이터 파일을 최소 7일 보존 |
 | 실행 기록 | Catalog Explorer의 History 탭에 `Auto`(실행됨) 또는 `Not applied`(건너뜀, 사유 확인 가능)로 표시 |
 
 ## 3. 어떻게 쓰는가
@@ -122,7 +126,7 @@ OPTIMIZE main.sales.orders FULL WHERE order_ts >= '2026-01-01';
 
 ### 3.4 증분 최적화 일정
 
-예측 최적화가 꺼져 있다면 `OPTIMIZE`를 일정에 맞춰 직접 실행해야 합니다. 공식 문서는 자주 갱신되는 테이블에는 대략 1~2시간마다 실행하라고 권장합니다.
+예측 최적화가 꺼져 있다면 `OPTIMIZE`를 일정에 맞춰 직접 실행해야 합니다. 아래 주기 안내는 `EXTENDED` 없는 `OPTIMIZE`에 해당합니다. 문서는 `EXTENDED`를 벤치마크 준비나 바뀐 워크로드 재평가에 쓰고, 일상 유지 관리는 예측 최적화에 맡기라고 안내합니다. 공식 문서는 자주 갱신되는 테이블에는 대략 1~2시간마다 실행하라고 권장합니다.
 
 ```sql
 OPTIMIZE main.sales.orders;
@@ -204,3 +208,4 @@ VACUUM main.sales.orders;
 - [Remove unused data files with vacuum](https://docs.databricks.com/aws/en/tables/operations/vacuum)
 - [Work with table history](https://docs.databricks.com/aws/en/tables/history)
 - [CREATE TABLE [USING]](https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-create-table-using)
+- [Choose clustering keys on demand with OPTIMIZE EXTENDED (Beta)](https://docs.databricks.com/aws/en/release-notes/product/2026/november#choose-clustering-keys-on-demand-with-optimize-extended-beta)

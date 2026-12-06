@@ -1,6 +1,6 @@
 # 외부 BI 도구와 병행
 
-> 기준일: 2026-10-28 · 근거: 공식 문서 · 수준: 300
+> 기준일: 2026-12-07 · 근거: 공식 문서 · 수준: 300
 
 ## 한눈에 보기
 
@@ -46,8 +46,8 @@ AI/BI 대시보드와 Genie는 Databricks 안의 소비 계층입니다. 조직�
 
 | 도구 | 연결 방식 | 주의 |
 |---|---|---|
-| Power BI | Databricks Power BI 커넥터의 **Native query** 에서 `MEASURE()` 패턴을 DirectQuery 모드로 사용 | 메트릭 뷰 BI 호환 모드는 커넥터에서 제거됨 |
-| Tableau | 사용자 정의 SQL의 `MEASURE()` 패턴, 또는 연결 대화 상자의 **Initial SQL** 필드에서 BI 호환 모드 설정 | 세부 설정은 Tableau 연결 문서 참고 |
+| Power BI | 메트릭 뷰를 Power BI 의미 모델(semantic model)로 게시(Beta). 또는 Databricks Power BI 커넥터의 **Native query** 에서 `MEASURE()` 패턴을 DirectQuery 모드로 사용 | 메트릭 뷰 BI 호환 모드는 커넥터에서 제거됨. 게시 기능은 워크스페이스 관리자가 Previews 페이지에서 Publish Metric Views To Power BI를 켜야 함 |
+| Tableau | 측정값마다 패스스루 함수(pass-through function)로 계산된 필드를 만듦. 고정 쿼리는 사용자 정의 SQL의 `MEASURE()` 패턴, 계산된 필드 없이 측정값 열을 바로 쓰려면 연결 대화 상자의 **Initial SQL** 필드에서 BI 호환 모드 설정 | 세부 설정은 Tableau 연결 문서 참고 |
 | Sigma | `MEASURE()` 패턴을 쓰는 사용자 정의 SQL 기반 데이터셋 | 측정값 접근은 SQL로만 |
 | 기타 JDBC·ODBC 도구 | 드라이버의 pass-through SQL 옵션으로 `MEASURE()` 패턴 사용 | 메타데이터는 JDBC 드라이버 문서 참고 |
 
@@ -68,6 +68,8 @@ Power BI 연결에 대한 공식 Power BI 문서의 설정 옵션은 다음과 �
 | SSO | Microsoft Entra ID를 SSO 공급자로 사용 |
 | 메트릭 뷰 | BI 호환 모드는 제거되었음(위 주의 참고) |
 | 역할 기반 연결 | `Assume` 권한이 있는 사용자가 역할로 OAuth 연결을 승인하면, Power BI는 그 역할로 쿼리를 실행 |
+
+> **참고** 2026년 11월 릴리즈 노트는 Unity Catalog 메트릭 뷰를 Power BI 의미 모델로 게시하는 기능을 **Beta** 로 발표했습니다(문서의 이전 표기는 Private Preview). 의미 모델이 메트릭 뷰를 참조하므로 Power BI가 메트릭 뷰를 직접 쿼리하고, 해당되는 메트릭 뷰 측정값은 DAX 측정값이 됩니다. 2026년 12월 릴리즈 노트에 따르면 외부 지식 소스(External knowledge sources)가 GA가 되었고, Power BI 연결이 계보(lineage)를 지원하며 온톨로지와 계보를 Previews 페이지가 아니라 연결마다 켜고 끕니다.
 
 > **참고** Power BI 서비스에 Databricks 데이터를 게시하는 기능과 Power BI 작업(task)으로 의미 모델(semantic model)을 조율하는 기능도 문서에 나옵니다. 작업 기능은 먼저 UC에 Power BI 연결이 있어야 합니다. 두 기능의 세부 요건은 이 장에서 확인하지 않았습니다.
 
@@ -149,3 +151,5 @@ Genie Code의 `/importBI` 기능은 Tableau나 Power BI 파일을 메트릭 뷰�
 - [메트릭 뷰 쿼리(Query metric views)](https://docs.databricks.com/aws/en/uc-semantics/metric-views/query)
 - [Consumer access](https://docs.databricks.com/aws/en/ai-bi/consumers/)
 - [AI/BI 릴리즈 노트 (2026)](https://docs.databricks.com/aws/en/ai-bi/release-notes/2026)
+- [Publish metric views to Power BI (Beta)](https://docs.databricks.com/aws/en/release-notes/product/2026/november#publish-metric-views-to-power-bi-beta)
+- [External knowledge sources are now generally available](https://docs.databricks.com/aws/en/release-notes/product/2026/december#external-knowledge-sources-are-now-generally-available)

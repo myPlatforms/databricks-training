@@ -1,6 +1,6 @@
 # Lakeflow Connect
 
-> 기준일: 2026-11-17 · 근거: 공식 문서 · 수준: 100
+> 기준일: 2026-12-07 · 근거: 공식 문서 · 수준: 100
 
 ## 한눈에 보기
 
@@ -38,7 +38,7 @@ Lakeflow Connect 문서는 각 커넥터가 이 네 가지를 처리한다고 �
 
 "SaaS connectors" 개요 페이지(saas-overview)에 나열된 커넥터 이름은 다음과 같습니다. 원문 표기 그대로 옮겼습니다. 이 목록에는 상태 라벨이 표시되지 않습니다.
 
-1Password Event Logs, Aha!, Akamai WAF, Amplitude, Anaplan, Anthropic, Anysphere Audit Logs, Anysphere Organization, Asana, Atlassian Audit Logs, Azure DevOps, Box Audit Logs, Celigo, Confluence, Cribl, CrowdStrike Falcon Event Stream, Microsoft Dynamics 365, GitHub, GitLab, Glean, Gmail, Google Ads, Google Analytics, Google Analytics Aggregated, Google Search Console, Google Workspace, HubSpot, Jira, LinkedIn Ads, Marketo, Meta Ads, Microsoft 365 Unified Audit Logs, Microsoft Entra ID, Microsoft Graph Logs, Monday.com, Netskope Logs, NetSuite, Notion, Okta, Okta System Logs, OpenAI, Oracle Eloqua, Outlook, PagerDuty, PayPal, Pendo, Productboard, QuickBooks, Reddit Ads, Salesforce, Salesforce Marketing Cloud, SendGrid, ServiceNow, SharePoint, Shopify, Smartsheet, Square, Strac, SurveyMonkey, TikTok Ads, Veeva Vault, Verkada, Vimeo, Wiz Audit Logs, Workday Activity Logging, Workday HCM, Workday Reports, Workiva, Xero, Zendesk Support, Zip, Zoho Books, Zoho CRM
+1Password Event Logs, Adobe Commerce, Aha!, Akamai WAF, Amplitude, Anaplan, Anthropic, Anysphere Audit Logs, Anysphere Organization, Asana, Atlassian Audit Logs, Azure DevOps, Box Audit Logs, Celigo, Confluence, Cribl, CrowdStrike Falcon Event Stream, Microsoft Dynamics 365, GitHub, GitLab, Glean, Gmail, Google Ads, Google Analytics, Google Analytics Aggregated, Google Search Console, Google Workspace, HubSpot, Jira, LinkedIn Ads, Marketo, Meta Ads, Microsoft 365 Unified Audit Logs, Microsoft Entra ID, Microsoft Graph Logs, Monday.com, Netskope Logs, NetSuite, Notion, Okta, Okta System Logs, OpenAI, Oracle Eloqua, Outlook, PagerDuty, PayPal, Pendo, Productboard, QuickBooks, Reddit Ads, Salesforce, Salesforce Marketing Cloud, SendGrid, ServiceNow, SharePoint, Shopify, Smartsheet, Square, Strac, SurveyMonkey, TikTok Ads, Veeva Vault, Verkada, Vimeo, Wiz Audit Logs, Workday Activity Logging, Workday HCM, Workday Reports, Workiva, Xero, Zendesk Support, Zip, Zoho Books, Zoho CRM
 
 > **참고** 위 목록은 saas-overview 2026-11-03 갱신본 기준 73개이며, 커넥터는 계속 추가됩니다. 이 갱신본에는 Okta가 추가되었습니다. 최신 목록은 [saas-overview](https://docs.databricks.com/aws/en/ingestion/lakeflow-connect/saas-overview)에서 확인하십시오.
 
@@ -70,6 +70,7 @@ SAP Business Data Cloud 공유는 Lakeflow Connect가 아니라 OpenSharing 기�
 | Shopify | Beta | 09-22 | |
 | Celigo, Anysphere Organization, Anaplan | Beta | 09-09 | |
 | Atlassian Audit Logs, Anysphere Audit Logs, Verkada, Workiva, SendGrid, Gmail, Google Search Console, Glean, Amplitude, Notion, PagerDuty | Beta | 08-04 ~ 08-27 | |
+| SFTP | GA | 07-22 | Auto Loader를 확장해 SFTP 서버의 파일을 증분 수집. 연결과 자격 증명에 Unity Catalog 거버넌스 적용. Databricks Runtime 17.3 이상 필요 |
 
 > **참고** 위 표는 릴리즈 노트 표제 기준 스냅샷입니다. 표에 없는 커넥터(예: Salesforce, Confluence, Jira)의 상태 라벨은 이 장에서 확인하지 못했으므로 "문서에 명시 없음"으로 봅니다. 해당 커넥터 페이지에서 직접 확인하십시오.
 
@@ -80,7 +81,7 @@ SAP Business Data Cloud 공유는 Lakeflow Connect가 아니라 OpenSharing 기�
 커넥터 설정은 일반적으로 다음 흐름입니다. 세부 단계와 화면은 커넥터마다 다르므로 해당 커넥터의 `-source-setup`, `-connection`, `-pipeline` 페이지를 따릅니다.
 
 1. **원천 준비**: 원천 시스템에서 API 권한, 서비스 계정, OAuth 클라이언트 등을 만듭니다. Box Audit Logs는 OAuth M2M(Server Authentication, Client Credentials Grant)만 지원하며 OAuth U2M과 사용자 이름·비밀번호 인증은 지원하지 않는다고 문서가 명시합니다.
-2. **연결(Connection) 생성**: Catalog Explorer에서 자격 증명을 저장하는 Unity Catalog 연결을 만듭니다. `USE CONNECTION` 권한이 있는 사용자는 자격 증명을 보지 않고 파이프라인을 만들 수 있습니다. Google Analytics Aggregated 문서도 같은 방식을 설명합니다.
+2. **연결(Connection) 생성**: Catalog Explorer에서 자격 증명을 저장하는 Unity Catalog 연결을 만듭니다. `USE CONNECTION` 권한이 있는 사용자는 자격 증명을 보지 않고 파이프라인을 만들 수 있습니다. 커넥터가 OAuth M2M(machine-to-machine) 인증을 지원하면 대화식 로그인 없이 프로그래밍 방식으로 연결을 만들 수 있습니다. M2M은 OAuth client credentials 흐름으로 클라이언트 ID와 클라이언트 시크릿을 써서 앱이나 서비스 계정으로 인증합니다. 2026년 11월 릴리즈 노트에 따르면 Salesforce, ServiceNow, Jira 커넥터의 OAuth M2M 인증이 GA이며, Jira는 Jira Cloud만 지원합니다. 반면 브라우저 기반 OAuth(OAuth U2M)만 지원하는 커넥터(Confluence, Google Ads, HubSpot, Meta Ads, Slack, Slack Audit Logs, TikTok Ads, Zendesk Support)는 프로그래밍 방식으로 만들 수 없고 대화식 로그인이 필요합니다. 커넥터가 지원하는 인증 방식은 각 커넥터 페이지의 인증 방식 표에서 확인합니다. Google Analytics Aggregated 문서도 같은 방식을 설명합니다.
 3. **수집 파이프라인 생성**: 연결을 선택하고 수집할 테이블과 대상 카탈로그·스키마를 지정합니다.
 4. **실행과 모니터링**: 수집 파이프라인은 서버리스 컴퓨트에서 실행된다고 문서가 설명합니다. 진행 상황은 게이트웨이 이벤트 로그(gateway-event-logs)와 비용 페이지로 확인합니다. 데이터베이스 커넥터 파이프라인에서는 테이블 목록의 **Data freshness** 열로 CDC 테이블마다 마지막으로 수집한 원천 커밋 이후 경과 시간을 볼 수 있습니다(Public Preview, SQL Server·PostgreSQL·MySQL·Oracle). 이벤트 로그에서 데이터 신선도와 엔드투엔드 지연을 조회하고 알림을 만들 수도 있습니다.
 
@@ -147,3 +148,5 @@ ORDER BY usage_date DESC;
 - [Okta connector is available in Beta (릴리즈 노트, 2026년 11월)](https://docs.databricks.com/aws/en/release-notes/product/2026/november#okta-connector-is-available-in-beta)
 - [Zerobus Ingest into default storage is now generally available](https://docs.databricks.com/aws/en/release-notes/product/2026/november#zerobus-ingest-into-default-storage-is-now-generally-available)
 - [Monitor data freshness in Lakeflow Connect database connector pipelines (Public Preview)](https://docs.databricks.com/aws/en/release-notes/product/2026/october#monitor-data-freshness-in-lakeflow-connect-database-connector-pipelines-public-preview)
+- [OAuth M2M authentication for the Salesforce, ServiceNow, and Jira connectors](https://docs.databricks.com/aws/en/release-notes/product/2026/november#oauth-m2m-authentication-for-the-salesforce-servicenow-and-jira-connectors)
+- [Release notes, 2026년 7월: SFTP connector is now generally available](https://docs.databricks.com/aws/en/release-notes/product/2026/july)
