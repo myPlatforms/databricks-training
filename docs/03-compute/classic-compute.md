@@ -1,6 +1,6 @@
 # 클래식 컴퓨트
 
-> 기준일: 2026-11-09 · 근거: 공식 문서 · 수준: 200
+> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 200
 
 클래식 컴퓨트(Classic compute)는 올-퍼포즈(All-purpose), Job, Lakeflow 파이프라인용 자원으로, 사용자가 직접 만들고 설정하고 관리합니다. 자원은 고객 클라우드 계정에서 실행됩니다. 이 페이지는 클래식 컴퓨트를 설정할 때 가장 먼저 정하는 항목인 액세스 모드(Access mode), Databricks Runtime(DBR) 버전, 오토스케일링(Autoscaling), 자동 종료(Auto termination)를 다룹니다. 풀과 정책은 [인스턴스 풀과 컴퓨트 정책](pools-and-policies.md) 페이지에서 다룹니다.
 
@@ -43,6 +43,7 @@ Standard 모드의 제약은 Standard 제약 페이지에 정리되어 있으며
 - 소켓 스트리밍 소스 없음
 - IMDS 접근 없음
 - 워크스페이스 VPC CIDR 범위 안의 IP 주소로 나가는 아웃바운드 연결은 포트 53, 80, 443, 5432만 허용
+- Amazon SQS 읽기는 지원 런타임에서 서비스 자격 증명(service credential)을 써야 하며, `awsAccessKey`와 `awsSecretKey` 옵션은 거부됨
 - DBR 19 이상에서 일부 Spark 설정 속성 제한
 
 > **주의** 문서는 위 아웃바운드 포트 제한이 Databricks가 관리하는 서비스뿐 아니라 워크스페이스 VPC CIDR 범위 안의 모든 대상에 적용된다고 설명합니다. 예를 들어 인터페이스가 워크스페이스 VPC 안의 주소로 확인되는 Private Link 또는 VPC 엔드포인트에도 적용됩니다. 다른 포트로 이런 엔드포인트에 연결해야 하면 워크스페이스 CIDR 범위 밖의 VPC에 엔드포인트를 만들고 VPC 피어링으로 연결하라고 문서가 안내합니다.
@@ -77,9 +78,11 @@ Auto는 기본값입니다. 실제로는 다음 조건에서 Dedicated가 선택
 
 액세스 모드를 명시적으로 정하지 않으면 워크로드가 의도와 다른 모드에서 돌 수 있으므로, 운영 설정에서는 Auto보다 명시적인 선택을 권합니다.
 
-### 2.2 의존성 모드 (Dependency mode, Beta)
+### 2.2 의존성 모드 (Dependency mode, Public Preview)
 
-문서는 Standard 액세스 모드 컴퓨트에서 DBR 19 이상일 때 **의존성 모드(Dependency mode)** 를 Beta로 표기합니다.
+문서는 Standard 액세스 모드 컴퓨트에서 DBR 19 이상일 때 **의존성 모드(Dependency mode)** 를 Public Preview로 표기합니다. 워크스페이스 관리자는 Previews 페이지의 **Environments on Standard Compute** 토글로 이 기능 접근을 제어합니다. 2026년 12월 릴리즈 노트는 Standard 액세스 모드와 DBR 19 이상 클래식 컴퓨트의 노트북과 잡에서 기본 환경(base environments)으로 Python 의존성을 관리하는 기능을 Public Preview로 공지했습니다.
+
+> **주의** 환경 버전(environment version)이 지원 종료 후 수명 종료(end of life)에 이르면 제거되어 새 워크로드를 시작할 수 없고, 그 버전에서 실행 중인 워크로드도 실패합니다. 지원되는 환경 버전으로 옮기십시오.
 
 | 옵션 | 설명 (문서 요약) |
 |---|---|
@@ -189,6 +192,8 @@ databricks clusters list --profile <PROFILE_NAME>
 - **Runtime 지원 종료일을 확인하십시오.** 지원이 끝난 버전은 보안 패치를 받지 못합니다. 운영 Job은 LTS 중 지원 기간이 남은 버전을 고르는 것이 일반적입니다.
 - **오토스케일링과 Spark 동적 할당을 동시에 켜지 마십시오.** 문서가 명시한 충돌입니다.
 - **자동 종료를 설정하십시오.** 설정하지 않으면 사용하지 않는 컴퓨트에 비용이 계속 나갑니다.
+- **레거시 자격 증명 패스스루(credential passthrough)를 옮기십시오.** Databricks Runtime 20 이상에서는 이 접근 모드를 지원하지 않습니다. DBR 20으로 올리려면 Standard 또는 Dedicated 액세스 모드로 바꾸십시오. Clusters API나 Terraform에서 `single_user_name`만 설정하고 `data_security_mode`를 빼면 패스스루가 기본으로 적용되어 DBR 20 이상에서 `INVALID_PARAMETER_VALUE` 오류로 실패하므로, 예를 들어 `DATA_SECURITY_MODE_DEDICATED`를 함께 설정하십시오.
+- **CAN VIEW 권한은 읽기 전용입니다.** 컴퓨트의 CAN VIEW는 GA이며 구성, Spark UI, 메트릭을 볼 수 있지만 컴퓨트에서 코드를 실행할 권한은 주지 않습니다.
 
 ## 참고 문서
 
@@ -201,3 +206,7 @@ databricks clusters list --profile <PROFILE_NAME>
 - [Clusters API 레퍼런스](https://docs.databricks.com/api/workspace/clusters/create)
 - [2026년 11월 릴리즈 노트: New jobs compute defaults to Auto access mode (AWS)](https://docs.databricks.com/aws/en/release-notes/product/2026/november#new-jobs-compute-defaults-to-auto-access-mode)
 - [What's coming: Compliance security profile 워크스페이스의 Auto access mode 기본값 (AWS)](https://docs.databricks.com/aws/en/release-notes/whats-coming#new-jobs-compute-will-soon-default-to-auto-access-mode-for-workspaces-with-the-compliance-security-profile-enabled)
+- [Credential passthrough isn't supported in Databricks Runtime 20](https://docs.databricks.com/aws/en/release-notes/whats-coming#credential-passthrough-isnt-supported-in-databricks-runtime-20)
+- [CAN VIEW permission for compute is generally available](https://docs.databricks.com/aws/en/release-notes/product/2026/december#can-view-permission-for-compute-is-generally-available)
+- [Base environments on classic compute are now in Public Preview](https://docs.databricks.com/aws/en/release-notes/product/2026/december#base-environments-on-classic-compute-are-now-in-public-preview)
+- [Serverless environment versions](https://docs.databricks.com/aws/en/release-notes/serverless/environment-version/)

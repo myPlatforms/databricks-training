@@ -1,6 +1,6 @@
 # 파이프라인 이벤트 로그
 
-> 기준일: 2026-10-29 · 근거: 공식 문서 · 수준: 200
+> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 200
 
 ## 한눈에 보기
 
@@ -64,6 +64,8 @@ df = spark.readStream.table("event_log_raw")
 ### 이벤트 레코드의 구조
 
 이벤트 한 건은 `id`, `sequence`, `origin`(`pipeline_id`, `pipeline_name`, `update_id`, 흐름 이벤트는 `flow_name` 등), `timestamp`, `message`, `level`, `event_type`, `details`(종류마다 구조가 다른 JSON, `details:flow_progress`처럼 경로로 꺼냄), `maturity_level` 열을 가집니다. 주요 `event_type`은 `flow_progress`(흐름 상태·처리 행 수·데이터 품질·백로그), `create_update`(업데이트 시작 기준), `update_progress`, `flow_definition`(리니지), `user_action`, `runtime_details`, `autoscale`·`cluster_resources`(classic 컴퓨트), `operation_progress`(Auto Loader), `stream_progress`입니다.
+
+이벤트 로그 스키마에는 `cost_model_rejection_subtype`(string) 필드가 추가되었습니다. 값의 의미는 공식 문서의 Cost-model rejections and fixes 절에서 해석합니다.
 
 ### 이벤트 상태 값
 
@@ -177,6 +179,8 @@ WHERE
 ```
 
 백로그 지표는 데이터 소스 유형과 Runtime 버전에 따라 없을 수 있습니다.
+
+목표 신선도(target freshness, **Beta**)를 쓰는 파이프라인에서는 `flow_progress` 이벤트가 흐름별 신선도 지연(freshness lag)도 보고합니다. 조회 방법은 공식 문서의 Measure freshness 절을 따르십시오.
 
 흐름별 처리량은 `details:flow_progress.metrics`의 `num_output_rows`, `num_upserted_rows`, `num_deleted_rows`를 `TRY_CAST`로 꺼내 집계합니다(원문 "Query metrics for all flows in a pipeline" 예제).
 

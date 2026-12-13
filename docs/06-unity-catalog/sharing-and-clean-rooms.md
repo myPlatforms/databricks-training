@@ -1,6 +1,6 @@
 # 데이터 공유와 Clean Rooms
 
-> 기준일: 2026-11-17 · 근거: 공식 문서 · 수준: 200
+> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 200
 
 ## 한눈에 보기
 
@@ -59,6 +59,7 @@ Clean Rooms는 "데이터를 합치지 않고 분석 결과만 얻고 싶다"는
 - 기본값은 Databricks Runtime 16.2 이상에서 `WITH HISTORY`, 그 이전 버전에서는 `WITHOUT HISTORY`입니다.
 - 삭제 벡터(deletion vectors)나 열 매핑(column mapping)이 켜진 테이블은 `WITH HISTORY`로 공유해야 합니다.
 - 뷰도 `ALTER SHARE ... ADD VIEW`와 `ALTER SHARE ... ALTER VIEW`에서 `WITH HISTORY`와 `WITHOUT HISTORY` 절을 받습니다(Databricks Runtime 19, Databricks SQL 2026.45). 기존 이력 기본값은 바뀌지 않습니다.
+- 뷰를 `WITH HISTORY`로 공유하면 수신자가 뷰의 변경 데이터 피드(Change Data Feed, CDF)를 읽을 수 있습니다. 공식 문서의 조건은 뷰가 단일 Delta 테이블에서 조회하고(열 일부 선택·`WHERE` 필터는 가능), 조인·유니온·집계·서브쿼리·비결정적 식을 쓰지 않으며, 기반 테이블에 행 추적(row tracking)이 켜져 있는 것입니다. 뷰 정의를 바꾸면 수신자는 CDF를 다시 읽기 전에 뷰의 새 스냅샷을 먼저 읽어야 합니다.
 - 일부 테이블은 공유할 수 없습니다. 공식 문서는 공유할 수 없는 테이블 목록을 별도 페이지로 안내합니다.
 
 ### Clean Rooms 구조
@@ -141,6 +142,8 @@ REVOKE SELECT ON SHARE <share-name> FROM RECIPIENT <recipient-name>;
 - 공유는 **읽기 전용** 입니다. 수신자가 공유를 편집할 수 없습니다.
 - 공유와 리시피언트에는 한도가 있습니다. 메타스토어당 공유 1,000개, 카탈로그당 공유 20개, 메타스토어당 리시피언트 5,000개, 메타스토어당 프로바이더 1,000개입니다. 공식 자원 한도 페이지에서 확인한 값입니다.
 - 외부 수신자가 데이터를 가져가면 이그레스(egress) 비용이 발생할 수 있습니다. 공식 문서는 이그레스 비용 관리 페이지를 따로 둡니다. 비용 수준의 수치는 이 장에서 확인하지 않았습니다.
+- 다른 리전이나 클라우드의 수신자에게는 공유를 만들 때 Catalog Explorer에서 Global Distribution(Beta)을 켜서 공유 데이터를 수신자 리전으로 복제할 수 있습니다. 수신자는 로컬 복제본을 읽고, 프로바이더는 수신자 조회에 따른 리전 간·클라우드 간 이그레스를 피합니다.
+- SecureConnect 네트워킹 과금은 더 많은 과금 유형과 접근 시나리오를 포함하도록 확대되었습니다. 리전이나 클라우드를 건너 공유 데이터에 접근하는 수신자에게 청구되는 퍼블릭 연결 요금도 포함됩니다(2026-11-15 공지).
 - Clean Rooms 자체의 요금 구조는 이 장에서 확인하지 않았습니다. 서버리스 컴퓨트 비용은 Databricks 가격 페이지에서 확인하십시오.
 
 ### 상태 요약
@@ -159,7 +162,8 @@ REVOKE SELECT ON SHARE <share-name> FROM RECIPIENT <recipient-name>;
 | Clean Room: JAR 워크로드 | GA (2026-10-13 공지) | 릴리즈 노트 |
 | Clean Room: 서버리스 GPU 노트북 | GA (2026-10-28 공지). 2026-11-26 이후 Enterprise 가격 등급 계정에서 기본으로 켜질 예정이며, 그 전에는 계정 관리자가 계정 콘솔 Previews에서 Clean Rooms AI Runtime을 켬 | 릴리즈 노트, What's coming |
 | Marketplace 메트릭 뷰 리스팅 | GA (2026-11-05 공지). 공유된 메트릭 뷰는 Databricks 수신자만 사용 가능 | 릴리즈 노트 |
-| 공유받은 뷰·구체화된 뷰·스트리밍 테이블에 수신자가 ABAC 행 필터·열 마스크 적용 | 공유 뷰는 Beta이며 ABAC on views 프리뷰 필요 (2026-10-29 공지) | 릴리즈 노트 |
+| 공유받은 뷰·구체화된 뷰·스트리밍 테이블에 수신자가 ABAC 행 필터·열 마스크 적용 | 뷰에 대한 ABAC 정책은 GA. 규정 준수 보안 프로필이 켜진 워크스페이스 등 일부 워크스페이스는 관리자가 Previews 페이지에서 ABAC on Views를 켜야 함 (2026-10-29 공지, 공식 문서 2026-12-08 갱신) | 릴리즈 노트, 공식 문서 |
+| OpenSharing Global Distribution | Beta | 공식 문서, 릴리즈 노트 |
 | Genie Clean Rooms | Beta | 공식 문서 |
 | Clean Room: 신원 해석 프로바이더를 한 단계로 생성 | GA (2026-10-13 공지) | 릴리즈 노트 |
 
@@ -182,7 +186,7 @@ REVOKE SELECT ON SHARE <share-name> FROM RECIPIENT <recipient-name>;
 
 > **주의** Clean Room 노트북은 참여자 승인을 받아야 실행되고, 최신 버전만 실행된다고 공식 문서가 설명합니다. 노트북을 고친 뒤의 승인 흐름을 참여자와 미리 합의하십시오.
 
-- 테이블 수준 행 필터·열 마스크가 있는 테이블은 OpenSharing으로 공유할 수 없고, ABAC 기반 행 필터·열 마스크가 있는 테이블은 공유 소유자가 정책에서 제외(exempt)되어 있을 때만 공유할 수 있습니다. 제공자의 정책은 수신자의 접근을 통제하지 않으므로, 수신자가 공유받은 테이블, 뷰(Beta), 구체화된 뷰, 스트리밍 테이블에 자체 ABAC 정책을 적용합니다([행 필터와 열 마스크](row-filters-and-column-masks.md) 참고).
+- 테이블 수준 행 필터·열 마스크가 있는 테이블은 OpenSharing으로 공유할 수 없고, ABAC 기반 행 필터·열 마스크가 있는 테이블은 공유 소유자가 정책에서 제외(exempt)되어 있을 때만 공유할 수 있습니다. 제공자의 정책은 수신자의 접근을 통제하지 않으므로, 수신자가 공유받은 테이블, 뷰, 구체화된 뷰, 스트리밍 테이블에 자체 ABAC 정책을 적용합니다([행 필터와 열 마스크](row-filters-and-column-masks.md) 참고).
 - 공유 감사와 모니터링은 공식 문서의 Audit and monitor 페이지에 있으며, 감사 로그와 시스템 테이블 세부는 12장에서 다룹니다.
 - 참여자에게 돌아가는 결과는 노트북이 만든 출력 테이블입니다. 원본 데이터를 직접 내려받는 설계는 Clean Rooms 목적과 맞지 않으므로, 결과 테이블 설계를 먼저 하십시오.
 
@@ -204,3 +208,5 @@ REVOKE SELECT ON SHARE <share-name> FROM RECIPIENT <recipient-name>;
 - [Row filters and column masks](https://docs.databricks.com/aws/en/tables/row-and-column-filters)
 - [ABAC requirements](https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/requirements)
 - [Databricks SQL release notes 2026](https://docs.databricks.com/aws/en/sql/release-notes/2026)
+- [Expanded networking billing for OpenSharing SecureConnect](https://docs.databricks.com/aws/en/release-notes/product/2026/november#expanded-networking-billing-for-opensharing-secureconnect-is-now-available)
+- [Replicate shared data with OpenSharing Global Distribution (Beta)](https://docs.databricks.com/aws/en/release-notes/product/2026/december#replicate-shared-data-across-regions-and-clouds-with-opensharing-global-distribution-beta)

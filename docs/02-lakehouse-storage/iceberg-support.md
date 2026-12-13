@@ -1,6 +1,6 @@
 # Apache Iceberg 지원
 
-> 기준일: 2026-11-17 · 근거: 공식 문서 · 수준: 300
+> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 300
 
 Apache Iceberg는 Delta Lake와 같은 오픈 테이블 포맷이지만, 여러 엔진이 같은 테이블을 읽고 쓰는 시나리오에 더 초점을 둔 포맷입니다. Databricks는 Unity Catalog 안에서 Iceberg 테이블을 **관리형(Managed)** 으로 만들 수 있고, Iceberg REST 카탈로그 API를 통해 외부 Iceberg 엔진이 접근하게 할 수 있습니다. 또한 Delta 테이블에 Iceberg 메타데이터를 덧붙여 Iceberg 클라이언트가 읽게 하는 방법도 있습니다. 이 페이지는 세 가지 경로를 구분하고, 외부 클라이언트가 할 수 있는 작업을 표로 정리합니다.
 
@@ -77,6 +77,16 @@ CREATE TABLE main.sales.orders_iceberg (
 관리형 Iceberg 테이블에서 `PARTITIONED BY`를 쓰면 Databricks는 그 컬럼을 리퀴드 클러스터링(Liquid clustering)의 클러스터링 키로 해석합니다. 관리형 Iceberg v2 테이블에서 `CLUSTER BY`를 쓰려면 삭제 벡터와 행 추적(row tracking)을 명시적으로 꺼야 합니다. 관리형 Iceberg v3 테이블은 두 기능을 모두 지원하므로 이 조건이 적용되지 않습니다.
 
 예측 최적화(Predictive optimization)가 관리형 Iceberg 테이블에 `OPTIMIZE`를 자동으로 실행합니다. 클러스터링 키를 바꾼 뒤 기존 데이터를 다시 클러스터링할 때처럼 `OPTIMIZE`를 수동으로 실행할 수도 있습니다.
+
+2026년 12월 기준 공식 문서의 관리형 Iceberg 관련 변경은 다음과 같습니다.
+
+| 항목 | 내용 |
+|---|---|
+| 생성 요건 | 워크스페이스가 예측 최적화를 지원하는 리전에 있어야 합니다. 예측 최적화를 켜 둘 필요는 없습니다. |
+| 유지 관리 | 외부 Iceberg 클라이언트는 스냅샷 만료, 고아 파일 제거 같은 유지 관리 작업을 실행할 수 없고, 관리형 Iceberg 테이블은 예측 최적화가 자동으로 유지 관리합니다. |
+| 정렬 순서 | 정렬 순서(write ordering)는 지원하지 않습니다. 관련 데이터를 모으려면 리퀴드 클러스터링을 씁니다. |
+| 구체화 뷰 메타데이터 | 구체화 뷰를 만든 뒤 `REPAIR TABLE ... SYNC METADATA`를 실행하거나, 예측 최적화가 Iceberg 메타데이터를 자동으로 동기화할 때까지 기다립니다. |
+| Lakeflow pipelines | 파이프라인에서 관리형 테이블과 구체화 뷰를 관리형 Iceberg 테이블로 만들 수 있습니다. 2026-11-30 릴리즈 노트는 SQL `USING ICEBERG` 또는 Python `format="iceberg"`로 관리형 Iceberg 데이터셋을 만드는 기능을 Beta로 공지했습니다. |
 
 | 명령 | 동작 (문서 요약) |
 |---|---|
@@ -216,3 +226,4 @@ ALTER TABLE main.sales.orders SET TBLPROPERTIES (
 - [Use liquid clustering for tables](https://docs.databricks.com/aws/en/delta/clustering)
 - [CREATE TABLE [USING]](https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-create-table-using)
 - [External access to views through the Iceberg REST catalog is in Beta (릴리즈 노트, 2026년 11월)](https://docs.databricks.com/aws/en/release-notes/product/2026/november#external-access-to-views-through-the-iceberg-rest-catalog-is-in-beta)
+- [Managed Iceberg tables are now in Beta](https://docs.databricks.com/aws/en/release-notes/product/2026/november#managed-iceberg-tables-are-now-in-beta)

@@ -1,6 +1,6 @@
 # Model Serving 커스텀 모델
 
-> 기준일: 2026-10-28 · 근거: 공식 문서 · 수준: 200
+> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 200
 
 Model Serving은 등록된 모델을 REST 엔드포인트로 노출하는 관리형 서빙 기능입니다. 이 페이지는 **커스텀 모델**(MLflow 형식의 Python 모델)의 엔드포인트를 다룹니다. Foundation Model APIs와 외부 모델은 [Foundation Model APIs](foundation-model-apis.md)에서, 게이트웨이 거버넌스는 [Unity Gateway](unity-gateway.md)에서 다룹니다.
 
@@ -41,11 +41,14 @@ Model Serving은 등록된 모델을 REST 엔드포인트로 노출하는 관리
 
 | 대상 | 필드·표시 | 의미 (문서 설명) |
 |---|---|---|
-| 엔드포인트 | UI "Not Ready" | 생성 또는 업데이트 중이거나 준비가 안 된 상태 |
-| 엔드포인트 | `state.ready` = `READY` | 요청을 받을 수 있는 상태 |
-| 엔드포인트 | `state.update_state` = `NOT_UPDATING` | 진행 중인 업데이트가 없는 상태 |
+| 엔드포인트 | UI "Not ready" | 배포가 아직 끝나지 않은 상태 |
+| 엔드포인트 | `state.ready` = `READY` | 엔드포인트 배포가 끝난 상태. `READY`여도 잠시 동안 쿼리에 404(`The given endpoint is not ready to serve traffic yet, please retry later.`)를 돌려줄 수 있습니다 |
+| 엔드포인트 | `state.config_update` = `NOT_UPDATING` | 진행 중인 업데이트가 없는 상태. 다른 값은 `IN_PROGRESS`, `UPDATE_FAILED`, `UPDATE_CANCELED` |
 | 서빙 엔티티 | `state.deployment` = `DEPLOYMENT_READY` | 엔티티 배포가 준비된 상태 |
-| 엔드포인트 | "Ready (Update failed)", "Not ready (Stopped)" 등 | 업데이트 실패나 중지 상태 |
+
+UI에 표시되는 엔드포인트 상태는 Ready, Ready (Updating), Ready (Update failed), Ready (Update canceled), Not ready, Not ready (Updating), Not ready (Update failed), Not ready (Update canceled), Not ready (Stopped) 중 하나입니다. Updating은 구성 업데이트가 진행 중, Update failed는 마지막 변경 실패, Update canceled는 마지막 변경 취소, Stopped는 중지되어 시작 전까지 쿼리가 실패하는 상태입니다.
+
+> **참고** Serving UI에서 커스텀 모델 엔드포인트의 상세 페이지는 열려 있는 동안 상태를 갱신하지만, 엔드포인트 목록은 갱신되지 않으므로 다시 불러와야 변경이 보입니다.
 
 > **주의** 업데이트가 실패하면 기존 구성이 계속 활성 상태로 남는다고 문서가 설명합니다. 실패 원인은 `deployment_state_message`에서 확인하십시오.
 
@@ -110,10 +113,10 @@ databricks api put /api/2.0/serving-endpoints/churn-endpoint/config --json '{
 |---|---|---|
 | 상태 조회 | `GET /api/2.0/serving-endpoints/{name}` | `state` 필드 확인 |
 | 중지 | `POST /api/2.0/serving-endpoints/{name}/config:stop` | 커스텀 모델 엔드포인트에서만, 진행 중 업데이트가 없을 때 가능 |
-| 시작 | `POST /api/2.0/serving-endpoints/{name}/config:start` | 중지 전과 같은 속성의 새 구성 버전이 생성된다 |
+| 시작 | `POST /api/2.0/serving-endpoints/{name}/config:start` | 중지 전과 같은 속성의 새 구성 버전이 생성된다. 중지되어 있고 이미 시작 중이 아닌 엔드포인트만 시작할 수 있다 |
 | 삭제 | `DELETE /api/2.0/serving-endpoints/{name}` | 되돌릴 수 없다 |
 
-중지된 엔드포인트에 요청을 보내면 400 오류가 반환됩니다.
+중지된 엔드포인트에 요청을 보내면 400 오류(`The given endpoint is stopped, please retry after starting the endpoint.`)가 반환됩니다. 중지된 엔드포인트의 provisioned concurrency는 워크스페이스 할당량에 포함되지 않습니다.
 
 ### 권한
 
@@ -129,13 +132,27 @@ databricks permissions get serving-endpoints <endpoint-id>
 
 | 설정 | 문서 원문의 설명 |
 |---|---|
-| `workload_size` | 워크로드 크기. 예시 응답에 등장하며 UI에서는 Small, Medium, Large로 고른다 |
-| 동시성 | 최소·최대 provisioned concurrency가 있으며 값은 4의 배수여야 한다 |
-| GPU 워크로드 유형 | `GPU_SMALL`, `GPU_MEDIUM`, `MULTIGPU_MEDIUM`, `GPU_MEDIUM_8` |
-| CPU 워크로드 유형 | `CPU_MEDIUM`, `CPU_LARGE`. 메모리가 큰 CPU 모델용 |
+| `workload_size` | 워크로드 크기. 엔드포인트가 오토스케일하는 범위를 정한다. UI에서는 Small, Medium, Large로 고른다 |
+| 동시성 | 최소·최대 provisioned concurrency가 있으며 값은 4의 배수여야 한다. 사용자 지정 범위는 CPU에서 `min_provisioned_concurrency`·`max_provisioned_concurrency`, GPU에서 `min_replicas`·`max_replicas`로 설정한다 |
+| GPU 워크로드 유형 | `GPU_SMALL`, `GPU_MEDIUM`, `MULTIGPU_MEDIUM`, `GPU_MEDIUM_8`, `GPU_LARGE`(1xL40S), `GPU_XLARGE`(1xH100), `GPU_LARGE_RTX`(1xRTX PRO 6000). 일부 유형은 특정 리전에서만 제공된다 |
+| CPU 워크로드 유형 | `CPU_MEDIUM`, `CPU_LARGE`(Beta). 메모리가 큰 CPU 모델용 |
+
+워크로드 크기별 범위는 CPU에서는 provisioned concurrency(동시에 처리하는 요청 수, 대략 QPS × 모델 실행 시간), GPU에서는 replica(모델을 서빙하는 GPU 인스턴스 수)로 정해집니다.
+
+| 워크로드 크기 | CPU (provisioned concurrency) | GPU (replicas) |
+|---|---|---|
+| Small | 4 | 1 |
+| Medium | 8-16 | 1-4 |
+| Large | 16-64 | 4-8 |
+
+스케일 투 제로를 켜면 모든 크기가 0까지 줄어듭니다. 일부 GPU 워크로드 유형은 다른 크기를 제공하며, Serving UI가 유형별로 쓸 수 있는 크기를 보여 줍니다. GPU에서 provisioned concurrency를 설정한 기존 구성은 계속 동작합니다.
+
+> **주의** `GPU_XLARGE`는 오토스케일링과 스케일 투 제로를 지원하지 않습니다.
 | 스케일 투 제로 | `scale_to_zero_enabled`로 켠다. 문서는 운영 엔드포인트에 권장하지 않는다고 설명 |
 
 > **주의** 스케일 투 제로를 켜면 요청이 다시 들어올 때 콜드 스타트(cold start) 지연이 생깁니다. 지연에 민감한 운영 엔드포인트에서는 끄는 것이 문서 권장입니다.
+
+> **참고** 커스텀 모델 서빙 엔드포인트에 보내는 protobuf 요청은 `raw_input_contents` 대신 `fp32_contents` 같은 KServe v2 typed list로 텐서를 담을 수 있고, 모델은 텍스트·숫자 열을 가진 pandas DataFrame을 반환할 수 있습니다(열마다 출력 텐서 하나). 이 기능은 Public Preview이며 2026년 11월 23일 이후 배포한 엔드포인트에서만 쓸 수 있습니다.
 
 ## 트레이드오프
 
@@ -159,3 +176,4 @@ databricks permissions get serving-endpoints <endpoint-id>
 - [Create and manage serving endpoints](https://docs.databricks.com/aws/en/machine-learning/model-serving/create-manage-serving-endpoints/)
 - [Manage serving endpoints](https://docs.databricks.com/aws/en/machine-learning/model-serving/manage-serving-endpoints/)
 - [Unity Catalog의 모델 (권한 요건)](https://docs.databricks.com/aws/en/machine-learning/manage-model-lifecycle/)
+- [Typed tensor lists and DataFrame outputs for protobuf requests to custom models (Public Preview)](https://docs.databricks.com/aws/en/release-notes/product/2026/november#typed-tensor-lists-and-dataframe-outputs-for-protobuf-requests-to-custom-models-public-preview)

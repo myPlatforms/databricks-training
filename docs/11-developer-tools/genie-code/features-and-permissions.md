@@ -1,6 +1,6 @@
 # 모드·기능과 데이터 접근 권한
 
-> 기준일: 2026-11-17 · 근거: 공식 문서 · 수준: 100
+> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 100
 
 ## 왜 필요한가
 
@@ -35,11 +35,11 @@ Genie Code는 한 에이전트가 여러 화면을 가로지르며 **Unity Catal
 
 | 축 | 값 | 요구 사항·설명 |
 |----|----|----------------|
-| 에이전트 기능 | Genie Code agentic capabilities | 파트너 AI 기능(Partner-powered AI features)이 켜져 있어야 합니다. 꺼져 있으면 **agentic capabilities 없이**, Databricks 호스팅 모델로 동작한다고 문서에 나옵니다. 켜져 있으면 테이블·컬럼 이름, 설명, 작업 중인 코드에 더해 테이블 데이터 샘플과 셀 출력도 모델에 보냅니다. compliance security profile 워크스페이스에서는 가용성이 컴플라이언스 표준에 따라 다릅니다. |
+| 에이전트 기능 | Genie Code agentic capabilities | 워크스페이스가 지원 리전에 있어야 합니다. 파트너 AI 기능(Partner-powered AI features)이 꺼져 있으면 Databricks 호스팅 모델로 동작하며, 이제 agentic capabilities도 이 모델로 제공합니다(단계적 롤아웃). Americas와 Europe 밖 워크스페이스에서는 Databricks 호스팅 모델에 cross-Geo 처리가 필요하고, compliance security profile 워크스페이스에서는 Databricks 호스팅 모델의 agentic capabilities를 쓸 수 없습니다. 테이블·컬럼 이름, 설명, 작업 중인 코드에 더해 테이블 데이터 샘플과 셀 출력도 모델에 보냅니다. compliance security profile 워크스페이스에서는 가용성이 컴플라이언스 표준에 따라 다릅니다. |
 | 승인 방식 | Ask first / Auto-approve | 아래 "승인" 절 참고 |
 | 응답 방식 | 대화형 답변 | 문서 개요는 작업을 실행하지 않고 대화형 답변만 받을 수 있다고 설명합니다. 전환 방법은 문서에 자세히 나오지 않습니다. |
 
-> **참고** 파트너 AI 설정이 꺼지면 에이전트 기능만 빠지는 것이 아닙니다. 문서 기준으로 Genie Agents의 Chat·Agent 모드, AI/BI 대시보드의 AI 시각화, Genie App Builder, 합성 데이터 생성도 사용할 수 없습니다. 자세한 내용은 [거버넌스와 비용](governance-and-cost.md)을 참고하십시오.
+> **참고** 파트너 AI 설정이 꺼져도 Genie Code는 Databricks 호스팅 모델로 동작하지만, 다른 기능에는 영향이 있습니다. 문서 기준으로 Genie Agents의 Chat·Agent 모드, AI/BI 대시보드의 AI 시각화, Genie App Builder, 합성 데이터 생성도 사용할 수 없습니다. 자세한 내용은 [거버넌스와 비용](governance-and-cost.md)을 참고하십시오.
 
 ### 승인 (Approve tool actions)
 
@@ -52,7 +52,7 @@ Genie Code가 코드 실행, 노트북 편집, 테이블 질의 같은 **도구(
 | Ask every time | 도구를 쓸 때마다 묻습니다. |
 | Allow in current chat | 현재 채팅 안에서 같은 도구를 다시 묻지 않습니다. |
 | Always allow | 모든 채팅에서 같은 도구를 묻지 않습니다. |
-| Auto-approve (Recommended) | 현재 채팅에서 도구 실행을 자동 승인합니다. AI 분류기가 요청 범위를 벗어난 동작을 막습니다. |
+| Auto-approve (Recommended) | 현재 채팅에서 도구 실행을 자동 승인합니다. 대형 언어 모델(LLM) 판정자(judge)가 승인이 필요한 각 도구 호출 전에 위험을 평가해 안전한 호출은 실행하고 위험한 호출은 막은 뒤 이유를 알려 줍니다. |
 
 **기본 설정** 은 패널 헤더의 톱니바퀴 아이콘 → **Settings** → **Actions** 에서 바꿉니다. 옵션은 **Ask first** 와 **Auto-approve** 입니다. 문서는 처음 사용하는 사용자의 기본값이 **Auto-approve** 라고 설명합니다. 도구별 예외 설정은 그대로 적용됩니다.
 
@@ -65,7 +65,9 @@ Genie Code가 코드 실행, 노트북 편집, 테이블 질의 같은 **도구(
 | 내가 명시적으로 요청한 파괴적 작업 | 공유 리소스 변경 |
 | 내가 소유한 테이블 쓰기 | |
 
-문서는 이 기능을 두고 **"Auto-approve is a productivity feature, not a security boundary."** 라고 명시합니다. 운영, 민감 데이터, 공유 리소스에서는 끄는 것이 권장된다고 합니다.
+문서는 이 기능을 두고 **"Auto-approve is a productivity feature, not a security boundary."** 라고 명시합니다. 잘못된 승인의 대가가 큰 경우(운영 데이터, 민감한 워크스페이스, 공유 리소스)에는 **Ask first** 로 바꿔 도구를 직접 승인할 수 있다고 안내합니다.
+
+> **참고** 2026년 12월 기준 문서는 Auto-approve를 권장 모드로 설명하며, Auto-approve는 추가 접근 권한을 주지 않고 Unity Catalog 권한 안에서만 동작합니다. 클러스터 생성·편집, 대시보드 게시, MCP 서버가 승인을 요구하는 도구 호출처럼 Auto-approve가 켜져 있어도 승인을 묻는 동작이 있습니다. 카탈로그 전체를 비우는 것 같은 대량 파괴(wholesale destruction)는 요청해도 막히므로, 실행하려면 Auto-approve를 끄고 직접 승인해야 합니다.
 
 ### 세션 간 메모리 (Remember context across sessions)
 
@@ -104,7 +106,7 @@ Genie Code는 세션을 넘어 지속될 가치가 있는 사실을 기억합니
 | 전체 공통 | Chat with Genie Code, Inline suggestions, Quick fix, Diagnose error, /slash commands, Command shortcuts, Filter data | 기본 대화와 편집 보조 |
 | 전체 공통 | Schedule tasks with Genie Code | 예약 작업 ([상세](scheduled-tasks.md)) |
 | 전체 공통 | Branch and edit chats | 채팅 분기와 수정 (릴리즈 노트 2026-09-09 "conversation controls") |
-| 전체 공통 | Search the web | 웹 검색, Beta (릴리즈 노트 2026-08-06) |
+| 전체 공통 | Search the web | 웹 검색. Genie Code와 Genie One에서 GA이며 대상 워크스페이스에 기본으로 켜져 롤아웃됨. 관리자는 Previews 페이지에서 제어하고, compliance security profile에서는 기본 꺼짐이며 HIPAA만 지원 |
 | 전체 공통 | Databricks-provided MCP connectors | Google Drive, Gmail, Google Calendar, Microsoft 365, Atlassian, Slack, GitHub용 Databricks 제공 MCP 커넥터로 회사 도구를 검색하고 작업. 연결은 Unity Catalog와 Unity Gateway로 관리됩니다. compliance security profile 워크스페이스에는 2026년 12월부터 기본 활성화 예정 (What's coming) |
 | 전체 공통 | Genie traces in the unified trace table (Beta) | Genie Code 턴을 Unity Gateway 통합 트레이스 테이블에 OpenTelemetry span으로 내보내기. 워크스페이스 관리자가 Previews 페이지에서 제품별로 켭니다 (AI/BI 릴리즈 노트 2026-11-05) |
 | 전체 공통 | 파일 첨부 | 현재 채팅의 컨텍스트로 첨부. 첨부 파일은 기본적으로 워크스페이스 파일 시스템에 저장되지 않는다고 문서에 나옵니다. |
@@ -146,7 +148,8 @@ Genie Code는 세션을 넘어 지속될 가치가 있는 사실을 기억합니
 
 ## 주의사항
 
-- **Auto-approve를 운영에서 켜 두지 않습니다.** 문서도 운영, 민감, 공유 리소스에서 끄기를 권장합니다.
+- **운영 리소스에서는 승인 모드를 검토합니다.** 문서는 Auto-approve를 권장 모드로 두되, 잘못된 승인의 대가가 큰 운영·민감·공유 리소스에서는 Ask first로 바꿀 수 있다고 안내합니다. Auto-approve는 보안 경계가 아닙니다.
+- **BI 마이그레이션과 GitHub 연동 변경을 확인합니다.** Power BI와 Tableau Cloud용 Databricks 제공 MCP 커넥터로 `/importBI` 결과를 실제 원본과 대조하는 기능은 Public Preview입니다. Databricks GitHub 앱은 Genie Code가 PR을 만들고 관리하도록 pull requests 읽기·쓰기 권한을 요청할 예정이며, 수락하지 않아도 clone, pull, commit, push는 그대로 됩니다.
 - **파트너 AI 설정을 확인합니다.** 에이전트 기능이 꺼져 있으면 기대한 동작이 나오지 않습니다. 설정 경로는 [거버넌스와 비용](governance-and-cost.md)을 참고하십시오.
 - **상태 라벨을 구분합니다.** 기능 페이지 대부분에는 GA·Beta 라벨이 없습니다. Genie Ontology는 2026년 11월 릴리즈 노트에서 GA(generally available)가 되었고, 기능 페이지의 Public Preview 라벨도 빠졌습니다.
 - **기능 노출 범위는 실제 화면에서 확인합니다.** SQL 에디터와 파이프라인 에디터에서 쓸 수 있는 기능 목록이 문서 페이지마다 다르게 서술됩니다.
@@ -164,3 +167,4 @@ Genie Code는 세션을 넘어 지속될 가치가 있는 사실을 기억합니
 - [Genie Ontology is now generally available (릴리즈 노트, 2026년 11월)](https://docs.databricks.com/aws/en/release-notes/product/2026/november#genie-ontology-is-now-generally-available)
 - [What's coming — Importing Power BI and Tableau files with Genie Code](https://docs.databricks.com/aws/en/release-notes/whats-coming#importing-power-bi-and-tableau-files-with-genie-code-will-soon-be-available-by-default-for-workspaces-with-the-compliance-security-profile-enabled)
 - [Edit shared Lakeflow Designer operators with Genie Code (릴리즈 노트, 2026년 11월)](https://docs.databricks.com/aws/en/release-notes/product/2026/november#edit-shared-lakeflow-designer-operators-with-genie-code)
+- [Web search in Genie Code and Genie One (release notes)](https://docs.databricks.com/aws/en/release-notes/product/2026/december)

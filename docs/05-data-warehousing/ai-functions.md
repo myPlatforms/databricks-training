@@ -1,6 +1,6 @@
 # AI Functions
 
-> 기준일: 2026-11-17 · 근거: 공식 문서 · 수준: 200
+> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 200
 
 AI Functions는 SQL 함수 호출만으로 텍스트 요약, 분류, 문서 파싱, 필드 추출, 모델 호출을 수행하는 함수 묶음입니다. 공식 문서는 함수를 문서 처리, 텍스트 변환, 텍스트 분석, 콘텐츠 생성, 예측, 시계열 예측, 메트릭 변화 분석, 검색 임베딩 등으로 묶어 제공합니다. 이 페이지는 함수 목록과 상태 라벨, 범용 함수인 `ai_query`와 문서 처리 함수인 `ai_extract`, `ai_parse_document`의 요구 사항과 권한을 다룹니다.
 
@@ -26,17 +26,26 @@ LLM이나 문서 처리 모델을 쓰려면 보통 엔드포인트를 만들고,
 | 문서 처리 | `ai_prep_search`, `ai_search`, `ai_enrich` | (Beta) |
 | 음성 | `ai_transcribe` | (Beta) |
 | 텍스트 변환 | `ai_fix_grammar`, `ai_translate`, `ai_summarize`, `ai_mask` | 라벨 없음 |
-| 텍스트 분석 | `ai_decide` | (Beta) |
-| 텍스트 분석 | `ai_analyze_sentiment`, `ai_similarity` | 라벨 없음 |
+| 텍스트 분석 | `ai_decide`, `ai_analyze_sentiment`, `ai_similarity` | 라벨 없음 |
 | 콘텐츠 생성 | `ai_gen` | 라벨 없음 |
 | 예측 | `ai_predict_class`, `ai_predict_value` | (Beta) |
 | 시계열 예측 | `ai_forecast` | 라벨 없음 |
 | 시계열 예측 | `ai_detect_anomalies` | (Beta) |
 | 메트릭 변화 분석 | `ai_top_drivers` | (Beta) |
 | 검색 임베딩 | `vector_search` | 라벨 없음 |
+| 임베딩 생성 | `ai_embed` | (Beta) |
 | 범용 | `ai_query` | 라벨 없음 |
 
 > **참고** 이 표의 "라벨 없음"은 "공식 문서가 GA라고 명시했다"는 뜻이 아닙니다. 원문에 라벨이 표시되지 않았다는 뜻입니다. 운영 도입 전에는 각 함수의 상세 페이지와 릴리즈 노트를 확인하십시오.
+
+함수별 최근 변경 사항은 다음과 같습니다.
+
+| 함수 | 변경 내용 | 근거 |
+|---|---|---|
+| `ai_decide` | GA (2026-11-24 공지). 텍스트, 구조화 데이터, 이미지를 평가해 확률·선택·점수를 반환합니다. Beta 중 도입된 version 1.0 문법은 2027-02-01부터 지원되지 않으므로 `options => map('version', '2.0')`으로 version 2.0을 명시하고, `state`에는 콘텐츠 파트 배열을, `instructions`에는 비어 있지 않은 문자열을 넘깁니다. | 릴리즈 노트, What's coming, 공식 문서 |
+| `ai_embed` | Beta (2026-11-24 공지). 선택한 Model Serving 임베딩 엔드포인트(Databricks 호스팅 파운데이션 모델 또는 커스텀 모델 서빙 엔드포인트)로 입력 텍스트마다 벡터 임베딩을 만듭니다. 워크스페이스 관리자가 Previews 페이지에서 AI Embed를 켭니다. | 릴리즈 노트, 공식 문서 |
+| `ai_mask` | version 2.0 시그니처가 Beta입니다. 시스템 정의 분류기(classifier) 목록을 받아 Databricks가 만든 감지 모델로 민감 데이터를 가립니다. `options => map('version', '2.0')`으로 선택하며 기본값은 version 1.0입니다. | 릴리즈 노트 |
+| `ai_forecast` | 2027년 1월부터 규정 준수 보안 프로필(compliance security profile)이 켜진 워크스페이스에서 version 2가 기본으로 제공될 예정입니다. 버전을 지정하지 않은 쿼리는 계속 version 1을 씁니다. | What's coming |
 
 ### 실행 환경 요구 사항
 
@@ -104,6 +113,7 @@ ai_extract(content, schema [, options])
 - `content`는 `STRING` 또는 `VARIANT`입니다. `ai_parse_document`의 출력도 받을 수 있습니다.
 - 공식 문서는 Databricks SQL과 Databricks Runtime에서 적용되며, Databricks SQL Classic에서는 사용할 수 없다고 명시합니다.
 - 런타임 15.4 LTS 이상이 필요하고, 최적 성능을 위해 18.2 이상을 권장합니다.
+- `content`가 `NULL`이면 결과는 `NULL`이 아니라 `response`와 `error_message`가 null인 `VARIANT`입니다. 이런 행은 `result IS NULL`이나 `result:response IS NULL`에 걸리지 않으므로 `is_variant_null(result:response)`를 쓰거나 `content IS NULL`로 거릅니다.
 - 상태 라벨은 페이지에 없습니다.
 
 ```sql
@@ -177,12 +187,14 @@ FROM main.docs.parsed;
 | 웨어하우스 유형 | Classic 웨어하우스에서는 사용 불가. 웨어하우스 선택은 03장 |
 | 런타임 버전 | `ai_parse_document`는 17.3 이상, 나머지는 15.4 LTS 이상. 버전에 따라 기능 범위가 다름 |
 | 상태 라벨 | 함수마다 Beta 표기가 다름. Beta 함수는 운영 SLA와 변경 가능성을 따로 검토 |
-| 비용 구조 | 문서 원문에서 함수별 단가를 확인하지 않음. 과금은 해당 함수의 과금 페이지를 따름. 2026-11-01부터 `ai_parse_document`, `ai_extract`, `ai_classify` 같은 작업별 AI Functions 지출은 배치·실시간 경로 모두 Unity Gateway 예산에 포함됨 |
+| 비용 구조 | 문서 원문에서 함수별 단가를 확인하지 않음. 과금은 해당 함수의 과금 페이지를 따름. 2026-11-01부터 `ai_parse_document`, `ai_extract`, `ai_classify` 같은 작업별 AI Functions 지출은 배치·실시간 경로 모두 Unity Gateway 예산에 포함됨. `ai_query`와 `ai_embed`는 지정한 Model Serving 엔드포인트 기준으로 과금되며, `ai_embed`는 `MODEL_SERVING` 제품의 `BATCH_INFERENCE` 제공 유형으로 기록됨 |
 | 대안 | 정형 규칙으로 충분하면 SQL 파싱과 정규식이 더 싸고 예측 가능 |
 
 ## 주의사항
 
 - **상태 라벨을 확인합니다.** `(Beta)` 함수를 핵심 파이프라인에 넣기 전 상세 문서와 릴리즈 노트를 확인합니다.
+- **`ai_decide` 문법 버전을 명시합니다.** version 1.0 문법은 2027-02-01부터 지원되지 않습니다.
+- **`ai_extract`의 NULL 입력 행을 `IS NULL`로 찾지 않습니다.** `is_variant_null(result:response)` 또는 `content IS NULL`을 씁니다.
 - **런타임 업그레이드를 계획합니다.** 2027-02-01 이전에 영향받는 SQL 쿼리를 실행하는 컴퓨트를 Databricks Runtime 17.3 LTS 이상으로 올리십시오.
 - **`ai_query`의 권한 오류는 엔드포인트 권한부터 봅니다.** `CAN QUERY`가 정의자에게 있는지, 관리자가 미리보기 기능을 껐는지 확인합니다.
 - **배치 처리는 프로비저닝 처리량이 아닌 호스팅 모델을 씁니다.** 문서가 그렇게 권장합니다.
@@ -200,3 +212,8 @@ FROM main.docs.parsed;
 - [AI Functions Asynchronous API (Beta) (릴리즈 노트, 2026년 11월)](https://docs.databricks.com/aws/en/release-notes/product/2026/november#ai-functions-asynchronous-api-beta)
 - [AI Functions usage is now included in Unity Gateway budgets](https://docs.databricks.com/aws/en/release-notes/product/2026/november#ai-functions-usage-is-now-included-in-unity-gateway-budgets)
 - [What's coming — AI Functions require Databricks Runtime 17.3 LTS or above](https://docs.databricks.com/aws/en/release-notes/whats-coming#ai-functions-require-databricks-runtime-173-lts-or-above)
+- [ai_decide is now generally available](https://docs.databricks.com/aws/en/release-notes/product/2026/november#ai_decide-is-now-generally-available)
+- [ai_embed function available (Beta)](https://docs.databricks.com/aws/en/release-notes/product/2026/november#ai_embed-function-available-beta)
+- [ai_mask now supports a version 2.0 signature (Beta)](https://docs.databricks.com/aws/en/release-notes/product/2026/november#ai_mask-now-supports-a-version-20-signature-beta)
+- [What's coming — ai_forecast version 2](https://docs.databricks.com/aws/en/release-notes/whats-coming#ai_forecast-version-2-will-soon-be-available-by-default-for-workspaces-with-the-compliance-security-profile-enabled)
+- [What's coming — Version 1.0 syntax for ai_decide](https://docs.databricks.com/aws/en/release-notes/whats-coming#upcoming-breaking-change-version-10-syntax-for-ai_decide-will-no-longer-be-supported)

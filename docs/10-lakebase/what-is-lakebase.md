@@ -1,6 +1,6 @@
 # Lakebase 개요
 
-> 기준일: 2026-10-28 · 근거: 공식 문서 · 수준: 100
+> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 100
 
 ## 한눈에 보기
 
@@ -9,11 +9,13 @@ Lakebase는 Databricks 플랫폼에 통합된 **관리형 Postgres 데이터베�
 | 항목 | 내용 | 상태 |
 |---|---|---|
 | Lakebase Postgres 전체 | 관리형 Postgres, Unity Catalog 통합 | 문서에 상태 라벨 없음 (Lakebase Postgres 랜딩 페이지 기준) |
-| 재해 복구(Disaster recovery) | 다른 리전의 보조 워크스페이스로 주기적 복제 | Private Preview (운영 용도 아님) |
+| 재해 복구(Disaster recovery) | 다른 리전의 보조 워크스페이스로 주기적 복제 | 문서에 상태 라벨 없음. Databricks 계정 팀을 통해 접근을 신청하고, 승인되면 계정에서 켜짐. 다른 클라우드 간 복제(cross-cloud replication)는 Private Preview |
 | 동기화 테이블(Synced Table) | Unity Catalog 테이블 → Lakebase | 문서에 "generally available"로 명시 (LTAP Direct Writes는 Beta) |
 | 변경 데이터 피드(Change Data Feed, CDF) | Lakebase 테이블 변경 → Unity Catalog Delta | Public Preview |
 | 논리 복제(Logical replication) | Lakebase ↔ 외부 Postgres | 문서에 상태 라벨 없음 |
 | Databricks Apps 연동 | 앱에 Lakebase 리소스 바인딩 | 문서에 상태 라벨 없음 |
+| Postgres 데이터베이스 마이그레이션 | 기존 PostgreSQL 데이터베이스를 Lakebase 프로젝트로 1회 복사 | Beta (별도 활성화 단계 없음) |
+| Terraform 리소스 | `databricks_postgres_project` 등 Lakebase 리소스 | Databricks Terraform provider v1.145.0부터 GA. 리소스별 상태는 Terraform Registry 배지에서 확인 |
 
 > **참고** 상태 라벨은 공식 문서 페이지에 적힌 표기를 그대로 옮겼습니다. 라벨이 없는 기능은 "문서에 상태 라벨 없음"으로 표기했으며, GA라고 추정하지 않습니다. 배포 전에 대상 워크스페이스의 Preview 메뉴와 릴리즈 노트를 함께 확인하십시오.
 
@@ -175,9 +177,13 @@ Lakebase는 **애플리케이션의 트랜잭션 저장소** 와 **레이크하�
 
 > **주의** 문서는 쿼리를 Postgres 엔진이 실행한다는 점을 명시합니다. 따라서 대량 분석 쿼리를 Lakebase에 던지면 같은 컴퓨트에서 실행되는 애플리케이션 트래픽에 영향을 줄 수 있습니다.
 
+> **참고** Databricks 블로그(2026-12)는 Lakehouse//RT가 Lakebase Postgres 스토리지에서 분석 쿼리를 직접 실행할 수 있게 되었다고 발표했습니다(LTAP, Lake Transactional/Analytical Processing). 분석 쿼리는 Postgres와 별도인 Lakehouse//RT 컴퓨트에서 실행되고, Postgres는 일관된 스냅샷용 메타데이터만 제공하므로 CDC 파이프라인이나 두 번째 사본이 필요 없습니다. 접근은 계정 팀을 통해 요청하며, 공식 문서의 상태 라벨은 이 장에서 확인하지 않았습니다.
+
 ### 재해 복구 (Disaster recovery)
 
-> **참고** 재해 복구는 **Private Preview** 입니다. 문서는 "During the Private Preview, disaster recovery is not intended for production use."라고 명시합니다.
+> **참고** 재해 복구 문서(2026-11-25 갱신)에서 Private Preview 표기가 빠졌습니다. 문서는 "Apply for access to Lakebase DR through your Databricks account team."이라고 안내하며, 승인 후 Databricks가 계정에서 켭니다. 주 워크스페이스와 보조 워크스페이스가 서로 다른 클라우드에 있는 복제는 Private Preview입니다.
+
+문서가 지원하지 않는다고 밝힌 기능은 리전 간 읽기 복제본(보조 쪽 컴퓨트는 장애 조치 전까지 읽기를 제공하지 않음), 스위치오버(RPO=0 제어형 장애 조치), 글로벌 엔드포인트, 같은 리전 내 워크스페이스 간 복제입니다.
 
 랜딩 페이지 설명에 따르면 재해 복구는 **보조 워크스페이스(Secondary Workspace)** 를 다른 리전에 두고 주기적으로 복제합니다. 장애 조치는 **수동(Failover is always manual)** 입니다. 상세 동작과 복구 브랜치는 [브랜치와 복구](branches-and-recovery.md)를 참조하십시오.
 
@@ -215,3 +221,6 @@ AWS 문서의 Region availability 절(Manage projects 페이지 내 `#availabili
 - [Lakebase Change Data Feed](https://docs.databricks.com/aws/en/oltp/projects/lakebase-cdf)
 - [Synced tables](https://docs.databricks.com/aws/en/oltp/projects/sync-tables)
 - [Logical replication](https://docs.databricks.com/aws/en/oltp/projects/logical-replication)
+- [Lakebase release notes — Migrate a Postgres database to Lakebase (Beta)](https://docs.databricks.com/aws/en/release-notes/lakebase#migrate-a-postgres-database-to-lakebase-beta)
+- [Lakebase release notes — Terraform resources GA](https://docs.databricks.com/aws/en/release-notes/lakebase#lakebase-terraform-resources-are-generally-available)
+- [LTAP in action: Lakebase Postgres now supports real-time analytics on live operational data](https://www.databricks.com/blog/ltap-action-lakebase-postgres-now-supports-real-time-analytics-live-operational-data)

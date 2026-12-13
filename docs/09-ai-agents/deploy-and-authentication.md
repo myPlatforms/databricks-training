@@ -1,6 +1,6 @@
 # 배포와 인증
 
-> 기준일: 2026-10-28 · 근거: 공식 문서 · 수준: 300
+> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 300
 
 ## 왜 필요한가
 
@@ -122,14 +122,16 @@ MCP 서버로 들어오는 호출의 인증은 다음과 같습니다. 자세한
 
 | 방식 | 설명 |
 |---|---|
-| OAuth 사용자-머신 (U2M) | 사람이 코딩 에이전트나 비즈니스 클라이언트에서 로그인. 로그인한 사용자로 호출 |
+| OAuth 사용자-머신 (U2M) | 사람이 코딩 에이전트나 비즈니스 클라이언트에서 로그인. 로그인한 사용자로 호출. Claude, Claude Code, ChatGPT, Codex, Cursor는 Client ID Metadata Document(CIMD) URL인 기본 클라이언트 ID(default client IDs)를 쓸 수 있어 계정 관리자가 OAuth 앱을 만들 필요가 없습니다 |
 | OAuth 머신-머신 (M2M) | 무인 에이전트나 서비스. 서비스 프린시펄로 호출 |
 | OAuth 토큰 연합 | 외부 IdP 토큰을 Databricks OAuth 토큰으로 교환 |
 | 개인 액세스 토큰 (PAT) | 토큰 소유자로 호출. Databricks Apps의 MCP 서버에는 지원 안 됨 |
 
 Databricks Apps 위의 MCP 서버를 호출하려면 호출자에게 앱의 **CAN USE** 권한과 OAuth 토큰이 필요합니다.
 
-> **참고** 호출자의 권한은 두 종류입니다. MCP 호출에 필요한 **Consumer access** 엔타이틀먼트와, 워크스페이스 관리에 필요한 **Workspace access** 엔타이틀먼트입니다. 문서는 Consumer access로 MCP 도구를 쓸 수 있고, Unity Gateway UI에서 MCP를 관리하려면 Workspace access가 필요하다고 명시합니다.
+> **참고** 호출자의 권한은 두 종류입니다. MCP 호출에 필요한 **Consumer access** 엔타이틀먼트와, 워크스페이스 관리에 필요한 **Workspace access** 엔타이틀먼트입니다. 문서는 Consumer access로 MCP 도구를 쓸 수 있고, Unity Gateway UI에서 MCP를 관리하려면 Workspace access가 필요하다고 명시합니다. 사용자별 OAuth를 쓰는 MCP는 MCP 로그인 페이지(`https://<workspace-hostname>/mcp-service-login?name=<catalog>.<schema>.<service>`)에서 제공자 계정에 로그인하며, 이 페이지는 Consumer access로 동작합니다. 로그인이 필요한 도구 호출은 이 페이지 링크를 돌려줍니다.
+
+외부 MCP로 나가는 인증(outbound)은 Unity Catalog 연결의 자격 증명을 씁니다. 클라이언트의 Databricks 토큰은 외부 MCP에 전달되지 않습니다. 정적 토큰(API 키)을 `Authorization`이 아닌 헤더(예: `X-Api-Key`)로 받는 MCP라면 연결에 `auth_header_name`을 설정합니다.
 
 ## 트레이드오프
 
@@ -151,6 +153,8 @@ Databricks Apps 위의 MCP 서버를 호출하려면 호출자에게 앱의 **CA
 - **PAT 금지**: MCP 서버 호출에 PAT를 쓰지 마십시오.
 - **문서 명칭 확인**: 문서 페이지에는 Agent Runtime의 기능 상태 라벨이 없습니다. 운영 적용 전에 해당 페이지에서 라벨과 지역 가용성을 확인하십시오.
 - **Model Serving 레거시**: 기존 Model Serving 에이전트를 옮기는 작업은 마이그레이션 가이드를 따르십시오. 문서 링크는 아래 참고 문서에 있습니다.
+
+> **참고** Query agents 문서(2026-12-02 갱신)는 Model Serving에 배포한 에이전트에서 "legacy" 표기를 뺐습니다(섹션 제목 "Query an agent on Model Serving"). 배포 페이지의 상태 표기는 이 페이지를 고칠 때 함께 확인하십시오.
 
 ## 참고 문서
 

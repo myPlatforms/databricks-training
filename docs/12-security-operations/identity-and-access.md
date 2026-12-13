@@ -1,6 +1,6 @@
 # ID와 접근
 
-> 기준일: 2026-10-29 · 근거: 공식 문서 · 수준: 200
+> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 200
 
 ## 한눈에 보기
 
@@ -55,13 +55,33 @@ ID 연동(Identity federation)이 켜진 워크스페이스에서는 관리자�
 
 | 활동 | 새로 고침 기준 |
 |---|---|
-| 브라우저 로그인 | 마지막 동기화 후 5분 초과 |
+| 브라우저 로그인 | 사용자가 로그인할 때 새로 고침 |
 | 토큰 인증, 잡 실행 등 그 밖의 활동 | 마지막 동기화 후 10분 미만이면 새로 고침 없음 |
 | 그 밖의 활동 | 10~40분 경과 시 비동기로 새로 고침 |
 | 그 밖의 활동 | 40분 초과 경과 시 요청이 끝나기 전에 새로 고침 |
 
+외부 ID API(external identities API)로 외부 ID를 조회하거나 외부 사용자·그룹·서비스 프린시펄을 가져오면, 마지막 동기화가 10분보다 오래되었을 때 호출이 끝나기 전에 IdP에서 동기화합니다. 이 호출은 백그라운드 새로 고침을 하지 않습니다. 신선도는 `Cache-Control` 요청 헤더로 정합니다.
+
+| 헤더 | 동작 |
+|---|---|
+| `Cache-Control: no-cache` | 호출이 끝나기 전에 IdP에서 동기화 |
+| `Cache-Control: max-age=<n>, max-stale=0` | 마지막 동기화가 `<n>`초보다 오래되었으면 호출이 끝나기 전에 동기화 |
+
+`max-stale=0` 없이 `max-age`만 보내면 마지막 동기화 데이터를 돌려주고 백그라운드에서 동기화할 수 있습니다. 강제 동기화는 IdP에 부하를 주고 속도 제한에 걸릴 수 있으므로 IdP의 최근 변경이 꼭 필요할 때만 쓰십시오.
+
 IdP에서 삭제된 사용자는 **Active: Removed From [IdP]** 상태가 됩니다(예: "Active: Removed From EntraID"). 이 상태에서는 로그인하거나 API로 인증할 수 없으며, 다음 동기화에서 Databricks가 비활성화합니다. 문서는 해당 사용자의 개인 액세스 토큰도 폐기하라고 권장합니다.
 자동 ID 관리를 끄면 사용자와 서비스 프린시펄은 남지만, 그룹 멤버가 제거되고 IdP 변경 동기화는 멈춥니다.
+
+##### SSO와 다른 IdP를 쓸 때
+
+Databricks는 SSO와 자동 ID 관리에 같은 IdP와 테넌트를 쓰라고 권장합니다. SSO가 다른 IdP나 테넌트(예: PingOne, 별도 Okta org)를 써도 Microsoft Entra ID나 Okta 기반 자동 ID 관리는 동작합니다. 이때 Databricks는 SSO의 이메일 클레임(또는 설정한 사용자 지정 User attribute 클레임)에서 사용자 이름을 가져와 자동 ID 관리 IdP에서 찾습니다.
+
+| IdP | 매칭 방식 |
+|---|---|
+| Microsoft Entra ID | UPN을 먼저, 그다음 이메일로 찾습니다. 다른 사용자의 UPN이 대상 사용자의 이메일과 같거나 두 사용자가 같은 이메일을 쓰지 않게 하십시오. |
+| Okta | 기본으로 Okta 이메일 필드와 매칭합니다. 사용자마다 이메일이 고유해야 합니다. |
+
+> **주의** 계정 수준 SSO가 이미 Entra ID나 Okta를 쓰는데 자동 ID 관리를 다른 IdP나 테넌트에 연결하려면 SSO를 끄고 설정한 뒤 다시 켜야 합니다. SSO를 끄면 다시 켤 때까지 계정과 통합 로그인 워크스페이스 전체에서 SSO 강제가 사라지므로, 계정 관리자가 다른 방법으로 로그인할 수 있는지 먼저 확인하고 유지보수 시간을 잡으십시오.
 
 #### SCIM 프로비저닝
 
@@ -78,7 +98,7 @@ SCIM이 할 수 있는 것과 없는 것은 다음과 같습니다.
 | 동기화 가능 | 사용자와 그룹을 계정으로 |
 | 동기화 불가 | Microsoft Entra ID 서비스 프린시펄, 중첩 그룹 (이 둘은 자동 ID 관리 사용) |
 | 서비스 프린시펄 | "SCIM provisioning does not support syncing service principals." |
-| 속성 (Beta) | 계정 SCIM 2.1은 `title`, `department`, `costCenter` 같은 고정 속성을 계정 사용자에게 프로비저닝 가능. 활용 예는 [Unity Catalog 행 필터와 열 마스크](../06-unity-catalog/row-filters-and-column-masks.md) 참고 |
+| 속성 (Beta) | 계정 SCIM 2.1은 `title`, `department`, `costCenter` 같은 고정 속성(ID 속성, Identity attributes)을 계정 사용자에게 프로비저닝 가능. ID 속성은 별도 그룹 없이 Unity Catalog ABAC 정책(Beta)에서 쓸 수 있고, 사용자는 `user_identity_attribute_values` SQL 함수로 자기 속성을 읽을 수 있음. 로그인 시 자동 ID 관리가 그 사용자의 속성을 새로 고침. 활용 예는 [Unity Catalog 행 필터와 열 마스크](../06-unity-catalog/row-filters-and-column-masks.md) 참고 |
 
 > **주의** 계정 수준 커넥터를 켜면 워크스페이스에 직접 동기화하던 워크스페이스 수준 SCIM 커넥터를 끄십시오. 워크스페이스 수준 SCIM 프로비저닝은 레거시 기능이며 Public Preview 상태입니다.
 

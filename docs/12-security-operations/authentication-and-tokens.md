@@ -1,6 +1,6 @@
 # 인증과 토큰
 
-> 기준일: 2026-11-17 · 근거: 공식 문서 · 수준: 200
+> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 200
 
 ## 한눈에 보기
 
@@ -37,7 +37,7 @@ OAuth는 짧게 살아 있는 토큰을 발급하고, 사람과 기계의 인증
 
 ### OAuth M2M
 
-서비스 프린시펄이 클라이언트 ID와 클라이언트 시크릿으로 토큰을 받습니다. 문서는 이 자격증명을 `DATABRICKS_CLIENT_ID`와 `DATABRICKS_CLIENT_SECRET` 환경 변수에서 읽는다고 설명합니다. 서비스 프린시펄은 워크스페이스에 배정된 뒤에 이 시크릿을 받을 수 있습니다.
+서비스 프린시펄이 클라이언트 ID와 클라이언트 시크릿으로 토큰을 받습니다. 문서는 이 자격증명을 `DATABRICKS_CLIENT_ID`와 `DATABRICKS_CLIENT_SECRET` 환경 변수에서 읽는다고 설명합니다. 서비스 프린시펄은 워크스페이스에 배정된 뒤에 이 시크릿을 받을 수 있습니다. 서비스 프린시펄의 OAuth 시크릿을 `sql`, `jobs` 같은 특정 API 범위로 제한하는 Scoped OAuth secrets는 GA입니다. 범위가 지정된 시크릿과 그 시크릿으로 발급한 토큰은 범위 밖 API에 접근할 수 없어 유출 영향을 줄입니다. JDBC Unity Catalog 연결의 OAuth M2M 인증도 GA입니다.
 
 ```bash
 # 서비스 프린시펄 M2M 인증용 환경 변수 예시
@@ -56,6 +56,8 @@ export DATABRICKS_CLIENT_SECRET="<client-secret>"
 ### OAuth 디바이스 코드 흐름 (Beta)
 
 원격 VM이나 컨테이너 같은 헤드리스 머신에서, 다른 기기의 브라우저로 로그인을 마쳐 워크스페이스 수준 OAuth 토큰을 받을 수 있습니다. 워크스페이스 관리자가 Previews 페이지에서 켭니다.
+
+> **참고** What's coming 문서는 디바이스 코드 인증이 워크스페이스·계정 수준에서 곧 GA가 될 예정이라고 공지합니다. 기본값은 꺼짐이며 관리자가 켜야 하고, Databricks CLI 같은 일부 Databricks OAuth 애플리케이션만 지원합니다.
 
 ### 사용 권한 전제
 
@@ -83,7 +85,8 @@ PAT 관리는 다음 항목으로 구성됩니다. 문서의 표현을 최대한
 | 미사용 자동 폐기 | 90일 이상 사용하지 않은 PAT는 자동으로 폐기됨 |
 | 만료 알림 | 이메일 형식 사용자 이름은 만료 약 7일 전 알림. 서비스 프린시펄 토큰 만료 알림은 워크스페이스 관리자에게 가며, 수명이 7일보다 길고 한 번 이상 쓰인 토큰에만 해당. 서비스 프린시펄 OAuth 시크릿은 알림 대상이 아님 |
 | 비활성화 효과 | PAT를 끄면 기존 토큰이 삭제되지는 않음. 다시 켜면 만료되지 않은 토큰은 다시 사용 가능 |
-| 의존 기능 | Partner Connect, 파트너 통합, 서비스 프린시펄은 PAT가 켜져 있어야 함 |
+| 의존 기능 | Partner Connect와 파트너 통합은 PAT가 켜져 있어야 함. PAT를 끄면 서비스 프린시펄은 PAT를 만들거나 쓸 수 없고 관리자가 대신 만들 수도 없지만, OAuth M2M 인증은 계속 쓸 수 있음 |
+| 자동 범위 지정 (Auto-scoping) | GA. 30일 관찰 후 토큰 범위를 실제로 쓴 API로 좁힘. 규정 준수 보안 프로필 워크스페이스 등 일부는 관리자가 켜야 함. `GET /api/2.0/token/list` 응답에서 적용된 범위는 `effective_scopes`에 나오고, `scopes`는 사용자가 직접 지정한 범위만 담음 |
 
 ### 계정 콘솔에서 토큰 보고서 보기
 
@@ -112,11 +115,12 @@ databricks token-management delete TOKEN_ID
 | OAuth 중심 | 짧은 수명, 시크릿 회수 쉬움 | 기존 PAT 기반 도구는 이전 작업이 필요함 |
 | PAT 허용 | 간단하고 모든 도구가 지원 | 장기 토큰이라 유출 위험이 큼. 문서도 OAuth 이전을 권장 |
 | 최대 수명을 짧게 | 유출 피해 기간 축소 | 자주 갱신해야 하므로 잡과 도구가 자주 깨질 수 있음 |
-| PAT 비활성화 | 토큰 경로 자체를 차단 | Partner Connect, 파트너 통합, 서비스 프린시펄이 함께 막힘 |
+| PAT 비활성화 | 토큰 경로 자체를 차단 | Partner Connect와 파트너 통합이 함께 막힘. 서비스 프린시펄은 OAuth M2M으로 전환해야 함 |
 
 ## 5. 주의사항
 
 - **PAT 사용 현황을 먼저 확인하십시오.** 토큰 보고서에서 마지막 사용일을 보고, 사용 중인 PAT를 OAuth로 옮긴 뒤 폐기하는 순서가 안전합니다.
+- **로그인 세션 유휴 시간 기본값을 확인하십시오.** 2026년 12월 15일부터 Databricks 로그인 세션의 기본 유휴 시간 제한이 6시간에서 24시간으로 늘어납니다. 기존 사용자 지정 값은 계속 적용되고, 기본 최대 세션 길이는 5일 그대로입니다.
 - **서비스 프린시펄 토큰 만료 알림은 워크스페이스 관리자에게 갑니다.** 알림을 받을 관리자 주소가 실제로 살아 있는지 확인하십시오.
 - **최대 수명 설정은 새 토큰에만 적용됩니다.** 기존 토큰은 자동으로 짧아지지 않습니다.
 - **90일 미사용 자동 폐기를 믿고 방치하지 마십시오.** 자동 폐기는 최후의 안전장치입니다. 정기 점검으로 토큰을 직접 정리하는 것이 권장됩니다.
@@ -132,3 +136,8 @@ databricks token-management delete TOKEN_ID
 - [Release notes, October 2026](https://docs.databricks.com/aws/en/release-notes/product/2026/october)
 - [OAuth on-behalf-of for service principals is generally available (릴리즈 노트, 2026년 11월)](https://docs.databricks.com/aws/en/release-notes/product/2026/november#oauth-on-behalf-of-for-service-principals-is-generally-available)
 - [Authorize headless machines with the OAuth device code flow (Beta)](https://docs.databricks.com/aws/en/release-notes/product/2026/october#authorize-headless-machines-with-the-oauth-device-code-flow-beta)
+- [Auto-scoping for personal access tokens is now GA](https://docs.databricks.com/aws/en/release-notes/product/2026/december#auto-scoping-for-personal-access-tokens-is-now-ge)
+- [Scoped OAuth secrets for service principals are GA](https://docs.databricks.com/aws/en/release-notes/product/2026/december#scoped-oauth-secrets-for-service-principals-are-g)
+- [OAuth M2M authentication for JDBC Unity Catalog connections](https://docs.databricks.com/aws/en/release-notes/product/2026/december#oauth-m2m-authentication-for-jdbc-unity-catalog-c)
+- [What's coming — OAuth device code authorization GA](https://docs.databricks.com/aws/en/release-notes/whats-coming#oauth-device-code-authorization-will-soon-be-generally-ava)
+- [What's coming — default sign-in session idle time](https://docs.databricks.com/aws/en/release-notes/whats-coming#upcoming-increase-to-the-default-sign-in-session-idle-time)
