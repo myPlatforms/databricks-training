@@ -1,6 +1,6 @@
 # 워크스페이스 UI
 
-> 기준일: 2026-11-17 · 근거: 공식 문서 · 수준: 200
+> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 200
 
 ## 한눈에 보기
 
@@ -34,7 +34,7 @@
 | Catalog | Unity Catalog에 등록된 데이터와 자산을 찾아봅니다(Catalog Explorer). |
 | Jobs & Pipelines | 잡(job)과 파이프라인을 만들고 관리합니다. |
 | Compute | 컴퓨트 리소스를 관리합니다. |
-| Discover | 워크스페이스의 콘텐츠를 찾는 화면입니다. 문서에서 세부 설명은 확인되지 않았습니다. |
+| Discover | 카탈로그 계층을 깊이 알지 못해도 Databricks 전반의 자산을 찾도록 돕는 큐레이션된 탐색 화면입니다. 도메인(domain)과 하위 도메인으로 테이블, 대시보드, 노트북, Genie Agents 같은 자산을 업무 영역별로 정리합니다. |
 | Marketplace | 마켓플레이스 항목에 접근합니다. 세부 설명은 문서에 명시 없음. |
 
 항목 옆에 **자물쇠(lock) 아이콘** 이 보이면 해당 기능을 쓰기 위한 권한(entitlement)이 없다는 뜻입니다. 권한을 요청하기 전에 관리자가 어떤 기능을 열어 두었는지 확인하십시오.
@@ -73,7 +73,7 @@
 | Genie Code | 질문을 하고, 문서와 연결된 답을 받습니다. |
 | Search | 노트북, 쿼리, 대시보드, 파일, 테이블 같은 객체를 찾습니다. |
 | + New | 객체와 컴퓨트를 만들고 파일을 업로드합니다. |
-| 사용자 메뉴 | 설정(언어, 테마 등)을 엽니다. 조직에 Databricks Support 계약이 있으면 사용자 아이콘에서 **Get support** 를 눌러 지원 케이스를 열 수 있습니다. Genie Code 창의 **Need additional help?** 배너에 있는 **Get Support** 로도 열 수 있습니다. |
+| 사용자 메뉴 | 설정(언어, 테마 등)을 엽니다. 조직에 Databricks Support 계약이 있으면 사용자 아이콘에서 **Get support** 를 눌러 지원 케이스를 열 수 있습니다. Genie Code 창의 **Need additional help?** 배너에 있는 **Get Support** 로도 열 수 있습니다. Get support 양식은 문제 세부 정보를 채우고 진단 파일을 첨부하며, 제출 전에 AI가 생성한 해결책을 제안합니다. |
 | Help | Genie Code 메뉴 안에 있으며 도움말 센터, 설정, 피드백으로 연결됩니다. |
 
 > **참고** 문서에서 "Genie"는 사이드바의 독립 항목이 아닙니다. 홈 화면에서는 "Ask Genie", Analytics 그룹에서는 "Genie Agents"로 표기됩니다. 같은 이름을 다른 위치에서 찾으면 헷갈릴 수 있습니다.
@@ -96,9 +96,11 @@ Workspace 항목은 워크스페이스 파일 시스템을 보여 줍니다. 공
 
 | 작업 | 설명 |
 |---|---|
-| 폴더 만들기 | 사용자 폴더 아래에 프로젝트 단위로 폴더를 만듭니다. |
+| 폴더 만들기 | 사용자 홈 폴더 아래에 프로젝트 단위로 폴더를 만듭니다. 홈 폴더는 필요할 때 만들어지므로, 워크스페이스에 추가된 직후에는 아직 없을 수 있습니다. 홈 폴더에 객체를 만들면 폴더가 없을 때 함께 만들어지며, 워크스페이스 관리자가 대신 만들 수도 있습니다. |
 | 객체 식별자 확인 | 객체별 식별자(ID)는 "Get identifiers for workspace objects" 페이지에서 확인하도록 안내합니다. |
 | 공유 | 객체별 권한을 설정합니다. 권한 세부는 06장과 공식 권한 문서를 참고하십시오. |
+
+> **주의** Shared 폴더는 모든 사용자가 그 안의 모든 객체에 전체 권한을 가집니다. 다른 신원으로 실행되는 잡이 쓰는 노트북을 포함해 민감한 객체는 Shared에 두지 마십시오.
 
 > **참고** 팀이 함께 관리하는 코드는 Git 폴더(Git folders)나 번들(bundle)로 관리하는 방식도 있습니다. 이 방식은 11장에서 다룹니다.
 
@@ -134,3 +136,5 @@ Search는 노트북, 쿼리, 대시보드, 파일, 테이블 같은 객체를 �
 - [Workspace browser](https://docs.databricks.com/aws/en/workspace/workspace-browser)
 - [Search for workspace objects](https://docs.databricks.com/aws/en/search/)
 - [Databricks CLI](https://docs.databricks.com/aws/en/dev-tools/cli/)
+- [What's coming? — Discover page and domains](https://docs.databricks.com/aws/en/release-notes/whats-coming#the-discover-page-and-domains-will-soon-be-available-by-default-for-workspaces-with-the-compliance-security-profile-enabled)
+- [Submit support cases from your workspace with the Get support form (릴리즈 노트, 2026년 11월)](https://docs.databricks.com/aws/en/release-notes/product/2026/november#submit-support-cases-from-your-workspace-with-the-get-support-form)
