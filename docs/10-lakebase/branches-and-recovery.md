@@ -1,8 +1,8 @@
 # 브랜치와 복구
 
-> 기준일: 2026-10-28 · 근거: 공식 문서 · 수준: 300
+> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 300
 
-이 페이지는 Lakebase의 데이터 분기(Branches)와 데이터 복구 기능을 다룹니다. 복구는 세 가지로 나뉩니다. 인스턴트 복구(Instant restore), 특정 시점 브랜치(Querying data at a point in time), 재해 복구(Disaster recovery)입니다. 재해 복구는 Private Preview입니다.
+이 페이지는 Lakebase의 데이터 분기(Branches)와 데이터 복구 기능을 다룹니다. 복구는 세 가지로 나뉩니다. 인스턴트 복구(Instant restore), 특정 시점 브랜치(Querying data at a point in time), 재해 복구(Disaster recovery)입니다. 재해 복구는 Databricks 계정 팀을 통해 접근을 신청해 승인되면 계정에서 켜집니다.
 
 ## 1. 왜 필요한가
 
@@ -78,7 +78,7 @@ for project in w.postgres.list_projects():
 문서가 설명하는 절차는 UI뿐입니다. CLI나 API 명령은 원문에 없습니다.
 
 1. Lakebase 앱에서 프로젝트를 열고 사이드바의 **Backup & Restore** 를 선택합니다.
-2. **Restore from history** 에서 원본 브랜치를 고르고, 날짜·시각 선택기로 복구 시점을 고릅니다. **Preview data** 로 미리 볼 수 있습니다.
+2. **Restore from history** 에서 원본 브랜치를 고르고, 날짜·시각 선택기로 복구 시점을 고릅니다.
 3. **Restore** 를 클릭하고 확인 화면에서 **Restore** 를 한 번 더 클릭합니다.
 4. 복구된 데이터를 쓰려면 애플리케이션의 연결 설정을 새 브랜치로 바꿉니다.
 
@@ -101,13 +101,15 @@ for project in w.postgres.list_projects():
 
 ## 5. 재해 복구 (Disaster recovery)
 
-> **참고** 재해 복구 상태는 **Private Preview** 입니다. 원문은 "During the Private Preview, disaster recovery is not intended for production use."라고 명시합니다. 운영 설계에 넣지 마십시오.
+> **참고** 재해 복구 문서에는 기능 전체의 상태 라벨이 없습니다. 원문은 "Apply for access to Lakebase DR through your Databricks account team."이라고 안내하며, 승인되면 Databricks가 계정에서 켭니다. 주·보조 워크스페이스가 서로 다른 클라우드에 있는 복제(cross-cloud replication)는 Private Preview입니다.
+
+문서가 지원하지 않는다고 밝힌 기능은 리전 간 읽기 복제본, 스위치오버(RPO=0 제어형 장애 조치), 글로벌 엔드포인트, 같은 리전 내 워크스페이스 간 복제입니다.
 
 ### 5.1 동작 원리
 
 | 항목 | 내용 (원문) |
 |---|---|
-| 복제 방식 | "Lakebase currently offers periodic replication, which synchronizes your data into another region" — 주기적 복제 |
+| 복제 방식 | "Lakebase offers periodic replication, which synchronizes your data into another region" — 주기적 복제 |
 | 복제 대상 | "Lakebase periodically replicates committed data from the Primary to the Secondary." |
 | 보조 워크스페이스 | "pairs your project's Primary Workspace with a Secondary Workspace in another region" |
 | 보조 컴퓨트 | "The Secondary's compute stays idle until a failover." |
@@ -128,7 +130,7 @@ for project in w.postgres.list_projects():
 | 목적 | 같은 리전 안에서 장애 대응 | 다른 리전으로 복구 |
 | 구성 | 보조 컴퓨트를 다른 가용 영역에 둠 | 보조 워크스페이스를 다른 리전에 둠 |
 | 장애 조치 | HA 문서 설명 참조 | 수동 (Always manual) |
-| 상태 | 원문에 상태 라벨 없음 | Private Preview |
+| 상태 | 원문에 상태 라벨 없음 | 원문에 상태 라벨 없음(계정 팀을 통한 접근 신청). cross-cloud 복제는 Private Preview |
 
 HA 구성은 [컴퓨트와 스케일링](compute-and-scaling.md)을 참조하십시오.
 
@@ -139,14 +141,14 @@ HA 구성은 [컴퓨트와 스케일링](compute-and-scaling.md)을 참조하십
 | 브랜치 | 즉시 생성, 격리 | 영구 브랜치는 데이터 전체 크기만큼 과금 |
 | 인스턴트 복구 | 보존 기간 안 임의 시점 복구 | 루트 브랜치 3개 한도, 보존 기간만큼 스토리지 증가 |
 | 특정 시점 브랜치 | 운영 영향 없이 과거 조회 | 정리하지 않으면 스토리지 낭비 |
-| 재해 복구 | 다른 리전으로 복구 | Private Preview, 수동 장애 조치, 운영 용도 아님 |
+| 재해 복구 | 다른 리전으로 복구 | 계정 팀 승인 후 사용, 수동 장애 조치 |
 
 ## 7. 주의사항
 
 - **보존 기간을 필요 이상으로 늘리지 않습니다.** 기간을 늘리면 스토리지가 늘어납니다.
 - **루트 브랜치 한도를 관리합니다.** 복구를 반복하면 3개 한도에 빨리 닿습니다.
 - **복구 후 연결을 바꿉니다.** 복구는 새 브랜치를 만들 뿐이므로 애플리케이션 연결 문자열을 바꾸지 않으면 옛 데이터를 계속 봅니다.
-- **재해 복구를 운영 설계에 넣지 않습니다.** Private Preview 기간에는 운영 용도가 아니라고 문서가 명시합니다.
+- **재해 복구 접근을 먼저 확보합니다.** 계정 팀을 통해 신청하고 승인되어야 켜집니다. 장애 조치는 항상 수동이며, cross-cloud 복제는 Private Preview입니다.
 - **자식 브랜치 변경은 자동으로 부모에 가지 않습니다.** 운영 반영 경로를 따로 설계하십시오.
 
 ## 참고 문서
