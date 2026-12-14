@@ -1,6 +1,6 @@
 # Genie Code CLI
 
-> 기준일: 2026-10-28 · 근거: 공식 문서 · 상태: **Beta** · 수준: 200
+> 기준일: 2026-12-14 · 근거: 공식 문서 · 상태: **GA** · 수준: 200
 
 ## 왜 필요한가
 
@@ -12,10 +12,9 @@
 
 ### 상태와 주의
 
-> **주의** 문서는 이 CLI가 **Beta** 이며 "early release, and its capabilities, commands, and interfaces change frequently"라고 명시합니다. 명령과 옵션이 바뀔 수 있으므로, 자동화 스크립트에 넣기 전에 현재 문서의 명령을 다시 확인합니다.
+> **참고** Genie Code CLI는 GA입니다. 릴리즈 노트(2026-11-18)는 CLI가 "managed the same way as Genie Code in the workspace"라고 설명합니다. 관리자는 CLI와 워크스페이스를 함께 다루는 Genie Code 예산 하나를 관리하고, 사용자는 월 무료 Genie 사용량을 CLI에서도 씁니다. 현재 문서에는 상태 라벨과 early release 경고가 없습니다.
 
-- 릴리즈 노트: 2026-10-06 "Genie Code CLI is in Beta"
-- 문서 최종 업데이트: 2026-10-20 (문서 표기)
+- 릴리즈 노트: 2026-10-06 "Genie Code CLI is in Beta" → 2026-11-18 "Genie Code CLI is now generally available"
 
 ### 설치
 
@@ -123,7 +122,7 @@ genie resume --last
 | 스킬 | 워크스페이스·사용자 경로 | 로컬 폴더만 |
 | 공유 | 워크스페이스 인스트럭션과 스킬 | 워크스페이스와 스킬·도구를 공유하지 않음 |
 | MCP | 워크스페이스 설정에서 추가 | `genie mcp add` 또는 `/mcp` |
-| 사용량과 예산 | Genie 사용량과 Genie 예산 적용 | 문서상 Genie 사용량으로 집계되지 않고 Genie 예산의 영향을 받지 않음. 비용 통제는 Unity Gateway 예산으로 한다고 설명 (아래 주의 참고) |
+| 사용량과 예산 | Genie 사용량과 Genie 예산 적용 | Genie Code와 같은 Genie 종량제로 청구되고 같은 Genie 예산에 포함됨. 사용자별 월 무료 사용량을 함께 씀 (아래 주의 참고) |
 | 대화 공유 | 채팅 공유 메뉴 | 문서에 명시 없음 |
 
 ## 트레이드오프
@@ -131,8 +130,8 @@ genie resume --last
 | 항목 | 내용 |
 |------|------|
 | 장점 | 로컬 저장소와 터미널 작업 흐름에 맞춰 쓸 수 있고, 워크스페이스 데이터를 Databricks CLI로 가져옵니다. |
-| 제약 | Beta이며 명령이 바뀔 수 있습니다. 워크스페이스 스킬과 도구를 공유하지 않습니다. |
-| 모델 | 모델 선택은 Databricks가 관리합니다. Beta 기간 문서는 "GPT 5.6"을 명시하며, 이 값은 바뀔 수 있다고 설명합니다. |
+| 제약 | 워크스페이스 Genie Code와 스킬·도구·인스트럭션을 공유하지 않으며, 워크스페이스나 Unity Catalog의 스킬·인스트럭션을 불러오지 않습니다. |
+| 모델 | Databricks가 제공하는 모델을 쓰므로 별도 모델 구독이 필요 없다고 문서가 설명합니다. 특정 모델 이름은 현재 문서에 명시 없음. |
 | 로컬 동작 | 파일 편집과 명령 실행은 **Databricks 거버넌스의 적용을 받지 않는다** 고 문서가 명시합니다. Databricks 권한은 데이터 접근만 제한합니다. |
 
 ## 주의사항
@@ -140,7 +139,7 @@ genie resume --last
 - **로컬 명령의 위험**: 문서에 따르면 로컬에서 파일을 고치고 명령을 실행하는 동작은 Databricks가 통제하지 않습니다. 민감한 저장소에서는 실행 권한이 있는 명령의 범위를 팀 정책으로 정합니다.
 - **SSH 터널 세션은 지원되지 않습니다.** 문서는 "run it on your local machine"을 안내합니다.
 - **MCP 토큰 만료**: 워크스페이스 MCP 토큰이 만료되면 호출이 `401` 오류로 실패합니다. 이때 CLI를 종료하고 새 토큰을 설정한 뒤 `genie`를 다시 실행합니다.
-- **비용 해석에 주의**: 문서는 CLI 사용량이 Genie 사용량으로 집계되지 않으며 Genie 예산의 영향을 받지 않는다고 설명합니다. 한편 거버넌스 페이지의 예산 설정 항목은 Unity Gateway 리소스와 `databricks-product` 태그 `genie`를 기준으로 합니다. 두 설명이 완전히 일치하지 않으므로, 실제 비용은 `system.billing.usage`에서 확인합니다. 자세한 내용은 [거버넌스와 비용](governance-and-cost.md)을 참고하십시오.
+- **비용은 Genie 예산으로 관리합니다**: 문서는 CLI가 Genie Code와 같은 방식으로 Genie 종량제로 청구되고, 같은 Genie 예산에 포함되며, Unity Gateway로 사용량을 추적한다고 설명합니다. 사용량은 `system.billing.usage`에서 `usage_metadata.genie.surface`가 `GENIE_CODE_CLI`인 행으로 확인합니다. 자세한 내용은 [거버넌스와 비용](governance-and-cost.md)을 참고하십시오.
 - **상태 변화**: 명령과 옵션이 바뀔 수 있습니다. 버전이 바뀌면 `genie --version`과 문서를 함께 확인합니다.
 
 ## 참고 문서
@@ -149,3 +148,4 @@ genie resume --last
 - [Agent skills](https://docs.databricks.com/aws/en/genie-code/skills)
 - [Connect to MCP servers](https://docs.databricks.com/aws/en/genie-code/mcp)
 - [Genie Code 릴리즈 노트 (2026년 10월)](https://docs.databricks.com/aws/en/release-notes/product/2026/october)
+- [Genie Code CLI is now generally available (릴리즈 노트, 2026년 11월)](https://docs.databricks.com/aws/en/release-notes/product/2026/november#genie-code-cli-is-now-generally-available)

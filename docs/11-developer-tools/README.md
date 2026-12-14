@@ -1,6 +1,6 @@
 # <img src="https://www.databricks.com/sites/default/files/2025-08/primary-icon-orange-built-in-functions.svg" alt="" width="40" class="chapter-icon"> 11. 개발자 도구
 
-> 기준일: 2026-10-28 · 근거: 공식 문서 · 수준: 100~300
+> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 100~300
 
 이 장은 Databricks 워크스페이스에서 코드를 작성하고, 배포를 자동화하고, 외부 도구와 연결하는 **개발자 도구** 를 다룹니다. Genie Code 외에 CLI, Declarative Automation Bundles, SDK와 REST API, Databricks Apps, Git 폴더와 CI/CD를 함께 수록합니다.
 
@@ -44,7 +44,7 @@ Apps와 Lakebase를 함께 쓰는 연동은 [Databricks Apps와 함께 쓰기](.
 | 3 | [MCP 서버 연결](genie-code/mcp.md) | 200 | 기본 제공 커넥터, UC MCP Service·사용자 정의 서버 연결, 인증과 거버넌스 |
 | 4 | [예약 작업](genie-code/scheduled-tasks.md) | 200 | 반복 실행 프롬프트 생성과 관리, 실행 기록, Lakeflow Jobs 태스크와의 선택 기준 |
 | 5 | [Lakeflow Jobs의 Genie Code 태스크](genie-code/lakeflow-jobs-task.md) | 200 | 태스크 설정, 프롬프트 파라미터, 응답 참조, 설계 패턴 |
-| 6 | [Genie Code CLI](genie-code/cli.md) | 200 | 설치, 명령, MCP 추가, 워크스페이스와의 차이 (Beta) |
+| 6 | [Genie Code CLI](genie-code/cli.md) | 200 | 설치, 명령, MCP 추가, 워크스페이스와의 차이 (GA) |
 | 7 | [거버넌스와 비용](genie-code/governance-and-cost.md) | 300 | 과금 구조, 예산과 차단, 사용량 확인, 파트너 AI 설정, 데이터 처리 지역 |
 | 8 | [Databricks CLI 설치와 인증](cli/install-and-auth.md) | 200 | 설치, OAuth 로그인, 구성 프로필, 자격 증명 선택 순서 |
 | 9 | [명령 그룹과 출력 형식](cli/commands-and-output.md) | 200 | 명령 구조, 전역 플래그, JSON 출력, 스크립트 작성 패턴 |

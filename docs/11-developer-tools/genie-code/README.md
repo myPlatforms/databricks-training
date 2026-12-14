@@ -1,6 +1,6 @@
 # Genie Code
 
-> 기준일: 2026-11-17 · 근거: 공식 문서 · 수준: 100~300
+> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 100~300
 
 ## Genie Code란
 
@@ -28,7 +28,7 @@ Genie Code를 쓰면 데이터 엔지니어와 분석가가 노트북이나 SQL 
 | Lakeflow Jobs | Genie Code 태스크 | Job 안에서 자율 실행합니다. [상세](lakeflow-jobs-task.md) |
 | Lakeflow Jobs 쿼리 성능 지표 | Optimize 버튼 | 성능 인사이트로 쿼리 개선을 돕도록 Genie Code를 엽니다. compliance security profile 워크스페이스에는 2026-11-25 이후 기본 제공 예정 (What's coming) |
 | 예약 작업 | Scheduled tasks | 반복 실행하며 실행마다 새 채팅을 만듭니다. [상세](scheduled-tasks.md) |
-| 터미널 | Genie Code CLI (Beta) | 로컬 파일과 워크스페이스 데이터를 함께 다룹니다. [상세](cli.md) |
+| 터미널 | Genie Code CLI (GA) | 로컬 파일과 워크스페이스 데이터를 함께 다룹니다. [상세](cli.md) |
 
 > **참고** 진입점 목록은 여러 페이지에 흩어져 있습니다. 노트북·SQL 에디터·파이프라인 에디터의 세부 노출 범위는 문서 페이지마다 서술이 다르므로, 실제 화면에서 확인한 뒤 사용하는 것을 권장합니다.
 
@@ -53,7 +53,7 @@ Genie Code를 쓰면 데이터 엔지니어와 분석가가 노트북이나 SQL 
 | Genie Code 채팅·전체 화면 | 페이지에 라벨 없음 | 전체 화면 모드는 릴리즈 노트 2026-08-04에 GA로 표기 |
 | 예약 작업 | 페이지에 라벨 없음 | 릴리즈 노트 2026-09-01 GA |
 | Lakeflow Jobs의 Genie Code 태스크 | 페이지에 라벨 없음 | 릴리즈 노트 2026-10-21 GA (2026-08-27에는 Beta) |
-| Genie Code CLI | Beta | 페이지 및 릴리즈 노트 2026-10-06 |
+| Genie Code CLI | GA | 릴리즈 노트 2026-11-18 |
 | Genie Ontology | GA | 릴리즈 노트 2026-11-09 GA (이전에는 기능 페이지에 Public Preview) |
 | 세션 간 메모리, 인스트럭션, 스킬, MCP 서버 | 페이지에 라벨 없음 | 릴리즈 노트에서 별도 항목 확인되지 않음 |
 | 웹 검색 | Beta | 릴리즈 노트 2026-08-06 |

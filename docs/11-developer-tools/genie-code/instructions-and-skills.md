@@ -1,6 +1,6 @@
 # 인스트럭션과 스킬
 
-> 기준일: 2026-10-28 · 근거: 공식 문서 · 수준: 200
+> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 200
 
 ## 왜 필요한가
 
@@ -113,13 +113,24 @@ description: 이 스킬이 무엇을 하는지, 언제 쓰는지 한두 문장�
 
 ### 등록과 갱신
 
-- 스킬 폴더를 여는 방법: 패널의 **Settings** → **Open skills folder**.
-- 추가 폴더 등록: **Settings** 에서 **스킬 폴더들을 담은 상위 폴더** 를 등록합니다. 예를 들어 `/Users/<username>/my-skills/`처럼 하위에 스킬 폴더가 여러 개 있는 경로입니다. 문서는 `SKILL.md`가 바로 들어 있는 폴더를 등록하지 말라고 명시합니다. 등록된 폴더는 추가 방식이며, 스킬마다 켜고 끌 수 있습니다.
+- 스킬 목록 열기: Genie Code에서 **Customizations** 를 누르고 **Skills** 를 선택합니다. **New** 를 누르면 만들기 옵션이 나옵니다. 워크스페이스 관리자에게는 **For everyone in this workspace**(워크스페이스 스킬)와 **Just for me**(개인 스킬) 두 구역으로 나뉘어 보입니다.
+- 만드는 방법은 세 가지입니다.
+
+| 방법 | 동작 |
+|------|------|
+| Create with Genie | **New** → **Create with Genie** 를 고르고, 새 채팅에서 만들 스킬을 설명합니다. |
+| Upload from computer | 컴퓨터에 있는 스킬 폴더를 업로드합니다. 폴더마다 `SKILL.md`가 있어야 하고 Agent Skills 규격을 따라야 합니다. |
+| 수동 생성 | 스킬 유형에 맞는 경로에 폴더와 `SKILL.md`를 직접 만듭니다. |
+
+- 저장 위치: 개인 스킬은 `/Users/{username}/.assistant/skills/`, 워크스페이스 스킬은 `/Workspace/.assistant/skills/`에 저장되며 워크스페이스 스킬은 모든 사용자에게 켜집니다.
+- 추가 폴더 등록: **New** → **Add from workspace folder** 에서 **스킬 폴더들을 담은 상위 폴더** 를 고릅니다(관리자는 **Just for me** 아래). 예를 들어 `/Users/<username>/my-skills/`처럼 하위에 스킬 폴더가 여러 개 있는 경로입니다. 폴더 읽기 권한이 필요합니다. 문서는 `SKILL.md`가 바로 들어 있는 폴더를 등록하지 말라고 명시합니다. 폴더 등록은 본인에게만 스킬을 추가하며, 기본 `.assistant/skills/` 폴더도 계속 쓸 수 있습니다. 등록한 폴더는 스킬 목록의 **Folders** 에서 보고 추가·제거하며, 목록에서 제거해도 폴더와 파일은 지워지지 않습니다.
 - 새 스킬: 다음 사용 시 인식됩니다.
 - 기존 스킬 수정: **새 채팅을 열어야** 반영됩니다. 문서는 수정이 "don't take effect in active chats"라고 설명합니다.
 - 설명이 예전 내용으로 남아 보이면 브라우저 탭을 강제 새로고침합니다.
 
-> **참고** 문서에는 스킬 업로드 기능이 나오지 않습니다. 문서가 설명하는 방식은 폴더와 파일을 경로에 직접 만드는 것입니다.
+> **주의** 기존 워크스페이스 스킬과 같은 이름의 워크스페이스 스킬을 업로드하면 워크스페이스의 모든 사용자에게 그 스킬이 교체됩니다.
+
+> **참고** Genie for Industries(GA)의 컨텍스트 엔진(context engine)은 산업별 정의와 지표를 담은 온톨로지를 Databricks 제공 스킬로 패키지해 포함합니다. 데이터 팀이 Genie Code에서 산업별 Genie Agent를 만들고, 비즈니스 사용자는 Genie One에서 질문합니다.
 
 ### 문서에 없는 것
 
@@ -159,3 +170,4 @@ description: 이 스킬이 무엇을 하는지, 언제 쓰는지 한두 문장�
 - [Add custom instructions](https://docs.databricks.com/aws/en/genie-code/instructions)
 - [Agent skills](https://docs.databricks.com/aws/en/genie-code/skills)
 - [Genie Code CLI](https://docs.databricks.com/aws/en/genie-code/genie-code-cli)
+- [Genie for Industries is now generally available](https://docs.databricks.com/aws/en/ai-bi/release-notes/2026#genie-for-industries-is-now-generally-available)
