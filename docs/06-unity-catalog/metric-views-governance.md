@@ -1,6 +1,6 @@
 # 메트릭 뷰의 거버넌스
 
-> 기준일: 2026-11-02 · 근거: 공식 문서 · 수준: 200
+> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 200
 
 > **참고** 이 페이지는 메트릭 뷰의 **정의 방식과 거버넌스 측면** 만 다룹니다. 대시보드, Genie 공간, 에이전트에서 메트릭 뷰를 쓰는 방법은 07장 AI/BI 범위입니다.
 
@@ -51,12 +51,14 @@ UC 객체 분류에서 메트릭 뷰는 **뷰(View)의 한 종류** 입니다. �
 
 | 기능 | 설명 | 상태 |
 |---|---|---|
-| 매개변수(Parameters) | 쿼리 시점에 값을 바인딩해 하나의 메트릭 뷰에서 여러 쿼리 변형을 만듭니다. | 문서에 상태 라벨 없음 |
-| 구체화(Materialization) | 집계를 미리 계산하고 점진적으로 갱신합니다. 쿼리 엔진이 적절할 때 구체화된 뷰로 쿼리를 바꿔 실행할 수 있습니다. | 문서에 상태 라벨 없음 |
+| 매개변수(Parameters) | 쿼리 시점에 값을 바인딩해 하나의 메트릭 뷰에서 여러 쿼리 변형을 만듭니다. 매개변수를 정의한 메트릭 뷰를 조회하려면 Databricks Runtime 18.2 이상이 필요합니다. | GA (2026-11-13 릴리즈 노트) |
+| 구체화(Materialization) | 집계를 미리 계산하고 점진적으로 갱신합니다. 쿼리 엔진이 적절할 때 구체화된 뷰로 쿼리를 바꿔 실행할 수 있습니다. Databricks Runtime 17.3 이상이 필요합니다. | GA (2026-07-24 릴리즈 노트) |
 | 에이전트 메타데이터 | 동의어, 표시 이름, 서식 규칙을 붙여 AI 에이전트가 필드를 이해하게 합니다. | 문서에 상태 라벨 없음 |
 | 윈도 측정값 | 이동 평균, 기간 대비 변화, 누적 합계 | GA (2026-10-06 릴리즈 노트) |
+| 더 세밀한 수준의 측정값(Finer level of detail, LOD) | `include` 목록이 있는 `partition` 블록과 `outer_aggregate` 함수로 쿼리보다 세밀한 단위에서 집계한 뒤 쿼리 단위로 다시 집계합니다. Databricks Runtime 19 이상이 필요합니다. | GA (2026-09-17 릴리즈 노트) |
 | 숫자 인덱스 열 기반 윈도 측정값 | 숫자 타입 인덱스 열 위의 윈도 측정값 | 릴리즈 노트에 상태 라벨 없음 (2026-09-14) |
 | 메트릭 뷰 간 관계(Relationships) | `ALTER VIEW ... ADD CONSTRAINT ... RELATIONSHIP`으로 원천 메트릭 뷰가 대상 메트릭 뷰에 조인되는 방식(카디널리티와 조인 조건)을 기록해, AI 어시스턴트와 BI 도구가 올바른 조인 경로를 고르게 합니다. Databricks Runtime 19 이상 또는 SQL 웨어하우스가 필요합니다. | Beta (2026-10-30 릴리즈 노트) |
+| SQL에서 메트릭 뷰 조인 | SQL에서 메트릭 뷰를 다른 뷰·테이블과 조인하고, 반복된 원천 행을 중복 집계하지 않고 측정값을 결합합니다. | Beta |
 
 ## 3. 어떻게 쓰는가
 
@@ -82,6 +84,7 @@ UC 객체 분류에서 메트릭 뷰는 **뷰(View)의 한 종류** 입니다. �
 |---|---|
 | 소유권 이전 | 뷰나 메트릭 뷰를 그룹으로 넘기면 협업 편집이 가능해집니다. 공식 문서는 팁으로 설명합니다. |
 | 소유권 이전 가능 주체 | 뷰, 함수, 모델은 메타스토어 관리자만 임의의 주체에게 이전할 수 있고, 그 밖의 소유자나 `MANAGE` 보유자는 자기 자신 또는 자기가 속한 그룹으로만 이전할 수 있습니다. |
+| 구체화가 있는 메트릭 뷰 | 자기 자신, 자기가 속하거나 Assume 권한이 있는 계정 그룹, 또는 Service Principal User 역할이 있는 서비스 프린시펄에게만 소유권을 이전할 수 있으며, 메타스토어 관리자에게도 같은 제한이 적용됩니다. 구체화 파이프라인의 실행 주체(run-as)가 소유자와 함께 바뀌어 새 소유자로 새로 고침이 실행되고, 그룹이 소유하면 그룹 구성원 모두가 편집할 수 있습니다. |
 | 조회 권한 | 권한 참조 페이지는 `SELECT`가 뷰에 적용된다고 설명하며, 뷰 조회에 필요한 상위 카탈로그·스키마 진입 권한은 「권한 모델과 소유권」 페이지와 같습니다. 메트릭 뷰만의 `SELECT` 요구 사항은 이 장에서 확인하지 못했습니다. |
 
 ```sql
@@ -135,3 +138,6 @@ ALTER VIEW mycatalog.myschema.revenue_metrics OWNER TO `finance-team`;
 - [Data classification](https://docs.databricks.com/aws/en/data-governance/unity-catalog/data-classification)
 - [Databricks release notes, September 2026](https://docs.databricks.com/aws/en/release-notes/product/2026/september)
 - [Databricks release notes, October 2026](https://docs.databricks.com/aws/en/release-notes/product/2026/october)
+- [Change the owner of materialized metric views](https://docs.databricks.com/aws/en/release-notes/product/2026/november#change-the-owner-of-materialized-metric-views)
+- [Databricks release notes, July 2026](https://docs.databricks.com/aws/en/release-notes/product/2026/july)
+- [Metric view parameters are generally available (릴리즈 노트, 2026년 11월)](https://docs.databricks.com/aws/en/release-notes/product/2026/november#metric-view-parameters-are-generally-available)
