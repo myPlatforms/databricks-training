@@ -1,6 +1,6 @@
 # ID와 접근
 
-> 기준일: 2026-10-29 · 근거: 공식 문서 · 수준: 200
+> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 200
 
 ## 한눈에 보기
 
@@ -20,7 +20,7 @@ Databricks는 계정 수준 ID 관리로 이 문제를 줄입니다. 계정 관�
 
 ### 2.1 계정 수준 ID 관리
 
-계정은 사용자와 서비스 프린시펄을 합쳐 최대 **10,000개**, 그룹은 최대 **5,000개** 를 지원합니다. 워크스페이스도 같은 한도를 가집니다.
+계정은 사용자와 서비스 프린시펄을 합쳐 기본 **10,000개**, 그룹은 기본 **5,000개** 를 지원합니다. 리소스 한도 문서에 따르면 2025년 11월 17일 이후에 만든 계정은 사용자와 서비스 프린시펄을 최대 50,000개, 그룹을 최대 10,000개까지 둘 수 있고, 일부 계정은 각각 최대 650,000개와 250,000개까지 둘 수 있습니다. 두 한도는 고정 한도가 아니므로(Fixed: No) 계정의 한도를 확인하거나 올리려면 Databricks 계정 팀에 문의합니다.
 
 ID 연동(Identity federation)이 켜진 워크스페이스에서는 관리자가 계정에 이미 있는 ID 중에서 골라 배정합니다. 문서는 이 설정이 새 워크스페이스에 기본으로 켜지며 끌 수 없다고 명시합니다. 원문은 "Databricks enables identity federation by default for all new workspaces, and you cannot disable it."입니다.
 
@@ -55,21 +55,43 @@ ID 연동(Identity federation)이 켜진 워크스페이스에서는 관리자�
 
 | 활동 | 새로 고침 기준 |
 |---|---|
-| 브라우저 로그인 | 마지막 동기화 후 5분 초과 |
+| 브라우저 로그인 | 사용자가 로그인할 때 새로 고침 |
 | 토큰 인증, 잡 실행 등 그 밖의 활동 | 마지막 동기화 후 10분 미만이면 새로 고침 없음 |
 | 그 밖의 활동 | 10~40분 경과 시 비동기로 새로 고침 |
 | 그 밖의 활동 | 40분 초과 경과 시 요청이 끝나기 전에 새로 고침 |
 
+동기화된 멤버십을 포함한 그룹 멤버십은 API로 읽을 수 있습니다. 그룹의 직접 멤버는 Account·Workspace Direct Group Member API로 조회하며, 이 API는 중첩 그룹을 펼치지 않습니다. 사용자·서비스 프린시펄·그룹이 직접 또는 중첩으로 속한 모든 그룹은 Account·Workspace Transitive Parent Group API로 조회합니다. Direct Group Member 응답의 `membership_source` 필드는 `INTERNAL`(UI, API, SCIM으로 추가) 또는 `IDENTITY_PROVIDER`(자동 ID 관리가 IdP에서 동기화)입니다. 네 API 모두 페이지당 최대 1,000개 결과를 반환하며, Databricks 계정에 없는 ID는 반환하지 않습니다.
+
+외부 ID API(external identities API)로 외부 ID를 조회하거나 외부 사용자·그룹·서비스 프린시펄을 가져오면, 마지막 동기화가 10분보다 오래되었을 때 호출이 끝나기 전에 IdP에서 동기화합니다. 이 호출은 백그라운드 새로 고침을 하지 않습니다. 신선도는 `Cache-Control` 요청 헤더로 정합니다.
+
+| 헤더 | 동작 |
+|---|---|
+| `Cache-Control: no-cache` | 호출이 끝나기 전에 IdP에서 동기화 |
+| `Cache-Control: max-age=<n>, max-stale=0` | 마지막 동기화가 `<n>`초보다 오래되었으면 호출이 끝나기 전에 동기화 |
+
+`max-stale=0` 없이 `max-age`만 보내면 마지막 동기화 데이터를 돌려주고 백그라운드에서 동기화할 수 있습니다. 강제 동기화는 IdP에 부하를 주고 속도 제한에 걸릴 수 있으므로 IdP의 최근 변경이 꼭 필요할 때만 쓰십시오.
+
 IdP에서 삭제된 사용자는 **Active: Removed From [IdP]** 상태가 됩니다(예: "Active: Removed From EntraID"). 이 상태에서는 로그인하거나 API로 인증할 수 없으며, 다음 동기화에서 Databricks가 비활성화합니다. 문서는 해당 사용자의 개인 액세스 토큰도 폐기하라고 권장합니다.
 자동 ID 관리를 끄면 사용자와 서비스 프린시펄은 남지만, 그룹 멤버가 제거되고 IdP 변경 동기화는 멈춥니다.
+
+##### SSO와 다른 IdP를 쓸 때
+
+Databricks는 SSO와 자동 ID 관리에 같은 IdP와 테넌트를 쓰라고 권장합니다. SSO가 다른 IdP나 테넌트(예: PingOne, 별도 Okta org)를 써도 Microsoft Entra ID나 Okta 기반 자동 ID 관리는 동작합니다. 이때 Databricks는 SSO의 이메일 클레임(또는 설정한 사용자 지정 User attribute 클레임)에서 사용자 이름을 가져와 자동 ID 관리 IdP에서 찾습니다.
+
+| IdP | 매칭 방식 |
+|---|---|
+| Microsoft Entra ID | UPN을 먼저, 그다음 이메일로 찾습니다. 다른 사용자의 UPN이 대상 사용자의 이메일과 같거나 두 사용자가 같은 이메일을 쓰지 않게 하십시오. |
+| Okta | 기본으로 Okta `email` 필드와 매칭하므로 사용자마다 `email`이 고유해야 합니다. Databricks 계정 팀이 `login` 필드 매칭을 켰다면 SSO 클레임이 `login`과 일치해야 합니다. |
+
+> **주의** 계정 수준 SSO가 이미 Entra ID나 Okta를 쓰는데 자동 ID 관리를 다른 IdP나 테넌트에 연결하려면 SSO를 끄고 설정한 뒤 다시 켜야 합니다. SSO를 끄면 다시 켤 때까지 계정과 통합 로그인 워크스페이스 전체에서 SSO 강제가 사라지므로, 계정 관리자가 다른 방법으로 로그인할 수 있는지 먼저 확인하고 유지보수 시간을 잡으십시오.
 
 #### SCIM 프로비저닝
 
 SCIM은 자동 ID 관리를 쓸 수 없을 때의 대체 방식입니다. 필요 조건은 Premium 플랜 이상과 계정 관리자 역할입니다. SSO는 권장되지만 필수는 아닙니다.
 
-계정 콘솔의 **Security** → **Identity provider setup** 탭에서 **Identity management** 절의 **Enable user provisioning** 을 누릅니다. 표시되는 SCIM 토큰과 Account SCIM URL을 IdP SCIM 커넥터의 SAML 프로비저닝 URL과 프로비저닝 API 토큰으로 입력합니다.
+계정 콘솔의 **Security** → **Identity provider setup** 탭에서 **Identity provider sync (SCIM)** 옆의 **Generate a SCIM token** 을 누릅니다. 선택적으로 **Select owning principal** 에서 서비스 프린시펄을 토큰 소유자로 지정할 수 있으며, 이 서비스 프린시펄은 계정 관리자여야 합니다. 비워 두면 본인이 토큰을 소유합니다. **Generate new token** 을 누릅니다. 표시되는 SCIM 토큰과 Account SCIM URL을 IdP SCIM 커넥터의 SAML 프로비저닝 URL과 프로비저닝 API 토큰으로 입력합니다.
 
-토큰을 바꿀 때는 **Regenerate token** 을 누르고 새 토큰을 저장합니다. 이전 토큰은 24시간 동안 유효하므로 그 안에 SCIM 애플리케이션을 갱신하십시오.
+토큰을 바꿀 때는 **Identity provider sync (SCIM)** 옆의 **Manage** 를 누르고, 필요하면 **Select owning principal** 에서 소유자를 고른 뒤 **Generate new token** 을 눌러 새 토큰을 저장합니다. 소유자를 비워 두면 이전 토큰을 서비스 프린시펄이 소유했더라도 새 토큰은 본인 소유가 됩니다. 이전 토큰은 24시간 동안 유효하므로 그 안에 SCIM 애플리케이션을 갱신하십시오.
 
 SCIM이 할 수 있는 것과 없는 것은 다음과 같습니다.
 
@@ -78,7 +100,7 @@ SCIM이 할 수 있는 것과 없는 것은 다음과 같습니다.
 | 동기화 가능 | 사용자와 그룹을 계정으로 |
 | 동기화 불가 | Microsoft Entra ID 서비스 프린시펄, 중첩 그룹 (이 둘은 자동 ID 관리 사용) |
 | 서비스 프린시펄 | "SCIM provisioning does not support syncing service principals." |
-| 속성 (Beta) | 계정 SCIM 2.1은 `title`, `department`, `costCenter` 같은 고정 속성을 계정 사용자에게 프로비저닝 가능. 활용 예는 [Unity Catalog 행 필터와 열 마스크](../06-unity-catalog/row-filters-and-column-masks.md) 참고 |
+| 속성 (Beta) | 계정 SCIM 2.1은 `title`, `department`, `costCenter` 같은 고정 속성(ID 속성, Identity attributes)을 계정 사용자에게 프로비저닝 가능. ID 속성은 별도 그룹 없이 Unity Catalog ABAC 정책에서 쓸 수 있고, 사용자는 `user_identity_attribute_values` SQL 함수로 자기 속성을 읽을 수 있음. 로그인 시 자동 ID 관리가 그 사용자의 속성을 새로 고침. 활용 예는 [Unity Catalog 행 필터와 열 마스크](../06-unity-catalog/row-filters-and-column-masks.md) 참고 |
 
 > **주의** 계정 수준 커넥터를 켜면 워크스페이스에 직접 동기화하던 워크스페이스 수준 SCIM 커넥터를 끄십시오. 워크스페이스 수준 SCIM 프로비저닝은 레거시 기능이며 Public Preview 상태입니다.
 
@@ -105,6 +127,8 @@ SCIM이 할 수 있는 것과 없는 것은 다음과 같습니다.
 3. **Service principals** 탭에서 **Add service principal** 을 누르고 이름을 입력한 뒤 **Add** 를 누릅니다.
 
 워크스페이스 관리자는 워크스페이스의 **Settings** → **Identity and access** 탭에서 **Service principals** 옆 **Manage** → **Add service principal** → **Add new** 순서로 만들 수 있습니다. 이때 계정에도 추가됩니다.
+
+> **참고** 새 서비스 프린시펄은 워크스페이스 관리자의 Service principals 페이지 검색 결과에 바로 나타나지 않을 수 있습니다. 검색창을 비우면 필터 없는 목록에서 볼 수 있으며, 이 지연은 서비스 프린시펄의 접근에 영향을 주지 않습니다.
 
 만든 서비스 프린시펄을 워크스페이스에 배정하려면 계정 콘솔에서 **Workspaces** → 워크스페이스 → **Permissions** 탭 → **Add permissions** 를 엽니다. 서비스 프린시펄을 고르고 권한(entitlement)을 지정한 뒤 **Save** 를 누릅니다. 배정은 다음 API 경로가 처리합니다.
 
@@ -180,9 +204,10 @@ GRANT SELECT ON SCHEMA main.sales TO `analysts`;
 ## 5. 주의사항
 
 - **퇴사 처리는 IdP에서 비활성화하는 것부터 시작하십시오.** 자동 ID 관리와 SCIM은 IdP를 원본으로 삼는 방식입니다. IdP에서 삭제된 사용자는 "Active: Removed From [IdP]" 상태를 거쳐 다음 동기화에서 비활성화됩니다. 개인 액세스 토큰은 따로 폐기하십시오.
-- **그룹 이름 변경은 바로 반영되지 않습니다.** IdP에서 바꾼 그룹 이름은 계정 관리자가 계정 콘솔의 그룹 상세 페이지를 열어야 Databricks에 반영됩니다. 그룹을 이름으로 참조하는 GRANT 문이 있는지 먼저 점검하십시오. 동기화된 그룹은 계정 관리자가 워크스페이스에 배정하기 전까지 접근이 생기지 않습니다.
+- **그룹 이름 변경은 바로 반영되지 않습니다.** IdP에서 바꾼 그룹 이름은 계정 관리자가 계정 콘솔의 그룹 상세 페이지를 열어야 Databricks에 반영됩니다. 그룹을 이름으로 참조하는 GRANT 문이 있는지 먼저 점검하십시오. 동기화된 그룹은 계정 관리자가 워크스페이스에 배정하기 전까지 워크스페이스 접근이 생기지 않습니다. 계정 전용 사용자의 Genie One 접근은 아래 항목을 참고하십시오.
 - **SCIM으로 들어온 멤버십은 자동 ID 관리로 지워지지 않습니다.** 자동 ID 관리 전환 후에도 SCIM으로 동기화된 멤버는 SCIM API로 제거해야 합니다. 반대로 SCIM에서 자동 ID 관리로 옮기면 그룹, UC 권한, 워크스페이스 배정이 그대로 옮겨집니다.
 - **서비스 프린시펄을 개인 계정처럼 쓰지 마십시오.** 잡과 도구는 서비스 프린시펄로 인증하고, 사용자 권한은 그룹으로 주십시오.
+- **계정 전용 사용자의 Genie One 접근을 미리 검토하십시오.** What's coming 페이지는 2026년 11월에 계정 전용 사용자(account-only user)의 Genie One 접근이 GA가 되고 기본으로 켜진다고 예고합니다. 변경이 적용되면 자동 ID 관리나 계정 수준 SCIM으로 추가된 사용자는 워크스페이스 배정이나 consumer access 없이 계정 수준 Genie One에 접근할 수 있고, 무엇을 볼 수 있는지는 Unity Catalog가 계속 통제합니다. 이 사용자들은 `all account users` 그룹에 공유된 객체에 접근할 수 있으므로 그 공유를 먼저 검토하십시오. 끄려면 계정 관리자가 계정 콘솔 **Settings > Account Settings** 에서 **Account-only users in Genie One** 을 끕니다.
 - **레거시 워크스페이스는 ID 연동 상태를 먼저 확인하십시오.** 이메일이 같은 계정이 병합되는 동작을 모르고 옮기면 권한이 예상과 다르게 합쳐질 수 있습니다.
 
 > **참고** 사용자 상태(비활성, 삭제)가 감사 로그와 데이터 소유권에 미치는 영향은 이 페이지 범위에서 확인하지 못했습니다. 실제 운영 전 계정 콘솔의 해당 설정을 직접 확인하십시오.
@@ -197,3 +222,5 @@ GRANT SELECT ON SCHEMA main.sales TO `analysts`;
 - [Automatically provision users (JIT)](https://docs.databricks.com/aws/en/security/auth/jit)
 - [Access control](https://docs.databricks.com/aws/en/security/auth/access-control/)
 - [Identity attributes (Beta)](https://docs.databricks.com/aws/en/admin/users-groups/identity-attributes/)
+- [Resource limits](https://docs.databricks.com/aws/en/resources/limits)
+- [Account-only user access to Genie One (What's coming)](https://docs.databricks.com/aws/en/release-notes/whats-coming#account-only-user-access-to-genie-one-will-soon-be-generally-available-and-enabled-by-default)
