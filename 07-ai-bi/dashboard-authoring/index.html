@@ -5593,7 +5593,7 @@
 
 <h1 id="대시보드-작성-데이터셋위젯필터파라미터">대시보드 작성: 데이터셋·위젯·필터·파라미터<a class="headerlink" href="#대시보드-작성-데이터셋위젯필터파라미터" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>기준일: 2026-11-17 · 근거: 공식 문서 · 수준: 200</p>
+<p>기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 200</p>
 </blockquote>
 <h2 id="한눈에-보기">한눈에 보기<a class="headerlink" href="#한눈에-보기" title="Permanent link">&para;</a></h2>
 <p>AI/BI 대시보드는 <strong>데이터셋</strong>(Dataset)에서 데이터를 읽고, 그 결과를 <strong>위젯</strong>(Widget)으로 그리는 구조입니다. 사용자는 <strong>필터</strong>(Filter)와 <strong>파라미터</strong>(Parameter)로 같은 데이터에서 원하는 범위를 고릅니다. 한 대시보드는 여러 <strong>페이지</strong>(Page)로 구성할 수 있습니다.</p>
@@ -5763,6 +5763,7 @@
 <li>실행 시점에 값을 대입하므로 <strong>항상 쿼리를 다시 실행</strong> 합니다.</li>
 <li>쿼리 안 어디에든 둘 수 있습니다. 조인 앞이나 서브쿼리 안도 가능합니다.</li>
 <li>필드 필터는 작은 데이터셋에서 브라우저 안에서 처리되므로 대개 더 빠릅니다.</li>
+<li>SQL 데이터셋이나 로컬 메트릭 뷰 파라미터에 값 목록(value list)을 추가해, 뷰어가 고정된 순서의 값 중에서 고르게 할 수 있습니다(GA, 2026-11-13 릴리즈 노트). <strong>Parameter details</strong> 대화상자의 <strong>Value</strong> 섹션에서 추가하며, 뷰어는 여전히 파라미터 타입에 맞는 다른 값을 입력할 수 있습니다.</li>
 </ul>
 <blockquote>
 <p><strong>참고</strong> 문서는 파라미터의 데이터 타입을 명시하지 않습니다. 파라미터 타입을 쓰기 전에 대상 기능 페이지에서 확인하십시오.</p>
@@ -5799,6 +5800,10 @@
 <tr>
 <td>다중 선택 필터에 한 번에 붙여넣기</td>
 <td>1,000 값</td>
+</tr>
+<tr>
+<td>파라미터 값 목록(value list)의 값</td>
+<td>50</td>
 </tr>
 <tr>
 <td>대부분의 시각화(막대·선·영역·산점도·원형·히트맵 등) 렌더링 행 수</td>
@@ -5870,6 +5875,7 @@
 <li><a href="https://docs.databricks.com/aws/en/uc-semantics/metric-views/query">메트릭 뷰 쿼리(Query metric views)</a></li>
 <li><a href="https://docs.databricks.com/aws/en/ai-bi/release-notes/2026">AI/BI 릴리즈 노트 (2026)</a></li>
 <li><a href="https://docs.databricks.com/aws/en/ai-bi/release-notes/2026#dashboard-relationships-are-now-generally-available">Dashboard relationships are now generally available (AI/BI 릴리즈 노트)</a></li>
+<li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/november#value-lists-for-aibi-dashboard-parameters-are-generally-available">Value lists for AI/BI dashboard parameters are generally available (릴리즈 노트, 2026년 11월)</a></li>
 </ul>
 
 

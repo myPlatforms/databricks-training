@@ -5537,7 +5537,7 @@
 
 <h1 id="수집-방법-선택-기준">수집 방법 선택 기준<a class="headerlink" href="#수집-방법-선택-기준" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>기준일: 2026-11-09 · 근거: 공식 문서 · 수준: 100</p>
+<p>기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 100</p>
 </blockquote>
 <h2 id="한눈에-보기">한눈에 보기<a class="headerlink" href="#한눈에-보기" title="Permanent link">&para;</a></h2>
 <p>데이터를 레이크하우스로 가져오는 방법은 여러 가지입니다. 원천이 파일인지, SaaS 애플리케이션 API인지, 데이터베이스 변경 로그인지, 메시지 버스인지에 따라 맞는 도구가 다릅니다. 공식 문서 "Ingest with SQL and Spark APIs" 페이지는 수집 계층을 <strong>Structured Streaming</strong>, <strong>Lakeflow 파이프라인</strong>, <strong>Managed connectors</strong>(관리형 커넥터)로 나누어 설명합니다. 이 페이지는 원천별 시작점을 고르는 기준을 정리합니다.</p>
@@ -5821,7 +5821,7 @@
 </tbody>
 </table>
 <blockquote>
-<p><strong>참고</strong> Lakeflow Connect 데이터베이스 커넥터는 인제스천 게이트웨이를 별도 잡의 연속 태스크로 실행합니다. 게이트웨이 비용이 파이프라인 비용과 별도로 발생한다는 점을 설계 단계에서 확인하십시오.</p>
+<p><strong>참고</strong> Lakeflow Connect 데이터베이스 커넥터는 인제스천 게이트웨이를 별도 잡의 연속 태스크로 실행합니다. 게이트웨이 비용이 파이프라인 비용과 별도로 발생한다는 점을 설계 단계에서 확인하십시오. 단, 2026년 11월 릴리즈 노트에 따르면 PostgreSQL은 별도 인제스천 게이트웨이 없이 단일 통합 CDC 파이프라인(integrated CDC pipeline)으로 변경 데이터를 수집할 수 있으며, 이 기능은 Beta입니다.</p>
 </blockquote>
 <h3 id="언제-어떤-방식을-피하는가">언제 어떤 방식을 피하는가<a class="headerlink" href="#언제-어떤-방식을-피하는가" title="Permanent link">&para;</a></h3>
 <ul>
@@ -5851,6 +5851,7 @@
 <li><a href="https://www.databricks.com/blog/read-dont-copy-replacing-file-feeds-opensharing-part-2-how-implement">Read, don't copy: replacing file feeds with OpenSharing - Part 2 (Databricks 블로그)</a></li>
 <li><a href="https://www.databricks.com/blog/push-based-cdc-unity-catalog-zerobus-ingest-and-debezium">Push-based CDC into Unity Catalog with Zerobus Ingest and Debezium (Databricks 블로그)</a></li>
 <li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/october#native-xml-file-format-support-is-now-generally-available">Release notes, 2026년 10월: Native XML file format support is now generally available</a></li>
+<li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/november#postgresql-integrated-cdc-pipeline-is-now-in-beta">Release notes, 2026년 11월: PostgreSQL integrated CDC pipeline is now in Beta</a></li>
 </ul>
 
 

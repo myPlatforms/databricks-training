@@ -5515,7 +5515,7 @@
 
 <h1 id="암호화시크릿컴플라이언스">암호화·시크릿·컴플라이언스<a class="headerlink" href="#암호화시크릿컴플라이언스" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>기준일: 2026-10-28 · 근거: 공식 문서 · 수준: 300</p>
+<p>기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 300</p>
 </blockquote>
 <h2 id="한눈에-보기">한눈에 보기<a class="headerlink" href="#한눈에-보기" title="Permanent link">&para;</a></h2>
 <p>이 페이지는 세 가지를 다룹니다. <strong>고객 관리 키</strong>(Customer-managed keys, CMK)는 플랫폼이 쓰는 암호화 키를 고객이 소유한 키로 바꾸는 기능입니다. <strong>시크릿 스코프</strong>(Secret scope)는 노트북과 잡이 쓰는 자격증명을 코드 밖에 두는 저장소입니다. <strong>컴플라이언스 보안 프로필</strong>(Compliance security profile)은 규제 대상 데이터를 처리하는 워크스페이스에 강화된 설정을 한꺼번에 켜는 기능입니다.</p>
@@ -5540,7 +5540,7 @@
 <tbody>
 <tr>
 <td>관리형 서비스 (Managed services)</td>
-<td>컨트롤 플레인 데이터. 노트북 소스, 시크릿, Databricks SQL 쿼리와 쿼리 기록, AI/BI 대시보드, Genie Agents, AI Search 인덱스, Lakebase Autoscaling 프로젝트 데이터, Git 자격증명</td>
+<td>컨트롤 플레인 데이터. 노트북 소스, Databricks 시크릿 스코프에 저장된 시크릿, Databricks SQL 쿼리와 쿼리 기록, AI/BI 대시보드, Genie Agents, AI Search 인덱스, Lakebase Autoscaling 프로젝트 데이터, Git 자격증명</td>
 <td>서버리스 워크스페이스에서는 워크스페이스 스토리지와 루트 스토리지도 포함</td>
 </tr>
 <tr>
@@ -5572,6 +5572,10 @@
 <tr>
 <td>대시보드</td>
 <td>2024년 11월 1일 이후에 만든 AI/BI 대시보드만 암호화되고 CMK와 호환됨</td>
+</tr>
+<tr>
+<td>키 교체</td>
+<td>AWS KMS 키 교체(자동 또는 온디맨드)는 관리형 서비스용 고객 관리 키와 호환됨</td>
 </tr>
 <tr>
 <td>DBFS 마운트</td>
@@ -5656,7 +5660,7 @@
 <tbody>
 <tr>
 <td>정부·공공</td>
-<td>CCCS Medium (Protected B), DoD IL5, FedRAMP High, FedRAMP Moderate, IRAP, ISMAP</td>
+<td>CCCS Medium (Protected B), DoD IL5, FedRAMP Class D(구 High), FedRAMP Class C(구 Moderate), IRAP, ISMAP</td>
 </tr>
 <tr>
 <td>산업·보안 인증</td>
@@ -5676,7 +5680,7 @@
 <li>클러스터와 SQL 웨어하우스에 AWS Nitro 인스턴스 유형 강제</li>
 <li>모든 송신(egress) 트래픽에 TLS 1.2 이상. 메타스토어 통신 포함</li>
 </ul>
-<p>릴리즈 노트에 따르면 2026년 10월 16일부터 컴플라이언스 보안 프로필 워크스페이스는 모든 표준을 지원하는 <code>READ METADATA</code> 권한이 기본으로 켜집니다. 같은 달 5일부터 Genie Code 예약 작업도 이 워크스페이스에서 기본으로 켜집니다.</p>
+<p>릴리즈 노트에 따르면 2026년 10월 16일부터 컴플라이언스 보안 프로필 워크스페이스는 모든 표준을 지원하는 <code>READ METADATA</code> 권한이 기본으로 켜집니다. 같은 달 5일부터 Genie Code 예약 작업도 이 워크스페이스에서 기본으로 켜집니다. 2026년 11월 릴리즈 노트에 따르면 SSL 인증서 지원을 포함한 JDBC Unity Catalog 연결도 이 워크스페이스에서 기본으로 제공됩니다. What's coming 페이지는 IP 함수가 이 워크스페이스에서 기본으로 제공될 예정이며, 2026년 12월 20일 이후에는 웹훅 알림 대상의 OAuth 인증도 리전과 컴플라이언스 표준 요건에 따라 기본으로 제공된다고 예고합니다. 기존 웹훅 대상은 설정된 인증 방식을 유지합니다.</p>
 <blockquote>
 <p><strong>주의</strong> 프로필을 켜면 Enhanced Security and Compliance 추가 기능 요금이 부과된다고 문서가 명시합니다. 단가는 이 장에 쓰지 않습니다. 가격 페이지에서 확인하십시오.</p>
 </blockquote>
@@ -5760,6 +5764,8 @@
 <li><a href="https://docs.databricks.com/aws/en/security/privacy/security-profile">Compliance security profile</a></li>
 <li><a href="https://docs.databricks.com/aws/en/security/privacy/enhanced-security-monitoring">Enhanced security monitoring</a></li>
 <li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/october">Release notes, October 2026</a></li>
+<li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/november#jdbc-unity-catalog-connections-are-now-available-by-default-for-workspaces-with-the-compliance-security-profile-enabled">JDBC Unity Catalog connections are now available by default for workspaces with the compliance security profile enabled (릴리즈 노트, 2026년 11월)</a></li>
+<li><a href="https://docs.databricks.com/aws/en/release-notes/whats-coming">What's coming?</a></li>
 </ul>
 
 

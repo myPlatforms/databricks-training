@@ -5403,7 +5403,7 @@
 
 <h1 id="퀴즈와-체크리스트">퀴즈와 체크리스트<a class="headerlink" href="#퀴즈와-체크리스트" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>기준일: 2026-10-29 · 근거: 이 장 본문 · 수준: 100~300</p>
+<p>기준일: 2026-12-14 · 근거: 이 장 본문 · 수준: 100~300</p>
 </blockquote>
 <p>이 장에서 다룬 내용을 확인하는 문제입니다. 정답을 펼치면 해설과 근거 페이지로 가는 링크가 있습니다.</p>
 <h2 id="퀴즈">퀴즈<a class="headerlink" href="#퀴즈" title="Permanent link">&para;</a></h2>
@@ -5452,7 +5452,7 @@
 </ul>
 <details>
 <summary>정답과 해설</summary>
-<p><strong>정답: B</strong> — 메트릭 뷰 데이터셋에는 정의된 차원과 측정값이 모두 들어가며, 그 쿼리는 열을 빼거나 필터를 더하도록 편집할 수 없습니다. 필요한 범위는 필터 위젯이나 파라미터로 처리합니다. A는 편집 불가라는 본문 설명과 반대입니다. C는 SQL 편집기에서 모든 측정값을 <code>MEASURE()</code>로 감싸야 한다는 규칙과 어긋납니다. D는 메트릭 뷰 쿼리가 다른 테이블과 쿼리 시점에 직접 조인될 수 없다는 본문 설명과 어긋납니다.</p>
+<p><strong>정답: B</strong> — 메트릭 뷰 데이터셋에는 정의된 차원과 측정값이 모두 들어가며, 그 쿼리는 열을 빼거나 필터를 더하도록 편집할 수 없습니다. 필요한 범위는 필터 위젯이나 파라미터로 처리합니다. A는 편집 불가라는 본문 설명과 반대입니다. C는 SQL 편집기에서 모든 측정값을 <code>MEASURE()</code>로 감싸야 한다는 규칙과 어긋납니다. D는 메트릭 뷰 데이터셋의 쿼리를 편집할 수 없다는 본문 설명과 어긋납니다. 다른 테이블과의 직접 조인은 SQL 쿼리에서 쓰는 쿼리 시점 조인(Beta)이며, 데이터셋의 범위를 좁히는 방법이 아닙니다.</p>
 <p>근거: <a href="../metric-views-in-ai-bi/#쿼리-규칙">메트릭 뷰 소비하기 — 쿼리 규칙</a>, <a href="../dashboard-authoring/#데이터셋의-종류">대시보드 작성 — 데이터셋의 종류</a></p>
 </details>
 <h3 id="5-뷰어마다-다른-행을-봐야-하는-대시보드를-게시할-때-가장-적절한-설정은-무엇인가-수준-200">5. 뷰어마다 다른 행을 봐야 하는 대시보드를 게시할 때 가장 적절한 설정은 무엇인가? (수준 200)<a class="headerlink" href="#5-뷰어마다-다른-행을-봐야-하는-대시보드를-게시할-때-가장-적절한-설정은-무엇인가-수준-200" title="Permanent link">&para;</a></h3>
@@ -5507,12 +5507,12 @@
 <ul>
 <li>A. 기존 설정이 계속 동작하므로 그대로 둔다.</li>
 <li>B. Power BI 커넥터에서 BI 호환 모드 옵션을 다시 켠다.</li>
-<li>C. 의존성을 점검하고, Native query와 <code>MEASURE()</code>를 쓰는 DirectQuery 방식으로 전환을 검토한다.</li>
+<li>C. 의존성을 점검하고, 메트릭 뷰를 Power BI 의미 모델로 게시하거나 Native query와 <code>MEASURE()</code>를 쓰는 DirectQuery 방식으로 전환을 검토한다.</li>
 <li>D. 메트릭 뷰를 삭제하고 보고서를 처음부터 다시 만든다.</li>
 </ul>
 <details>
 <summary>정답과 해설</summary>
-<p><strong>정답: C</strong> — 본문은 Microsoft가 Databricks 커넥터에서 Metric View BI Compatibility Mode 옵션을 제거했으며, 그 옵션을 쓰던 보고서는 더 이상 동작하지 않는다고 설명합니다. 대체 방법으로 커넥터의 Native query와 DirectQuery 모드의 <code>MEASURE()</code> 패턴을 안내합니다. A는 본문과 어긋나고, B는 옵션이 제거되었으므로 불가능합니다. D는 본문이 제시하는 대안이 아닙니다.</p>
+<p><strong>정답: C</strong> — 본문은 이전 공식 Power BI 문서가 Metric View BI Compatibility Mode 옵션의 제거와 그 옵션을 쓰던 보고서의 동작 중단을 경고했고, 현재 문서는 Power BI용 BI 호환 모드를 설명하지 않는다고 설명합니다. 현재 문서가 안내하는 방식은 메트릭 뷰를 Power BI 의미 모델로 게시하는 방법과, 커넥터의 Native query에서 DirectQuery 모드로 <code>MEASURE()</code> 패턴을 쓰는 방법입니다. A는 지금 동작하는지 먼저 확인하라는 본문과 어긋나고, B는 본문에 Power BI 커넥터에서 이 옵션을 다시 켜는 방법이 없으므로 근거가 없습니다. D는 본문이 제시하는 대안이 아닙니다.</p>
 <p>근거: <a href="../external-bi-tools/#도구별-연결-방식">외부 BI 도구와 병행 — 도구별 연결 방식</a></p>
 </details>
 <h2 id="실무-체크리스트">실무 체크리스트<a class="headerlink" href="#실무-체크리스트" title="Permanent link">&para;</a></h2>
@@ -5523,10 +5523,10 @@
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 임베딩 전에 워크스페이스 관리자가 허용된 임베딩 표면을 등록했는지 확인하고, 뷰어 브라우저의 서드파티 쿠키 설정을 점검한다 — <a href="../schedule-subscribe-embed/#임베딩">예약·구독과 임베딩</a></li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Genie Agent의 데이터 소스는 질문 범위에 맞는 테이블만 붙이고, 공유 전에 예제 SQL·인스트럭션·지식 저장소를 채운다 — <a href="../genie-agents-setup/#공유">Genie Agents 만들기</a></li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 신뢰 자산으로 쓰는 UC SQL 함수에 에이전트 사용자의 <code>EXECUTE</code> 권한이 있는지 확인한다 — <a href="../genie-agents-quality/#3-2-예제-sql과-신뢰-자산">Genie Agents 신뢰도 높이기</a></li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 메트릭 뷰를 SQL로 쿼리할 때 모든 측정값을 <code>MEASURE()</code>로 감싸고, 다른 테이블과의 조인은 CTE로 분리했는지 확인한다 — <a href="../metric-views-in-ai-bi/#쿼리-규칙">메트릭 뷰 소비하기</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 메트릭 뷰를 SQL로 쿼리할 때 모든 측정값을 <code>MEASURE()</code>로 감싸고, 다른 테이블과 조인할 때는 쿼리 시점 조인(Beta)의 컴퓨트 요건을 확인하거나 CTE로 분리했는지 확인한다 — <a href="../metric-views-in-ai-bi/#쿼리-규칙">메트릭 뷰 소비하기</a></li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 알림 웹훅 수신 측이 <code>ERROR</code> 상태를 <code>OK</code>와 구분하고, 선택 필드가 없을 수 있다는 전제로 구현되었는지 확인한다 — <a href="../alerts/#웹훅-페이로드">알림</a></li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 알림 소유자가 워크스페이스에서 제거되지 않았는지 정기적으로 점검하고, 필요하면 소유권을 이전한다 — <a href="../alerts/#공유-권한-소유권">알림</a></li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 기존 Power BI 보고서가 BI 호환 모드에 의존하는지 찾아 전환 계획을 세운다 — <a href="../external-bi-tools/#도구별-연결-방식">외부 BI 도구와 병행</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 기존 Power BI 보고서가 BI 호환 모드에 의존하는지 찾아, 의미 모델 게시나 Native query <code>MEASURE()</code> 방식으로 전환 계획을 세운다 — <a href="../external-bi-tools/#도구별-연결-방식">외부 BI 도구와 병행</a></li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 대시보드의 페이지·데이터셋·위젯 한도를 설계 단계에서 확인하고, 넘을 경우 대시보드를 나누는 방안을 정한다 — <a href="../dashboard-authoring/#주요-한도">대시보드 작성</a></li>
 </ul>
 <h2 id="참고-문서">참고 문서<a class="headerlink" href="#참고-문서" title="Permanent link">&para;</a></h2>

@@ -5415,7 +5415,7 @@
 
 <h1 id="배포와-인증">배포와 인증<a class="headerlink" href="#배포와-인증" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>기준일: 2026-10-28 · 근거: 공식 문서 · 수준: 300</p>
+<p>기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 300</p>
 </blockquote>
 <h2 id="왜-필요한가">왜 필요한가<a class="headerlink" href="#왜-필요한가" title="Permanent link">&para;</a></h2>
 <p>에이전트를 만든 뒤에는 누군가 호출할 수 있는 엔드포인트가 필요합니다. 배포 방식은 서버를 직접 운영할지, 플랫폼이 실행을 맡을지를 정합니다. 인증은 더 중요합니다. 에이전트가 데이터를 읽을 때 <strong>누구의 권한</strong> 으로 읽는지에 따라 같은 질문에 다른 데이터가 나오고, 감사 로그에 남는 주체도 달라집니다.</p>
@@ -5463,8 +5463,8 @@
 <tr>
 <td>실행 런타임</td>
 <td>Model Serving</td>
-<td>Legacy</td>
-<td>이전에 Model Serving 엔드포인트로 배포한 에이전트</td>
+<td>문서에 명시 없음 (배포 문서에서 "legacy" 표기가 빠짐)</td>
+<td>이전에 Model Serving 엔드포인트로 배포한 에이전트. 새 에이전트는 Agent Runtime</td>
 </tr>
 </tbody>
 </table>
@@ -5499,10 +5499,15 @@
 <p>사용자 권한에서는 Databricks가 사용자의 액세스 토큰을 전달하고, 모든 접근이 그 사용자의 UC 권한을 따릅니다. 행 필터와 열 마스크도 자동으로 적용되므로 앱이 별도 필터 로직을 가질 필요가 없다고 문서가 설명합니다. 행 필터와 열 마스크는 <a href="../../06-unity-catalog/row-filters-and-column-masks/">6장</a>에서 다룹니다.</p>
 <h2 id="어떻게-쓰는가">어떻게 쓰는가<a class="headerlink" href="#어떻게-쓰는가" title="Permanent link">&para;</a></h2>
 <h3 id="1-에이전트-배포">1. 에이전트 배포<a class="headerlink" href="#1-에이전트-배포" title="Permanent link">&para;</a></h3>
-<p>Agent Bricks CLI 프로젝트는 <code>agentbricks deploy</code>로 배포합니다. 명령은 <a href="../build-agent-with-cli/">Agent Bricks CLI로 에이전트 개발하기</a>에 있습니다. 배포하는 사용자는 앱, 저장소, MLflow 실험을 만들거나 관리할 권한이 있어야 합니다.</p>
+<p>Agent Bricks CLI 프로젝트는 <code>agentbricks deploy</code>로 배포합니다. 명령은 <a href="../build-agent-with-cli/">Agent Bricks CLI로 에이전트 개발하기</a>에 있습니다. 배포하는 사용자는 앱, 저장소, MLflow 실험을 만들거나 관리할 권한이 있어야 합니다. <code>agentbricks deploy</code>의 인수는 배포 이름이며 최대 17자입니다. 앱 이름은 <code>agent-bricks-&lt;name&gt;</code>이 되고, 첫 배포 때 이름이 <code>agent.toml</code>에 기록되므로 이후 배포에서는 생략할 수 있습니다.</p>
+<p>명령 시간 제한이 짧은 스크립트나 코딩 에이전트에서는 기다리지 않고 배포한 뒤 별도 명령으로 완료를 기다립니다.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>agentbricks<span class="w"> </span>deploy<span class="w"> </span>my-agent<span class="w"> </span>--no-wait
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>agentbricks<span class="w"> </span>deployments<span class="w"> </span><span class="nb">wait</span><span class="w"> </span>agent-bricks-my-agent
+</code></pre></div>
+<p><code>agentbricks deployments wait</code>는 기본으로 최대 100초를 기다리며 <code>--timeout</code>으로 바꿀 수 있습니다. 종료 코드는 <code>0</code>(배포 완료, 요청 응답), <code>1</code>(배포 실패), <code>75</code>(아직 배포 중, 다시 실행)입니다.</p>
 <p>배포 후 상태를 확인하는 명령은 다음과 같습니다.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>agentbricks<span class="w"> </span>deployments<span class="w"> </span>logs
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>agentbricks<span class="w"> </span>deployments<span class="w"> </span>stop
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>agentbricks<span class="w"> </span>deployments<span class="w"> </span>logs
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>agentbricks<span class="w"> </span>deployments<span class="w"> </span>stop
 </code></pre></div>
 <p>Agent Runtime의 제약은 다음과 같습니다.</p>
 <ul>
@@ -5545,30 +5550,31 @@
 </tbody>
 </table>
 <p><code>agent.toml</code>에서 도구별 인증을 씁니다.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">[[tools]]</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"web_search"</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">auth</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"user"</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">source</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">kind</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"mcp"</span><span class="p">,</span><span class="w"> </span><span class="n">service</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"system.ai.web_search"</span><span class="w"> </span><span class="p">}</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">[[tools]]</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"web_search"</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">auth</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"user"</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">source</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">kind</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"mcp"</span><span class="p">,</span><span class="w"> </span><span class="n">service</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"system.ai.web_search"</span><span class="w"> </span><span class="p">}</span>
 </code></pre></div>
 <h3 id="3-databricks-apps에서-사용자-토큰-읽기">3. Databricks Apps에서 사용자 토큰 읽기<a class="headerlink" href="#3-databricks-apps에서-사용자-토큰-읽기" title="Permanent link">&para;</a></h3>
-<p>Databricks Apps에서 사용자 권한을 쓰려면 앱이 요청할 <strong>사용자 API 범위</strong>(scope)를 선언해야 합니다. 범위는 예를 들어 <code>sql</code>, <code>genie</code>, <code>files</code> 같은 값입니다. 범위에 없는 기능은 사용자 권한이 있어도 막힙니다.</p>
-<p>CLI로 범위를 지정하는 예시는 다음과 같습니다.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>databricks<span class="w"> </span>apps<span class="w"> </span>create<span class="w"> </span>&lt;app-name&gt;<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span>--json<span class="w"> </span><span class="s1">'{</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="s1">    "user_api_scopes": ["sql", "files"]</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="s1">  }'</span>
+<p>Databricks Apps에서 사용자 권한을 쓰려면 앱이 요청할 <strong>사용자 API 범위</strong>(scope)를 선언해야 합니다. 범위는 예를 들어 <code>sql</code>, <code>genie</code>, <code>files</code> 같은 값입니다. 범위에 없는 기능은 사용자 권한이 있어도 막힙니다. 읽기 전용 범위로 <code>sql:read</code>(SQL API 읽기 전용)와 <code>sql:restricted-query</code>(읽기 전용 SQL 쿼리 실행)도 있습니다.</p>
+<p>UI에서는 범위를 앱을 만든 뒤에 추가합니다. 앱 상세 페이지에서 <strong>Settings</strong> 를 누르고 <strong>User authorization</strong> 아래 <strong>Add scope</strong> 로 범위를 고른 뒤 <strong>Save</strong> 를 누르며, 앱에 대한 CAN MANAGE 권한이 필요합니다. 범위를 요청하는 템플릿으로 앱을 만들 때는 생성 중에 범위를 검토할 수 있지만, 앱이 만들어지기 전까지는 바꿀 수 없습니다. App Space 안의 앱은 사용자 권한 설정을 스페이스에서 상속합니다.</p>
+<p>CLI에서는 앱을 만들거나 수정할 때 <code>user_api_scopes</code>를 넘깁니다. 예시는 다음과 같습니다.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>databricks<span class="w"> </span>apps<span class="w"> </span>create<span class="w"> </span>&lt;app-name&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span>--json<span class="w"> </span><span class="s1">'{</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="s1">    "user_api_scopes": ["sql", "files"]</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="s1">  }'</span>
 </code></pre></div>
 <p>범위를 하나도 고르지 않으면 <code>iam.access-control:read</code>와 <code>iam.current-user:read</code>가 기본으로 붙습니다. 이 두 범위는 신원 조회만 허용하며, 데이터나 컴퓨트 접근은 허용하지 않습니다.</p>
 <p>사용자 토큰은 <code>x-forwarded-access-token</code> 헤더로 전달됩니다. 프레임워크별로 읽는 방법은 문서에 다음처럼 나옵니다.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">streamlit</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">st</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">user_access_token</span> <span class="o">=</span> <span class="n">st</span><span class="o">.</span><span class="n">context</span><span class="o">.</span><span class="n">headers</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'x-forwarded-access-token'</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">streamlit</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">st</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">user_access_token</span> <span class="o">=</span> <span class="n">st</span><span class="o">.</span><span class="n">context</span><span class="o">.</span><span class="n">headers</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'x-forwarded-access-token'</span><span class="p">)</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">flask</span><span class="w"> </span><span class="kn">import</span> <span class="n">request</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">headers</span> <span class="o">=</span> <span class="n">request</span><span class="o">.</span><span class="n">headers</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">user_token</span> <span class="o">=</span> <span class="n">headers</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'x-forwarded-access-token'</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">flask</span><span class="w"> </span><span class="kn">import</span> <span class="n">request</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="n">headers</span> <span class="o">=</span> <span class="n">request</span><span class="o">.</span><span class="n">headers</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">user_token</span> <span class="o">=</span> <span class="n">headers</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'x-forwarded-access-token'</span><span class="p">)</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">import</span><span class="w"> </span><span class="nx">express</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'express'</span><span class="p">;</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="kd">const</span><span class="w"> </span><span class="nx">userAccessToken</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">req</span><span class="p">.</span><span class="nx">header</span><span class="p">(</span><span class="s1">'x-forwarded-access-token'</span><span class="p">);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="k">import</span><span class="w"> </span><span class="nx">express</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'express'</span><span class="p">;</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="kd">const</span><span class="w"> </span><span class="nx">userAccessToken</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">req</span><span class="p">.</span><span class="nx">header</span><span class="p">(</span><span class="s1">'x-forwarded-access-token'</span><span class="p">);</span>
 </code></pre></div>
 <blockquote>
 <p><strong>주의</strong> 토큰을 출력하거나, 로그에 남기거나, 파일에 쓰지 마십시오. 문서가 명시적으로 금지합니다.</p>
@@ -5586,7 +5592,7 @@
 <tbody>
 <tr>
 <td>OAuth 사용자-머신 (U2M)</td>
-<td>사람이 코딩 에이전트나 비즈니스 클라이언트에서 로그인. 로그인한 사용자로 호출</td>
+<td>사람이 코딩 에이전트나 비즈니스 클라이언트에서 로그인. 로그인한 사용자로 호출. Claude, Claude Code, ChatGPT, Codex, Cursor는 Client ID Metadata Document(CIMD) URL인 기본 클라이언트 ID(default client IDs)를 쓸 수 있어 계정 관리자가 OAuth 앱을 만들 필요가 없습니다</td>
 </tr>
 <tr>
 <td>OAuth 머신-머신 (M2M)</td>
@@ -5604,8 +5610,9 @@
 </table>
 <p>Databricks Apps 위의 MCP 서버를 호출하려면 호출자에게 앱의 <strong>CAN USE</strong> 권한과 OAuth 토큰이 필요합니다.</p>
 <blockquote>
-<p><strong>참고</strong> 호출자의 권한은 두 종류입니다. MCP 호출에 필요한 <strong>Consumer access</strong> 엔타이틀먼트와, 워크스페이스 관리에 필요한 <strong>Workspace access</strong> 엔타이틀먼트입니다. 문서는 Consumer access로 MCP 도구를 쓸 수 있고, Unity Gateway UI에서 MCP를 관리하려면 Workspace access가 필요하다고 명시합니다.</p>
+<p><strong>참고</strong> 호출자의 권한은 두 종류입니다. MCP 호출에 필요한 <strong>Consumer access</strong> 엔타이틀먼트와, 워크스페이스 관리에 필요한 <strong>Workspace access</strong> 엔타이틀먼트입니다. 문서는 Consumer access로 MCP 도구를 쓸 수 있고, Unity Gateway UI에서 MCP를 관리하려면 Workspace access가 필요하다고 명시합니다. 사용자별 OAuth를 쓰는 MCP는 MCP 로그인 페이지(<code>https://&lt;workspace-hostname&gt;/mcp-service-login?name=&lt;catalog&gt;.&lt;schema&gt;.&lt;service&gt;</code>)에서 제공자 계정에 로그인하며, 이 페이지는 Consumer access로 동작합니다. 로그인이 필요한 도구 호출은 이 페이지 링크를 돌려줍니다.</p>
 </blockquote>
+<p>외부 MCP로 나가는 인증(outbound)은 Unity Catalog 연결의 자격 증명을 씁니다. 클라이언트의 Databricks 토큰은 외부 MCP에 전달되지 않습니다. 정적 토큰(API 키)을 <code>Authorization</code>이 아닌 헤더(예: <code>X-Api-Key</code>)로 받는 MCP라면 연결에 <code>auth_header_name</code>을 설정합니다.</p>
 <h2 id="트레이드오프">트레이드오프<a class="headerlink" href="#트레이드오프" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -5622,9 +5629,9 @@
 <td>인스턴스 수 1~5, 서버 종류 변경 불가</td>
 </tr>
 <tr>
-<td>Model Serving (레거시)</td>
+<td>Model Serving</td>
 <td>기존 엔드포인트 유지</td>
-<td>문서가 새 에이전트에 권장하지 않음</td>
+<td>배포 문서는 새 에이전트에 Agent Runtime을 안내함</td>
 </tr>
 <tr>
 <td>앱 권한</td>
@@ -5646,8 +5653,10 @@
 <li><strong>지원 중단된 범위 이름</strong>: 예를 들어 <code>sql.warehouses</code>는 <code>sql</code>로 바뀌었습니다. 오래된 예제의 범위 이름을 그대로 쓰지 마십시오.</li>
 <li><strong>감사</strong>: 사용자 수준 작업은 감사 로그로 남기고, 범위를 최소로 유지하십시오. 문서가 권장합니다.</li>
 <li><strong>PAT 금지</strong>: MCP 서버 호출에 PAT를 쓰지 마십시오.</li>
+<li><strong>앱 권한을 CLI로 바꿀 때</strong>: <code>databricks apps update-permissions</code>는 기존 권한에 추가하고, <code>databricks apps set-permissions</code>는 전체를 교체합니다. <code>set-permissions</code>를 쓸 때는 자신을 포함해 접근이 필요한 사용자·그룹·서비스 프린시펄을 모두 넣지 않으면 CAN_MANAGE 권한을 잃습니다. 현재 권한은 <code>databricks apps get-permissions</code>로 확인합니다.</li>
+<li><strong>호출 id 재사용 금지</strong>: <code>DurableAgentServer</code> 에이전트를 호출할 때 요청마다 새 <code>id</code>를 씁니다. 같은 <code>id</code>를 다시 보내면 서버는 그 호출의 저장된 결과를 돌려주고, 그 호출이 실패했다면 500 오류를 돌려줍니다.</li>
 <li><strong>문서 명칭 확인</strong>: 문서 페이지에는 Agent Runtime의 기능 상태 라벨이 없습니다. 운영 적용 전에 해당 페이지에서 라벨과 지역 가용성을 확인하십시오.</li>
-<li><strong>Model Serving 레거시</strong>: 기존 Model Serving 에이전트를 옮기는 작업은 마이그레이션 가이드를 따르십시오. 문서 링크는 아래 참고 문서에 있습니다.</li>
+<li><strong>Model Serving 배포 에이전트</strong>: 배포 문서와 Query agents 문서는 Model Serving 배포 자체에 "legacy" 표기를 하지 않으며, "legacy"는 <code>ChatAgent</code>·<code>ChatModel</code> 인터페이스에 붙습니다. 새 에이전트는 Agent Runtime으로 배포하고, 기존 Model Serving 에이전트를 Databricks Apps로 옮기는 작업은 마이그레이션 가이드를 따르십시오. 문서 링크는 아래 참고 문서에 있습니다.</li>
 </ul>
 <h2 id="참고-문서">참고 문서<a class="headerlink" href="#참고-문서" title="Permanent link">&para;</a></h2>
 <ul>

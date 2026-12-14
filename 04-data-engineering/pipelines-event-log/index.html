@@ -5481,7 +5481,7 @@
 
 <h1 id="파이프라인-이벤트-로그">파이프라인 이벤트 로그<a class="headerlink" href="#파이프라인-이벤트-로그" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>기준일: 2026-10-29 · 근거: 공식 문서 · 수준: 200</p>
+<p>기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 200</p>
 </blockquote>
 <h2 id="한눈에-보기">한눈에 보기<a class="headerlink" href="#한눈에-보기" title="Permanent link">&para;</a></h2>
 <p>파이프라인 이벤트 로그(pipeline event log)는 파이프라인 한 개의 모든 이벤트를 담은 Delta 테이블입니다. 감사 로그, 데이터 품질 검사, 파이프라인 진행 상황, 데이터 리니지 정보가 들어 있으며, 파이프라인 상태를 추적하고 모니터링하는 기본 자료입니다. 공식 문서는 리전 단위로 모든 파이프라인의 이벤트를 조회할 때는 <code>pipeline_events</code> 시스템 테이블(Beta)을 권장합니다. 이 시스템 테이블은 리전 안의 모든 워크스페이스 파이프라인 이벤트를 담습니다.</p>
@@ -5526,6 +5526,7 @@
 </code></pre></div>
 <h3 id="이벤트-레코드의-구조">이벤트 레코드의 구조<a class="headerlink" href="#이벤트-레코드의-구조" title="Permanent link">&para;</a></h3>
 <p>이벤트 한 건은 <code>id</code>, <code>sequence</code>, <code>origin</code>(<code>pipeline_id</code>, <code>pipeline_name</code>, <code>update_id</code>, 흐름 이벤트는 <code>flow_name</code> 등), <code>timestamp</code>, <code>message</code>, <code>level</code>, <code>event_type</code>, <code>details</code>(종류마다 구조가 다른 JSON, <code>details:flow_progress</code>처럼 경로로 꺼냄), <code>maturity_level</code> 열을 가집니다. 주요 <code>event_type</code>은 <code>flow_progress</code>(흐름 상태·처리 행 수·데이터 품질·백로그), <code>create_update</code>(업데이트 시작 기준), <code>update_progress</code>, <code>flow_definition</code>(리니지), <code>user_action</code>, <code>runtime_details</code>, <code>autoscale</code>·<code>cluster_resources</code>(classic 컴퓨트), <code>operation_progress</code>(Auto Loader), <code>stream_progress</code>입니다.</p>
+<p>이벤트 로그 스키마에는 <code>cost_model_rejection_subtype</code>(string) 필드가 추가되었습니다. 값의 의미는 공식 문서의 Cost-model rejections and fixes 절에서 해석합니다.</p>
 <h3 id="이벤트-상태-값">이벤트 상태 값<a class="headerlink" href="#이벤트-상태-값" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -5646,6 +5647,7 @@
 <a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="w">  </span><span class="n">origin</span><span class="p">.</span><span class="n">update_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">latest_update</span><span class="p">.</span><span class="n">id</span><span class="p">;</span>
 </code></pre></div>
 <p>백로그 지표는 데이터 소스 유형과 Runtime 버전에 따라 없을 수 있습니다.</p>
+<p>목표 신선도(target freshness, <strong>Beta</strong>)를 쓰는 파이프라인에서는 <code>flow_progress</code> 이벤트가 흐름별 신선도 지연(freshness lag)도 보고합니다. 조회 방법은 공식 문서의 Measure freshness 절을 따르십시오.</p>
 <p>흐름별 처리량은 <code>details:flow_progress.metrics</code>의 <code>num_output_rows</code>, <code>num_upserted_rows</code>, <code>num_deleted_rows</code>를 <code>TRY_CAST</code>로 꺼내 집계합니다(원문 "Query metrics for all flows in a pipeline" 예제).</p>
 <h2 id="트레이드오프">트레이드오프<a class="headerlink" href="#트레이드오프" title="Permanent link">&para;</a></h2>
 <table>
@@ -5681,6 +5683,7 @@
 </table>
 <h2 id="주의사항">주의사항<a class="headerlink" href="#주의사항" title="Permanent link">&para;</a></h2>
 <ul>
+<li><strong>전달 보장 없음</strong>: 이벤트는 최선 노력(best-effort) 방식으로 이벤트 로그에 전달되므로, 모든 이벤트의 전달이 보장되지 않는다고 문서가 설명합니다. 이벤트 로그를 집계하거나 알림 조건으로 쓸 때는 일부 이벤트가 빠질 수 있다는 점을 감안하십시오.</li>
 <li><strong>삭제 금지</strong>: 이벤트 로그 테이블, 상위 카탈로그, 스키마를 삭제하지 마십시오. 문서는 이후 파이프라인 업데이트가 실패할 수 있다고 경고합니다.</li>
 <li><strong>권한 노출과 실행 주체</strong>: 이벤트 로그 테이블을 직접 공유하면 컴퓨트 설정에 따라 스키마 메타데이터가 노출될 수 있으니 뷰로 범위를 좁히십시오. 파이프라인은 소유자의 자격 증명으로 업데이트를 실행하므로, 소유자를 바꾸면 조회·실행 주체도 바뀝니다.</li>
 <li><strong>오토스케일 범위</strong>: 오토스케일 이벤트와 클러스터 리소스 이벤트는 <strong>enhanced autoscaling이 켜진 classic 컴퓨트</strong> 의 파이프라인에만 해당합니다. 서버리스 컴퓨트에는 해당하지 않습니다.</li>

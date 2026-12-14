@@ -5513,7 +5513,7 @@
 
 <h1 id="databricks-에이전트-제품-지도">Databricks 에이전트 제품 지도<a class="headerlink" href="#databricks-에이전트-제품-지도" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>기준일: 2026-11-17 · 근거: 공식 문서 · 수준: 200</p>
+<p>기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 200</p>
 </blockquote>
 <h2 id="왜-필요한가">왜 필요한가<a class="headerlink" href="#왜-필요한가" title="Permanent link">&para;</a></h2>
 <p>에이전트 관련 제품은 이름이 자주 바뀌고, 같은 기능이 여러 이름으로 불렸습니다. 예전 자료를 보고 Knowledge Assistant나 Supervisor Agent로 새 에이전트를 만들면 공식 문서가 권장하지 않는 방식을 택하게 됩니다. 반대로 최신 기능을 모르면 제품이 이미 해주는 일을 코드로 다시 구현하게 됩니다.</p>
@@ -5641,7 +5641,7 @@
 </tr>
 <tr>
 <td>상태</td>
-<td>제품 라벨 없음. 기능별로 Inspect는 Public Preview, Flash는 Beta, 볼륨 접근은 Public Preview, Agent 모드는 리전 가용성이 다름</td>
+<td>제품 라벨 없음. 기능별로 Inspect는 Public Preview, Flash는 GA(2026-12-11), 볼륨 파일 분석은 GA(2026-12-04), 하위 에이전트(Subagents)는 Beta, Agent 모드는 리전 가용성이 다름</td>
 </tr>
 <tr>
 <td>대체 경로</td>
@@ -5654,6 +5654,7 @@
 </tbody>
 </table>
 <p>Genie Agents 문서는 모드별 차이를 명확히 나눕니다. Chat 모드는 단일 쿼리 답변으로 제한됩니다. Agent 모드는 "breaks complex questions into sub-tasks"하고 발견 사항과 시각화가 담긴 보고서를 돌려줍니다. Flash는 속도를 우선하고 응답이 더 간결합니다. 문서는 대화 중간에 모드를 바꿀 수 없으므로 새 대화를 시작해야 한다고 명시합니다.</p>
+<p>Genie Agent에는 다른 Genie Agent를 하위 에이전트(Subagents, Beta)로 붙여 한 에이전트가 여러 데이터 영역의 질문에 답하게 할 수 있습니다. Agent 모드는 작성자가 붙인 볼륨의 비정형 파일, Databricks 제공 MCP 커넥터와 외부 MCP 서버, 하위 에이전트로 붙인 다른 Genie Agent를 소스로 쓸 수 있습니다.</p>
 <p>Genie Agents는 에이전트의 도구로도 쓸 수 있습니다. 레거시 페이지는 <code>agentbricks tools add genie-agent</code> 명령으로 추가할 수 있다고 안내합니다. 워크스페이스 MCP 엔드포인트 경로도 있습니다. 이 경로는 Public Preview이며 Managed MCP Servers 설정이 필요합니다.</p>
 <h3 id="3-ai-search-구-vector-search">3. AI Search (구 Vector Search)<a class="headerlink" href="#3-ai-search-구-vector-search" title="Permanent link">&para;</a></h3>
 <table>
@@ -5769,8 +5770,8 @@
 <td>두 페이지 모두 Agent Runtime의 상태 라벨 없음</td>
 </tr>
 <tr>
-<td>레거시 배포</td>
-<td>Model Serving (legacy). 기존 에이전트는 Databricks Apps 이전 가이드 참고</td>
+<td>기존 배포</td>
+<td>Model Serving. 배포 문서는 이 항목의 "legacy" 표기를 뺐고, Model Serving 엔드포인트에 배포된 에이전트를 Databricks Apps로 옮기는 이전 가이드를 안내함. 새 에이전트는 Agent Runtime</td>
 </tr>
 </tbody>
 </table>
@@ -5790,14 +5791,14 @@
 <tr>
 <td>Knowledge Assistant</td>
 <td>"This is a legacy offering. For new low-code agents over your documents and data, use Genie Agents." / "For new agents written in code, use the Agent Bricks CLI."</td>
-<td>저코드는 Genie Agents, 코드는 Agent Bricks CLI</td>
-<td>퇴역일 없음. 페이지 갱신일 2026-10-14</td>
+<td>저코드는 Genie Agents, 코드는 Agent Bricks CLI. 기존 Knowledge Assistant는 "Migrate a Knowledge Assistant to a Genie Agent" 가이드로 Genie Agent로 이전</td>
+<td>퇴역일 없음. 페이지 갱신일 2026-12-01</td>
 </tr>
 <tr>
 <td>Supervisor Agent</td>
 <td>"Supervisor Agent is a legacy offering and is not recommended for new systems."</td>
-<td>저코드는 Genie Agents, 다중 에이전트 조율을 코드로 하려면 Agent Bricks CLI</td>
-<td>퇴역일 없음. 페이지 갱신일 2026-10-14</td>
+<td>저코드는 Genie Agents, 데이터·AI로 지식 업무를 돕는 AI 동료가 필요하면 Genie One, 다중 에이전트 조율을 코드로 하려면 Agent Bricks CLI</td>
+<td>퇴역일 없음. 페이지 갱신일 2026-12-11</td>
 </tr>
 <tr>
 <td>Supervisor API</td>
@@ -5851,7 +5852,7 @@
 <tr>
 <td>에이전트 배포 대상은</td>
 <td>Agent Runtime</td>
-<td>Model Serving (legacy)</td>
+<td>Model Serving (기존 에이전트. 배포 문서에서 legacy 표기는 빠짐)</td>
 </tr>
 <tr>
 <td>대화 상태와 장기 기억은</td>
@@ -5940,7 +5941,7 @@
 </blockquote>
 <ul>
 <li>제품 이름을 강의 자료에 옮기기 전에 해당 제품 페이지의 현재 제목을 확인하십시오. 예를 들어 Vector Search 문서는 현재 AI Search 제목을 씁니다.</li>
-<li>레거시 제품 설명을 인용할 때는 날짜를 함께 적으십시오. 레거시 페이지는 2026-10-14 갱신본입니다.</li>
+<li>레거시 제품 설명을 인용할 때는 날짜를 함께 적으십시오. 레거시 허브 페이지는 2026-12-02 갱신본입니다.</li>
 <li>Genie 이름은 세 가지가 섞여 나옵니다. Genie Agents(구 Genie Spaces), Genie One(비즈니스 사용자용 통합 채팅), Genie Code(개발자용). 이름을 혼동하지 마십시오. Genie Code는 <a href="../../11-developer-tools/genie-code/">11장 Genie Code</a>에서 다룹니다.</li>
 </ul>
 <h2 id="참고-문서">참고 문서<a class="headerlink" href="#참고-문서" title="Permanent link">&para;</a></h2>

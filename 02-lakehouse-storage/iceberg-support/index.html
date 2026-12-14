@@ -5571,7 +5571,7 @@
 
 <h1 id="apache-iceberg-지원">Apache Iceberg 지원<a class="headerlink" href="#apache-iceberg-지원" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>기준일: 2026-11-17 · 근거: 공식 문서 · 수준: 300</p>
+<p>기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 300</p>
 </blockquote>
 <p>Apache Iceberg는 Delta Lake와 같은 오픈 테이블 포맷이지만, 여러 엔진이 같은 테이블을 읽고 쓰는 시나리오에 더 초점을 둔 포맷입니다. Databricks는 Unity Catalog 안에서 Iceberg 테이블을 <strong>관리형(Managed)</strong> 으로 만들 수 있고, Iceberg REST 카탈로그 API를 통해 외부 Iceberg 엔진이 접근하게 할 수 있습니다. 또한 Delta 테이블에 Iceberg 메타데이터를 덧붙여 Iceberg 클라이언트가 읽게 하는 방법도 있습니다. 이 페이지는 세 가지 경로를 구분하고, 외부 클라이언트가 할 수 있는 작업을 표로 정리합니다.</p>
 <h2 id="1-왜-필요한가">1. 왜 필요한가<a class="headerlink" href="#1-왜-필요한가" title="Permanent link">&para;</a></h2>
@@ -5704,9 +5704,14 @@
 <td>Iceberg v3 페이지</td>
 </tr>
 <tr>
-<td>리퀴드 클러스터링 (Iceberg 테이블)</td>
-<td>Public Preview, Databricks Runtime 16.4 LTS 이상</td>
+<td>리퀴드 클러스터링 (관리형 Iceberg 테이블)</td>
+<td>GA, Databricks Runtime 16.4 LTS 이상</td>
 <td>리퀴드 클러스터링 페이지</td>
+</tr>
+<tr>
+<td>파이프라인·단독 데이터셋으로 관리형 Iceberg 만들기 (<code>USING ICEBERG</code>, <code>format="iceberg"</code>)</td>
+<td>Beta (2026-11-30 릴리즈 노트)</td>
+<td>릴리즈 노트</td>
 </tr>
 <tr>
 <td>관리형 Iceberg 트랜잭션</td>
@@ -5730,6 +5735,37 @@
 </code></pre></div>
 <p>관리형 Iceberg 테이블에서 <code>PARTITIONED BY</code>를 쓰면 Databricks는 그 컬럼을 리퀴드 클러스터링(Liquid clustering)의 클러스터링 키로 해석합니다. 관리형 Iceberg v2 테이블에서 <code>CLUSTER BY</code>를 쓰려면 삭제 벡터와 행 추적(row tracking)을 명시적으로 꺼야 합니다. 관리형 Iceberg v3 테이블은 두 기능을 모두 지원하므로 이 조건이 적용되지 않습니다.</p>
 <p>예측 최적화(Predictive optimization)가 관리형 Iceberg 테이블에 <code>OPTIMIZE</code>를 자동으로 실행합니다. 클러스터링 키를 바꾼 뒤 기존 데이터를 다시 클러스터링할 때처럼 <code>OPTIMIZE</code>를 수동으로 실행할 수도 있습니다.</p>
+<p>관리형 Iceberg 테이블을 만들고 운영할 때 공식 문서가 안내하는 조건은 다음과 같습니다.</p>
+<table>
+<thead>
+<tr>
+<th>항목</th>
+<th>내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>생성 요건</td>
+<td>워크스페이스가 예측 최적화를 지원하는 리전에 있어야 합니다. 예측 최적화를 켜 둘 필요는 없습니다.</td>
+</tr>
+<tr>
+<td>유지 관리</td>
+<td>외부 Iceberg 클라이언트는 스냅샷 만료, 고아 파일 제거 같은 유지 관리 작업을 실행할 수 없고, 관리형 Iceberg 테이블은 예측 최적화가 자동으로 유지 관리합니다.</td>
+</tr>
+<tr>
+<td>정렬 순서</td>
+<td>정렬 순서(write ordering)는 지원하지 않습니다. 관련 데이터를 모으려면 리퀴드 클러스터링을 씁니다.</td>
+</tr>
+<tr>
+<td>구체화 뷰 메타데이터</td>
+<td>구체화 뷰를 만든 뒤 <code>REPAIR TABLE ... SYNC METADATA</code>를 실행하거나, 예측 최적화가 Iceberg 메타데이터를 자동으로 동기화할 때까지 기다립니다.</td>
+</tr>
+<tr>
+<td>Lakeflow pipelines</td>
+<td>파이프라인에서 관리형 테이블과 구체화 뷰를 관리형 Iceberg 테이블로 만들 수 있습니다. 2026-11-30 릴리즈 노트는 SQL <code>USING ICEBERG</code> 또는 Python <code>format="iceberg"</code>로 관리형 Iceberg 데이터셋을 만드는 기능을 Beta로 공지했습니다.</td>
+</tr>
+</tbody>
+</table>
 <table>
 <thead>
 <tr>
@@ -5810,7 +5846,12 @@
 <h3 id="33-외부-iceberg-클라이언트에서-쓰기-제약">3.3 외부 Iceberg 클라이언트에서 쓰기 제약<a class="headerlink" href="#33-외부-iceberg-클라이언트에서-쓰기-제약" title="Permanent link">&para;</a></h3>
 <p>관리형 Iceberg 테이블에 외부 클라이언트가 쓸 때는 다음 제약을 지켜야 합니다.</p>
 <ul>
-<li>외부 클라이언트는 <code>UUID</code>, <code>Fixed(L)</code>, <code>TIME</code>, 필수 필드를 가진 중첩 <code>STRUCT</code> 타입으로 관리형 Iceberg 테이블을 만들 수 없습니다.</li>
+<li>
+<p>외부 클라이언트(예: Apache Spark)에서 관리형 Iceberg 테이블을 만들려면 주체에게 카탈로그의 <code>USE CATALOG</code>, 스키마의 <code>USE SCHEMA</code>와 <code>CREATE TABLE</code>을 부여합니다. <code>CREATE TABLE</code>에 <code>LOCATION</code>을 지정해도 Unity Catalog는 이를 무시하고 관리형 스토리지에 저장합니다. 새 테이블은 Iceberg format version 2이며, v3 테이블은 <code>TBLPROPERTIES ('format-version' = '3')</code>를 추가해 만듭니다.</p>
+</li>
+<li>
+<p>외부 클라이언트는 <code>UUID</code>, <code>Fixed(L)</code>, <code>TIME</code>, 필수 필드를 가진 중첩 <code>STRUCT</code> 타입으로 관리형 Iceberg 테이블을 만들 수 없습니다.</p>
+</li>
 <li>외부 클라이언트는 스냅샷 만료(expire snapshots)나 고아 파일 제거(remove orphan files) 같은 테이블 유지보수를 실행할 수 없습니다.</li>
 <li>관리형 Iceberg v3 테이블에서 <code>DELETE</code>, <code>UPDATE</code>, <code>MERGE</code>를 실행하려면 클라이언트가 <strong>Copy-on-write</strong> 모드를 쓰거나, 삭제된 행을 <strong>삭제 벡터</strong> 로 기록해야 합니다.</li>
 <li>클라이언트가 Equality delete 파일을 쓰면 Unity Catalog가 커밋을 거부하며, 클라이언트는 <code>Can not create a Path from a null string [ErrorCode: 2015]</code> 오류를 받습니다.</li>
@@ -5958,6 +5999,7 @@
 <li><a href="https://docs.databricks.com/aws/en/delta/clustering">Use liquid clustering for tables</a></li>
 <li><a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-create-table-using">CREATE TABLE [USING]</a></li>
 <li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/november#external-access-to-views-through-the-iceberg-rest-catalog-is-in-beta">External access to views through the Iceberg REST catalog is in Beta (릴리즈 노트, 2026년 11월)</a></li>
+<li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/november#managed-iceberg-tables-are-now-in-beta">Managed Iceberg tables are now in Beta</a></li>
 </ul>
 
 

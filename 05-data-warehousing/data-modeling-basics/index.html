@@ -5459,7 +5459,7 @@
 
 <h1 id="데이터-모델링-기초">데이터 모델링 기초<a class="headerlink" href="#데이터-모델링-기초" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>기준일: 2026-10-30 · 근거: 공식 문서 · 수준: 100</p>
+<p>기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 100</p>
 </blockquote>
 <p>데이터 모델링은 분석에 쓸 테이블을 어떤 구조로 나눌지 정하는 작업입니다. 이 페이지는 웨어하우스에서 가장 많이 쓰는 <strong>스타 스키마(Star schema)</strong> 와 <strong>스노우플레이크 스키마(Snowflake schema)</strong> 를 설명하고, Unity Catalog에서 <strong>PK/FK 제약(Primary key·Foreign key constraint)</strong> 을 어떻게 선언하는지, 그리고 그 제약이 무엇을 보장하지 않는지를 정리합니다.</p>
 <blockquote>
@@ -5645,6 +5645,12 @@
 <p>기존 테이블에는 <code>ALTER TABLE ... ADD CONSTRAINT</code>로 추가합니다. 문서 예시는 다음과 같습니다.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">ALTER</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">main</span><span class="p">.</span><span class="k">default</span><span class="p">.</span><span class="n">S</span><span class="w"> </span><span class="k">ADD</span><span class="w"> </span><span class="k">CONSTRAINT</span><span class="w"> </span><span class="n">s_t_fk</span><span class="w"> </span><span class="k">FOREIGN</span><span class="w"> </span><span class="k">KEY</span><span class="p">(</span><span class="n">fk1</span><span class="p">,</span><span class="w"> </span><span class="n">fk2</span><span class="p">)</span><span class="w"> </span><span class="k">REFERENCES</span><span class="w"> </span><span class="n">main</span><span class="p">.</span><span class="k">default</span><span class="p">.</span><span class="n">T</span><span class="p">;</span>
 </code></pre></div>
+<p>FK는 열을 부모 키의 열에 <strong>위치 순서로</strong> 매핑합니다. 문서 예시에서 <code>T</code>의 기본 키는 <code>PRIMARY KEY (pk1, pk2)</code>입니다. 위 예시는 <code>REFERENCES</code> 절에 부모 열을 적지 않았으므로 PRIMARY KEY 정의 순서대로 <code>fk1</code>은 <code>pk1</code>에, <code>fk2</code>는 <code>pk2</code>에 매핑됩니다. 부모 열을 명시하려면 <code>REFERENCES main.default.T(pk1, pk2)</code>처럼 테이블 이름 뒤에 적습니다. FK를 선언할 때는 다음 규칙이 적용됩니다.</p>
+<ul>
+<li>FK 열 이름과 제약 이름은 부모 테이블의 이름과 같을 필요가 없습니다.</li>
+<li>FK 열 수는 부모 키 열 수와 같아야 합니다.</li>
+<li>각 FK 열의 데이터 타입은 대응하는 부모 열의 타입과 같아야 합니다.</li>
+</ul>
 <blockquote>
 <p><strong>주의</strong> <code>CTAS</code>(CREATE TABLE AS SELECT) 문장은 제약 절을 지원하지 않는다고 문서에 명시되어 있습니다. 제약이 필요한 테이블은 <code>CREATE TABLE</code>로 먼저 만들고 데이터를 적재하거나, <code>ALTER TABLE</code>로 나중에 추가합니다.</p>
 </blockquote>

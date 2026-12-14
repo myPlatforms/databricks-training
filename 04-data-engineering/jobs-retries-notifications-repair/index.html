@@ -5437,7 +5437,7 @@
 
 <h1 id="재시도알림repair-run">재시도·알림·Repair run<a class="headerlink" href="#재시도알림repair-run" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>기준일: 2026-11-09 · 근거: 공식 문서 · 수준: 300</p>
+<p>기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 300</p>
 </blockquote>
 <h2 id="한눈에-보기">한눈에 보기<a class="headerlink" href="#한눈에-보기" title="Permanent link">&para;</a></h2>
 <p>잡이 실패하는 것은 피할 수 없습니다. 이 페이지는 실패를 다루는 세 가지 장치를 설명합니다. <strong>재시도(Retries)</strong> 는 같은 태스크를 자동으로 다시 실행하고, <strong>타임아웃과 지표 임계값</strong> 은 너무 오래 걸리는 실행을 드러내며, <strong>알림(Notifications)</strong> 은 시작·성공·실패 같은 이벤트를 사람이나 시스템에 전달합니다. <strong>Repair run</strong> 은 실패한 실행에서 실패한 부분만 다시 돌리는 수동 복구 기능입니다.</p>
@@ -5503,7 +5503,7 @@
 <p><strong>알림 대상</strong></p>
 <ul>
 <li>이메일 주소</li>
-<li>시스템 대상(system destination): Slack, Microsoft Teams, PagerDuty, HTTP 웹훅. 워크스페이스 관리자가 관리자 설정에서 만들어야 합니다.</li>
+<li>시스템 대상(system destination): Slack, Microsoft Teams, PagerDuty, HTTP 웹훅. 워크스페이스 관리자가 관리자 설정에서 만들어야 합니다. 웹훅 알림 대상은 OAuth 2.0 client credentials로 인증해, 구성한 OAuth 토큰 엔드포인트에서 받은 액세스 토큰으로 알림을 보낼 수 있습니다(2026년 11월 릴리즈 노트 GA).</li>
 <li>Amazon SES, SNS는 이메일 경로로 받을 수 있다고 문서가 설명합니다.</li>
 </ul>
 <p><strong>웹훅 이벤트 코드</strong></p>
@@ -5534,6 +5534,9 @@
 </tbody>
 </table>
 <h3 id="repair-run">Repair run<a class="headerlink" href="#repair-run" title="Permanent link">&para;</a></h3>
+<blockquote>
+<p><strong>참고</strong> 잡 알림은 실행 실패를 알려 줄 뿐입니다. 문서는 진단과 수정 제안까지 받으려면 Genie Code에 예약 작업(scheduled task)을 만들도록 요청하라고 안내합니다. 문서의 예시 요청은 "Every morning at 8 AM, check my jobs for runs that failed since yesterday. Diagnose each failure and suggest a fix. Notify me only if something failed."입니다.</p>
+</blockquote>
 <p>실패한 실행을 복구하는 기능입니다. UI 절차는 다음과 같습니다.</p>
 <ol>
 <li>잡 실행 목록에서 실패한 실행의 <strong>Start time</strong> 링크를 누르거나, 매트릭스 보기에서 실패한 실행을 누릅니다. <strong>Job run details</strong> 페이지가 열립니다.</li>
@@ -5619,6 +5622,7 @@
 <li><a href="https://docs.databricks.com/api/workspace/jobs/repairrun">Jobs API: Repair a job run</a></li>
 <li><a href="https://docs.databricks.com/aws/en/jobs/control-flow">Control flow in jobs</a></li>
 <li><a href="https://docs.databricks.com/aws/en/jobs/disabled-tasks">Disabled tasks</a></li>
+<li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/november#oauth-authentication-for-webhook-notification-destinations-is-generally-available">OAuth authentication for webhook notification destinations is generally available</a></li>
 </ul>
 
 

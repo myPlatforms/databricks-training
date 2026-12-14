@@ -5583,7 +5583,7 @@
 
 <h1 id="거버넌스와-비용">거버넌스와 비용<a class="headerlink" href="#거버넌스와-비용" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>기준일: 2026-10-28 · 근거: 공식 문서 · 수준: 300</p>
+<p>기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 300</p>
 </blockquote>
 <p>이 페이지는 공식 문서에 근거한 관리자 설정, 과금 구조, 사용량 확인 방법, 데이터 처리 범위를 정리합니다. 문서에 없는 내용은 "문서에 명시 없음"으로 표기합니다.</p>
 <h2 id="왜-필요한가">왜 필요한가<a class="headerlink" href="#왜-필요한가" title="Permanent link">&para;</a></h2>
@@ -5627,6 +5627,10 @@
 <td>컴퓨트</td>
 <td>SQL 웨어하우스 같은 컴퓨트는 별도로 청구되며 Genie 예산에 포함되지 않습니다.</td>
 </tr>
+<tr>
+<td>Genie Code CLI</td>
+<td>GA. Genie Code와 같은 Genie 종량제로 청구되고, 사용자별 월 무료 사용량을 함께 씁니다. 사용량은 같은 Genie 예산에 포함되며 <code>system.billing.usage</code>에서 <code>usage_metadata.genie.surface</code>가 <code>GENIE_CODE_CLI</code>로 표시됩니다.</td>
+</tr>
 </tbody>
 </table>
 <blockquote>
@@ -5665,7 +5669,7 @@
 </tbody>
 </table>
 <blockquote>
-<p><strong>주의</strong> 태그는 <code>databricks-product=genie</code> 하나만 씁니다. 문서는 다른 태그를 함께 붙이면 추적되지 않는다고 경고합니다.</p>
+<p><strong>주의</strong> 태그는 <code>databricks-product=genie</code> 를 씁니다. 다른 리소스 태그를 더 붙이면 Genie 사용량이 붙인 태그를 모두 가지고 있어야 하며, 그렇지 않으면 예산이 그 Genie 지출을 추적하거나 통제하지 않는다고 문서가 설명합니다.</p>
 </blockquote>
 <h3 id="임계값-thresholds">임계값 (Thresholds)<a class="headerlink" href="#임계값-thresholds" title="Permanent link">&para;</a></h3>
 <table>
@@ -5678,19 +5682,19 @@
 <tbody>
 <tr>
 <td>Shared threshold</td>
-<td>범위 안 모든 사용자와 워크스페이스가 함께 쓰는 월간 풀</td>
+<td>범위 안 모든 사용자와 워크스페이스가 함께 쓰는 월간 풀. 공용 임계값은 월간만 가능</td>
 </tr>
 <tr>
 <td>Per-user threshold</td>
-<td>범위 안 각 사용자에게 적용되는 월간 한도 (무료 할당량 이후)</td>
+<td>범위 안 각 사용자에게 적용되는 일별 한도, 월간 한도, 또는 둘 다 (무료 할당량 이후). 일별 한도는 UTC 기준 하루를 추적하고 00:00 UTC에 초기화되며, 월간 한도는 매월 1일에 초기화. 일별 한도는 월간 한도보다 낮게 설정</td>
 </tr>
 <tr>
 <td>Per-user overrides</td>
-<td>특정 사용자나 그룹에 더 높은 한도를 줍니다. 공용 임계값은 바뀌지 않습니다. 여러 그룹에 속하면 가장 관대한 override가 적용됩니다.</td>
+<td>특정 사용자나 그룹에 같은 기간의 기본값보다 높은 일별 또는 월간 한도를 줍니다. 공용 임계값은 바뀌지 않습니다. 여러 그룹에 속해 override가 여러 개이면 가장 높은 값이 적용됩니다. 기간별 override를 추가하려면 그 기간의 기본 사용자별 임계값이 있어야 합니다.</td>
 </tr>
 </tbody>
 </table>
-<p>임계값에 도달했을 때 <strong>Send alert</strong>(알림)와 <strong>Block usage</strong>(차단)를 고를 수 있습니다. 문서는 공용 임계값에는 <strong>Send alert</strong> 만 쓰고, 차단은 사용자별 임계값과 override로 설정하는 것을 권장합니다. 알림은 입력한 이메일 주소로 가며, 수신자가 Databricks 사용자일 필요는 없습니다.</p>
+<p>임계값에 도달했을 때 <strong>Send email</strong>(이메일 알림), <strong>Block usage</strong>(차단), <strong>Trigger webhook</strong>(웹훅 호출) 중 하나 이상을 고를 수 있습니다. 문서는 공용 임계값에는 <strong>Block usage</strong> 를 고르지 말고, 차단은 사용자별 임계값과 override로 설정하는 것을 권장합니다. 사용자별 임계값의 조치는 <strong>Actions</strong> → <strong>Edit actions</strong> 에서 일별·월간 기간마다 정하며, 한 기간의 조치는 그 기간의 기본 임계값과 모든 override에 적용됩니다. 알림은 입력한 이메일 주소로 가며, 수신자가 Databricks 사용자일 필요는 없습니다. 일별 임계값으로 차단된 사용자는 00:00 UTC 이후 다시 Genie를 쓸 수 있습니다.</p>
 <table>
 <thead>
 <tr>
@@ -5779,10 +5783,11 @@
 </tr>
 </tbody>
 </table>
+<p>개별 Genie Code 실행(프롬프트, 응답, 도구 호출)을 검토하려면 Genie Code 트레이스를 Unity Gateway 통합 트레이스 테이블(unified trace table)로 내보냅니다. Genie 트레이싱은 기본으로 꺼져 있습니다. 워크스페이스 관리자가 켜면 트레이스 테이블 소유자와 테이블 접근 권한을 받은 사람이 사용자의 Genie Code 프롬프트, 응답, 도구 호출 결과를 읽을 수 있으므로 권한을 먼저 설계하십시오.</p>
 <p>활성 사용자(active user)는 하루 동안 제안을 받아 수락했거나 채팅에 참여한 고유 사용자로 정의됩니다. 문서는 설문 문항 예시도 제시합니다.</p>
 <h2 id="모델과-데이터-처리-범위">모델과 데이터 처리 범위<a class="headerlink" href="#모델과-데이터-처리-범위" title="Permanent link">&para;</a></h2>
 <h3 id="파트너-ai-기능-partner-powered-ai-features">파트너 AI 기능 (Partner-powered AI features)<a class="headerlink" href="#파트너-ai-기능-partner-powered-ai-features" title="Permanent link">&para;</a></h3>
-<p>Genie Code의 에이전트 기능은 파트너 AI 기능 설정에 의존합니다.</p>
+<p>Genie Code가 쓰는 모델은 파트너 AI 기능 설정에 따라 달라집니다. 설정이 꺼져 있으면 Genie Code는 에이전트 기능을 포함해 Databricks 호스팅 모델을 씁니다.</p>
 <table>
 <thead>
 <tr>
@@ -5801,7 +5806,7 @@
 </tr>
 <tr>
 <td>기본값</td>
-<td>컴플라이언스 보안 프로필(CSP)이 없는 워크스페이스는 기본 켜짐. CSP 워크스페이스는 기본 꺼짐.</td>
+<td>컴플라이언스 보안 프로필(CSP)이 켜진 워크스페이스를 포함해 모든 워크스페이스에서 기본 켜짐.</td>
 </tr>
 <tr>
 <td>호스팅 제공자 (켠 경우)</td>
@@ -5814,7 +5819,7 @@
 </tbody>
 </table>
 <blockquote>
-<p><strong>주의</strong> 이 설정은 <strong>제거 예정</strong> 입니다. 2026-11-01까지 설정이 있는 워크스페이스에서는 토글이 비활성화되어 관리 화면에서 끌 수 없습니다. Settings API로는 바꿀 수 있습니다. 2026-11-01 이후에는 변경이 Databricks 계정 담당자에게 요청해야 합니다. 설정 제거 전후로 워크스페이스의 현재 값은 유지된다고 문서가 설명합니다.</p>
+<p><strong>주의</strong> 이 설정은 <strong>제거 예정</strong> 입니다. 설정이 켜진 워크스페이스에서는 계정·워크스페이스 토글이 이미 비활성화되어 관리 화면에서 끌 수 없습니다. 제거 전까지는 Settings API로 바꿀 수 있습니다. 문서는 제거 시점을 2026-11-01에서 "추후 날짜(a later date)"로 바꿨으며, 설정이 제거된 뒤에는 Databricks 계정 담당자에게 변경을 요청해야 합니다. 설정 제거 전후로 워크스페이스의 현재 값은 유지된다고 문서가 설명합니다.</p>
 </blockquote>
 <p>설정을 끄면 다음이 영향을 받습니다.</p>
 <table>
@@ -5827,7 +5832,7 @@
 <tbody>
 <tr>
 <td>Genie Code 에이전트 기능</td>
-<td>사용할 수 없습니다.</td>
+<td>비CSP 워크스페이스는 Databricks 호스팅 모델로 계속 쓸 수 있습니다(단계적 롤아웃). CSP 워크스페이스에서는 사용할 수 없습니다.</td>
 </tr>
 <tr>
 <td>Genie Code 비에이전트 기능</td>
@@ -5877,6 +5882,7 @@
 <ul>
 <li>워크스페이스에서 <strong>cross-Geo 처리</strong> 를 켜면 다른 Geo에서도 처리될 수 있습니다.</li>
 <li>별표가 붙은 기능은 cross-Geo 처리를 켜야 쓸 수 있다고 문서가 명시합니다.</li>
+<li>Genie Code CLI도 Designated Service입니다. 문서의 Geo별 표는 Genie Code CLI를 Asia, India, Mainland China, Middle East and Africa Geo에서 cross-Geo 처리를 켜야만 쓸 수 있는 기능으로 표시합니다. Americas, Europe, Australia &amp; New Zealand Geo에는 별도 각주가 붙어 있으며, 브라질, 캐나다, 영국 워크스페이스는 cross-Geo 처리가 필요하고, cross-Geo 처리가 꺼지면 호주·뉴질랜드 워크스페이스에서는 모델이 더 적고 컨텍스트 창이 더 작다고 설명합니다. 국가별 표에서는 한국 워크스페이스도 Genie Code CLI에 cross-Geo 처리가 필요하다고 표시합니다.</li>
 <li>cross-Geo가 꺼진 상태에서 Genie Code chat과 cell actions의 처리 위치는 국가별로 다릅니다. 문서 예시: 브라질, 캐나다, 일본, 한국, 싱가포르, 영국은 자국 또는 해당 지역에서 처리됩니다. 홍콩은 싱가포르에서 처리됩니다. 인도네시아는 Asia Geo에서 처리됩니다.</li>
 </ul>
 <blockquote>
@@ -5968,7 +5974,7 @@
 <tr>
 <td>파트너 AI 기능 끄기</td>
 <td>파트너 제공자 의존을 줄입니다.</td>
-<td>에이전트와 여러 Genie 기능이 빠집니다. 설정은 2026-11-01 이후 계정 담당자에게 요청해야 바꿀 수 있습니다.</td>
+<td>Genie Agents 등 여러 Genie 기능이 빠지고, CSP 워크스페이스에서는 Genie Code 에이전트 기능도 쓸 수 없습니다. 설정이 제거된 뒤에는 계정 담당자에게 요청해야 바꿀 수 있습니다.</td>
 </tr>
 <tr>
 <td>예산 차단 (Block usage)</td>
@@ -5985,9 +5991,9 @@
 <h2 id="주의사항">주의사항<a class="headerlink" href="#주의사항" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>예산은 청구 상한이 아닙니다.</strong> 문서 경고를 그대로 따릅니다.</li>
-<li><strong>태그는 <code>databricks-product=genie</code> 하나만 씁니다.</strong></li>
-<li><strong>파트너 AI 설정 제거 일정(2026-11-01)을 확인합니다.</strong> 설정 방식이 바뀌면 워크스페이스 운영 절차를 같이 바꿔야 합니다.</li>
-<li><strong>CLI 사용량은 별도 해석이 필요합니다.</strong> <a href="../cli/">Genie Code CLI</a>의 주의 항목을 참고하십시오.</li>
+<li><strong>태그는 <code>databricks-product=genie</code> 를 씁니다.</strong> 다른 태그를 더하면 Genie 사용량이 그 태그를 모두 가져야 추적됩니다.</li>
+<li><strong>파트너 AI 설정 제거 일정을 확인합니다.</strong> 문서는 제거 시점을 2026-11-01에서 추후 날짜로 바꿨습니다. 설정 방식이 바뀌면 워크스페이스 운영 절차를 같이 바꿔야 합니다.</li>
+<li><strong>CLI 사용량도 같은 Genie 예산에 들어갑니다.</strong> Genie Code CLI(GA)는 Genie Code와 같은 방식으로 청구·관리됩니다. 자세한 내용은 <a href="../cli/">Genie Code CLI</a>를 참고하십시오.</li>
 <li><strong>상태 라벨</strong>: 시스템 테이블 <code>system.access.assistant_events</code>는 Public Preview입니다. 그 밖의 기능은 상태가 페이지마다 다릅니다. 각 페이지의 상태 표기를 따릅니다.</li>
 <li><strong>클라우드 차이</strong>: 이 장은 AWS 문서를 기준으로 합니다. Azure 문서는 Microsoft Learn에 있으며 이 장에서 확인하지 않았습니다.</li>
 </ul>
@@ -6000,6 +6006,9 @@
 <li><a href="https://docs.databricks.com/aws/en/genie-code/">Genie Code 개요</a></li>
 <li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/july">Genie Code 릴리즈 노트 (2026년 7월)</a></li>
 <li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/august">Genie Code 릴리즈 노트 (2026년 8월)</a></li>
+<li><a href="https://docs.databricks.com/aws/en/genie-code/genie-code-cli">Genie Code CLI</a></li>
+<li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/november#genie-code-cli-is-now-generally-available">Genie Code CLI is now generally available (릴리즈 노트, 2026년 11월)</a></li>
+<li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/december#genie-code-agentic-capabilities-are-available-with-databricks-hosted-models">Genie Code agentic capabilities are available with Databricks-hosted models (릴리즈 노트, 2026년 12월)</a></li>
 </ul>
 
 

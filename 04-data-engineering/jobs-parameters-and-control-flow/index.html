@@ -5437,7 +5437,7 @@
 
 <h1 id="파라미터태스크-값조건-분기">파라미터·태스크 값·조건 분기<a class="headerlink" href="#파라미터태스크-값조건-분기" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>기준일: 2026-10-28 · 근거: 공식 문서 · 수준: 200</p>
+<p>기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 200</p>
 </blockquote>
 <h2 id="한눈에-보기">한눈에 보기<a class="headerlink" href="#한눈에-보기" title="Permanent link">&para;</a></h2>
 <p>잡의 태스크가 서로 정보를 주고받고 결과에 따라 다른 경로로 가려면 세 가지 장치가 필요합니다. <strong>잡 파라미터</strong> 는 실행 시점에 값을 바꿔 넣는 입력이고, <strong>태스크 값</strong> 은 앞 태스크가 만든 작은 결과를 뒤 태스크에 넘기는 통로이며, <strong>Run if·If/else·For each</strong> 는 실행 여부와 반복을 제어하는 흐름 제어 장치입니다. 이 페이지는 세 장치를 함께 다룹니다.</p>
@@ -5512,6 +5512,10 @@
 <tr>
 <td><code>{{job.start_time.&lt;argument&gt;}}</code></td>
 <td>실행 시작 시각(UTC). 인수로 형식 지정 (예: <code>iso_date</code>)</td>
+</tr>
+<tr>
+<td><code>{{(job.start_time - 1.day).iso_date}}</code></td>
+<td>날짜 연산(date arithmetic, Beta). 날짜를 기간만큼 이동한 뒤 형식 지정. 이 예는 실행 시작 전날 날짜</td>
 </tr>
 <tr>
 <td><code>{{job.parameters.&lt;name&gt;}}</code></td>
@@ -5706,6 +5710,7 @@
 <li><a href="https://docs.databricks.com/aws/en/jobs/tasks/if-else">If/else condition task</a></li>
 <li><a href="https://docs.databricks.com/aws/en/jobs/tasks/for-each">For each task</a></li>
 <li><a href="https://docs.databricks.com/aws/en/jobs/disabled-tasks">Disabled tasks</a></li>
+<li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/november#shift-dates-in-lakeflow-jobs-parameters-with-date-arithmetic-beta">Shift dates in Lakeflow Jobs parameters with date arithmetic (Beta) (릴리즈 노트, 2026년 11월)</a></li>
 </ul>
 
 

@@ -5381,7 +5381,7 @@
 
 <h1 id="ml-개요">ML 개요<a class="headerlink" href="#ml-개요" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>기준일: 2026-10-29 · 근거: 공식 문서 · 수준: 100</p>
+<p>기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 100</p>
 </blockquote>
 <p>Databricks의 머신러닝 기능은 하나의 제품이 아니라 <strong>데이터 준비 → 학습 → 추적 → 등록 → 서빙 → 모니터링</strong> 의 각 단계에 대응하는 구성 요소 묶음입니다. 이 페이지는 전체 지도를 먼저 잡고, 각 구성 요소가 어느 페이지에서 다뤄지는지 연결합니다.</p>
 <h2 id="왜-필요한가">왜 필요한가<a class="headerlink" href="#왜-필요한가" title="Permanent link">&para;</a></h2>
@@ -5625,7 +5625,11 @@
 </tr>
 <tr>
 <td>진입 경로</td>
-<td>Quickstart(터미널), Databricks CLI(YAML 잡 제출), 노트북, 잡, Ray(Ray Core·Data·Train·Tune)</td>
+<td>Quickstart(터미널), Databricks CLI(YAML 잡 제출), 노트북, 잡(AI Runtime 노트북을 반복 잡으로 예약), Ray(Ray Core·Data·Train·Tune), IDE over SSH(IDE나 터미널에서 SSH 터널을 열어 AI Runtime에서 명령 실행)</td>
+</tr>
+<tr>
+<td>GPU 풀</td>
+<td>AI Runtime 워크로드에 예약 GPU 용량(GPU pools)을 쓸 수 있음</td>
 </tr>
 <tr>
 <td>데이터 로딩</td>
@@ -5633,7 +5637,7 @@
 </tr>
 <tr>
 <td>배포</td>
-<td>학습한 모델을 Model Serving으로 배포 가능</td>
+<td>학습한 모델을 기록·등록한 뒤 CPU 또는 GPU 컴퓨트의 Model Serving 엔드포인트로 배포 가능</td>
 </tr>
 </tbody>
 </table>

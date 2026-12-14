@@ -5481,7 +5481,7 @@
 
 <h1 id="스트리밍-테이블과-구체화된-뷰">스트리밍 테이블과 구체화된 뷰<a class="headerlink" href="#스트리밍-테이블과-구체화된-뷰" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>기준일: 2026-11-17 · 근거: 공식 문서 · 수준: 200</p>
+<p>기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 200</p>
 </blockquote>
 <h2 id="한눈에-보기">한눈에 보기<a class="headerlink" href="#한눈에-보기" title="Permanent link">&para;</a></h2>
 <p>Lakeflow 파이프라인(Lakeflow pipelines)은 <strong>무엇을 만들지</strong> 만 선언하면 실행 순서, 증분 처리, 의존성을 엔진이 관리하는 방식입니다. 공식 문서는 이 제품을 "Spark Declarative Pipelines on Lakeflow"라는 제목으로 소개하며, 본문에서는 Lakeflow 파이프라인이 Apache Spark Declarative Pipelines와 호환된다고 설명합니다. 이전 이름인 Delta Live Tables(DLT)는 공식 문서가 별도 페이지로 설명하는 구 명칭입니다. 이 페이지는 파이프라인의 세 가지 핵심 개념인 <strong>흐름(flow)</strong>, <strong>스트리밍 테이블(streaming table)</strong>, <strong>구체화된 뷰(materialized view)</strong> 를 다룹니다.</p>
@@ -5507,7 +5507,7 @@
 <tr>
 <td>흐름(flow)</td>
 <td>쿼리와 (보통) 대상을 가진 단위. 배치로 또는 스트림으로 증분 실행. 파이프라인이 업데이트될 때마다 실행되어 증분으로 갱신하거나 원천을 전부 다시 처리</td>
-<td>스트리밍 테이블과 구체화된 뷰마다 같은 이름의 append flow가 기본으로 생김</td>
+<td>스트리밍 테이블과 구체화된 뷰마다 같은 이름의 기본 흐름이 생김. 스트리밍 테이블의 기본 흐름은 append flow이고, 구체화된 뷰의 기본 흐름은 데이터를 배치로 처리</td>
 </tr>
 <tr>
 <td>스트리밍 테이블</td>
@@ -5534,7 +5534,7 @@
 <tbody>
 <tr>
 <td>Append flow</td>
-<td>가장 흔한 유형. 업데이트마다 새 원천 레코드를 대상에 추가. Structured Streaming의 append 모드와 같음. 하나의 대상에 여러 append flow 가능</td>
+<td>가장 흔한 유형. 업데이트마다 새 원천 레코드를 대상에 추가. Structured Streaming의 append 모드를 씀. 단, 워터마크 없는 스트리밍 집계처럼 append 모드로 돌 수 없는 쿼리가 스트리밍 테이블에 쓰는 유일한 흐름이면 complete 모드로 실행. 하나의 대상에 여러 append flow 가능하며, 이때는 각 흐름이 append 모드를 지원해야 함</td>
 <td>문서에 상태 라벨 없음</td>
 </tr>
 <tr>
@@ -5555,7 +5555,7 @@
 </tbody>
 </table>
 <blockquote>
-<p><strong>참고</strong> 흐름은 Unity Catalog의 보안 개체(securable object)입니다(Beta). 개별 흐름에 조회, 새로 고침, 관리 권한을 부여할 수 있습니다. 릴리즈 노트는 흐름에 <code>READ FLOW</code>, <code>REFRESH FLOW</code>, <code>WRITE FLOW</code>, <code>APPLY TAG</code>, <code>MANAGE</code>를, 스키마에 <code>CREATE FLOW</code>를 부여할 수 있다고 설명합니다. Beta 참여는 Databricks 계정 팀에 문의합니다.</p>
+<p><strong>참고</strong> 흐름은 Unity Catalog의 보안 개체(securable object)입니다(Beta). 개별 흐름에 조회, 새로 고침, 관리 권한을 부여할 수 있습니다. 릴리즈 노트는 흐름에 <code>READ FLOW</code>, <code>REFRESH FLOW</code>, <code>WRITE FLOW</code>, <code>APPLY TAG</code>, <code>MANAGE</code>를, 스키마에 <code>CREATE FLOW</code>를 부여할 수 있다고 설명합니다. Beta 참여는 Databricks 담당 어카운트팀에 문의합니다.</p>
 <p><strong>참고</strong> 문서는 Backfill(과거 데이터 채우기)을 별도로 정의된 흐름의 사용 사례로 소개하고 "Backfilling historical data with pipelines" 항목으로 연결합니다. 세부 구문은 이 페이지에서 다루지 않습니다.</p>
 </blockquote>
 <h3 id="파이프라인-종류-표기">파이프라인 종류 표기<a class="headerlink" href="#파이프라인-종류-표기" title="Permanent link">&para;</a></h3>
@@ -5592,7 +5592,7 @@
 <p><code>CREATE OR REFRESH STREAMING TABLE</code>의 전체 문법은 다음 절을 가집니다. 문서가 제시한 구조입니다.</p>
 <ul>
 <li>컬럼 목록(<code>table_specification</code>): 컬럼 이름과 타입, <code>COMMENT</code>, <code>GENERATED ALWAYS AS (expr)</code></li>
-<li>테이블 절: <code>PARTITIONED BY</code>, <code>CLUSTER BY</code>, <code>TBLPROPERTIES</code>, <code>LOCATION</code></li>
+<li>테이블 절: <code>PARTITIONED BY</code>, <code>CLUSTER BY</code>, <code>TBLPROPERTIES</code>, <code>LOCATION</code>(Hive 메타스토어에 게시할 때만 사용. Unity Catalog에서는 위치가 자동으로 관리됨)</li>
 <li>원천: <code>AS query</code>. 문서는 "This query must be a streaming query."라고 명시</li>
 </ul>
 <h3 id="스트리밍-테이블-python">스트리밍 테이블 (Python)<a class="headerlink" href="#스트리밍-테이블-python" title="Permanent link">&para;</a></h3>
@@ -5681,7 +5681,7 @@
 <tr>
 <td>증분 방식</td>
 <td>새 행만 추가</td>
-<td>가능한 경우 증분, 일부 변경은 전체 재계산</td>
+<td>가능한 경우 증분, 일부 변경은 전체 재계산. 증분 갱신은 서버리스 컴퓨트가 필요하며, 클래식 컴퓨트에서는 업데이트마다 전체 재계산</td>
 </tr>
 <tr>
 <td>비용</td>

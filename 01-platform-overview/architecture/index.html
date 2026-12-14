@@ -5415,7 +5415,7 @@
 
 <h1 id="플랫폼-아키텍처">플랫폼 아키텍처<a class="headerlink" href="#플랫폼-아키텍처" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>기준일: 2026-11-17 · 근거: 공식 문서 · 수준: 100</p>
+<p>기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 100</p>
 </blockquote>
 <h2 id="한눈에-보기">한눈에 보기<a class="headerlink" href="#한눈에-보기" title="Permanent link">&para;</a></h2>
 <p>Databricks 아키텍처는 <strong>control plane</strong>(제어 영역)과 <strong>compute plane</strong>(컴퓨트 영역)으로 나뉩니다. 저장소는 별도의 계층으로 함께 봐야 합니다. 공식 아키텍처 문서는 이 세 부분을 "control plane, compute plane, and storage components"로 묶어 설명합니다.</p>
@@ -5478,7 +5478,7 @@
 </tr>
 <tr>
 <td>격리 방식</td>
-<td>고객 계정 안에서 실행되므로 자연스럽게 분리됩니다.</td>
+<td>고객 계정 안에서 실행되므로 자연스럽게 분리됩니다. 고객 관리형 VPC에서는 각 컴퓨트 노드의 호스트 수준 방화벽이 VPC 안 다른 클러스터에서 오는 트래픽 대부분을 차단합니다.</td>
 <td>워크스페이스별 네트워크 경계와 다중 계층 보안으로 격리한다고 문서가 설명합니다.</td>
 </tr>
 <tr>

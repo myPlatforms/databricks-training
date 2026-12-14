@@ -5425,20 +5425,20 @@
 
 <h1 id="퀴즈와-체크리스트">퀴즈와 체크리스트<a class="headerlink" href="#퀴즈와-체크리스트" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>기준일: 2026-10-29 · 근거: 이 장 본문 · 수준: 100~300</p>
+<p>기준일: 2026-12-14 · 근거: 이 장 본문 · 수준: 100~300</p>
 </blockquote>
 <p>이 장에서 다룬 내용을 확인하는 문제입니다. 정답을 펼치면 해설과 근거 페이지로 가는 링크가 있습니다.</p>
 <h2 id="퀴즈">퀴즈<a class="headerlink" href="#퀴즈" title="Permanent link">&para;</a></h2>
 <h3 id="1-genie-code의-자동-승인auto-approve을-설명한-내용으로-본문에-맞는-것은-수준-100">1. Genie Code의 자동 승인(Auto-approve)을 설명한 내용으로 본문에 맞는 것은? (수준 100)<a class="headerlink" href="#1-genie-code의-자동-승인auto-approve을-설명한-내용으로-본문에-맞는-것은-수준-100" title="Permanent link">&para;</a></h3>
 <ul>
 <li>A. 자동 승인은 보안 경계이므로, 운영 환경에서 기본으로 켜 두는 것이 권장된다.</li>
-<li>B. 자동 승인은 생산성 기능이며 보안 경계가 아니다. 운영, 민감 데이터, 공유 리소스에서는 끄는 것이 권장된다.</li>
+<li>B. 자동 승인은 생산성 기능이며 보안 경계가 아니다. 잘못된 승인의 대가가 큰 운영, 민감 데이터, 공유 리소스에서는 Ask first로 바꿔 직접 승인할 수 있다.</li>
 <li>C. 자동 승인이 켜지면 <code>DROP</code>에 <code>CASCADE</code>를 붙인 삭제도 요청 범위와 상관없이 허용된다.</li>
 <li>D. Lakeflow Jobs의 Genie Code 태스크에서는 태스크마다 자동 승인을 끌 수 있다.</li>
 </ul>
 <details>
 <summary>정답과 해설</summary>
-<p><strong>정답: B</strong> — 본문은 자동 승인을 "a productivity feature, not a security boundary"라고 명시하고, 운영·민감·공유 리소스에서는 끄기를 권장합니다. C는 자동 승인이 차단하는 동작 목록에 <code>DROP</code>의 <code>CASCADE</code> 추가가 들어 있으므로 틀립니다. D는 본문이 Job 태스크에서는 자동 승인을 끌 수 없다고 명시하므로 틀립니다. A는 권장 방향이 반대입니다.</p>
+<p><strong>정답: B</strong> — 본문은 자동 승인을 "a productivity feature, not a security boundary"라고 명시하고, 잘못된 승인의 대가가 큰 운영·민감·공유 리소스에서는 Ask first로 바꿔 도구를 직접 승인할 수 있다고 안내합니다. C는 자동 승인이 차단하는 동작 목록에 <code>DROP</code>의 <code>CASCADE</code> 추가가 들어 있으므로 틀립니다. D는 본문이 Job 태스크에서는 자동 승인을 끌 수 없다고 명시하므로 틀립니다. A는 자동 승인을 보안 경계라고 한 점이 틀립니다.</p>
 <p>근거: <a href="../genie-code/features-and-permissions/#승인-approve-tool-actions">모드·기능과 데이터 접근 권한 — 승인 (Approve tool actions)</a></p>
 </details>
 <h3 id="2-로컬-ide에서-python으로-spark-코드를-작성하고-실행은-databricks-컴퓨트에서-하려-한다-본문-기준으로-맞는-도구는-수준-100">2. 로컬 IDE에서 Python으로 Spark 코드를 작성하고, 실행은 Databricks 컴퓨트에서 하려 한다. 본문 기준으로 맞는 도구는? (수준 100)<a class="headerlink" href="#2-로컬-ide에서-python으로-spark-코드를-작성하고-실행은-databricks-컴퓨트에서-하려-한다-본문-기준으로-맞는-도구는-수준-100" title="Permanent link">&para;</a></h3>
@@ -5534,7 +5534,7 @@
 </ul>
 <details>
 <summary>정답과 해설</summary>
-<p><strong>정답: B</strong> — 본문의 정확도 한계 절은 사용량 추적이 거의 실시간 추정이라 차단과 알림이 대략적으로 동작하며, 청구 금액의 상한으로 쓰면 안 된다고 경고합니다. C는 본문이 예산 설정으로 무료 사용량을 없앨 수 없다고 명시하므로 틀립니다. D는 본문이 태그 <code>databricks-product=genie</code> 하나만 쓰라고 하고 다른 태그를 붙이면 추적되지 않는다고 하므로 틀립니다.</p>
+<p><strong>정답: B</strong> — 본문의 정확도 한계 절은 사용량 추적이 거의 실시간 추정이라 차단과 알림이 대략적으로 동작하며, 청구 금액의 상한으로 쓰면 안 된다고 경고합니다. C는 본문이 예산 설정으로 무료 사용량을 없앨 수 없다고 명시하므로 틀립니다. D는 본문이 태그 <code>databricks-product=genie</code> 를 쓰고, 다른 태그를 더 붙이면 Genie 사용량이 그 태그를 모두 가져야 추적된다고 하므로 틀립니다.</p>
 <p>근거: <a href="../genie-code/governance-and-cost/#정확도-한계">거버넌스와 비용 — 정확도 한계</a>, <a href="../genie-code/governance-and-cost/#과금-구조">거버넌스와 비용 — 과금 구조</a></p>
 </details>
 <h3 id="10-팀이-운영-git-폴더를-두고-pr이-병합되면-자동화가-최신-커밋으로-갱신하는-구조를-설계한다-본문의-설계-원칙에-맞는-것은-수준-300">10. 팀이 운영 Git 폴더를 두고, PR이 병합되면 자동화가 최신 커밋으로 갱신하는 구조를 설계한다. 본문의 설계 원칙에 맞는 것은? (수준 300)<a class="headerlink" href="#10-팀이-운영-git-폴더를-두고-pr이-병합되면-자동화가-최신-커밋으로-갱신하는-구조를-설계한다-본문의-설계-원칙에-맞는-것은-수준-300" title="Permanent link">&para;</a></h3>
@@ -5552,7 +5552,7 @@
 <h2 id="실무-체크리스트">실무 체크리스트<a class="headerlink" href="#실무-체크리스트" title="Permanent link">&para;</a></h2>
 <p>이 장의 내용을 실제 환경에 적용할 때 확인할 항목입니다.</p>
 <ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Genie Code 패널의 승인 설정을 확인하고, 운영이나 민감 데이터가 있는 워크스페이스에서는 자동 승인을 끈다 — <a href="../genie-code/features-and-permissions/#승인-approve-tool-actions">모드·기능과 데이터 접근 권한</a></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Genie Code 패널의 승인 설정을 확인하고, 운영이나 민감 데이터가 있는 워크스페이스에서는 Ask first로 바꿀지 정한다 — <a href="../genie-code/features-and-permissions/#승인-approve-tool-actions">모드·기능과 데이터 접근 권한</a></li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 파트너 AI 기능의 계정·워크스페이스 설정 상태와 설정 제거 예정 일정을 확인한다 — <a href="../genie-code/governance-and-cost/#모델과-데이터-처리-범위">거버넌스와 비용</a></li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 예산은 청구 상한이 아니므로, 실제 비용은 <code>system.billing.usage</code>로 확인하고 임계값에만 기대지 않는다 — <a href="../genie-code/governance-and-cost/#정확도-한계">거버넌스와 비용</a></li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 예약 작업의 실행 권한은 생성자의 Unity Catalog 권한이므로, 생성자가 바뀌기 전에 작업을 점검하는 절차를 둔다 — <a href="../genie-code/scheduled-tasks/#주의사항">예약 작업</a></li>

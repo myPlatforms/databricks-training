@@ -5481,7 +5481,7 @@
 
 <h1 id="databricks-apps-개요와-리소스-바인딩">Databricks Apps 개요와 리소스 바인딩<a class="headerlink" href="#databricks-apps-개요와-리소스-바인딩" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>기준일: 2026-10-28 · 근거: 공식 문서 · 수준: 100</p>
+<p>기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 100</p>
 </blockquote>
 <p>Databricks Apps는 워크스페이스 안에서 웹 애플리케이션을 실행하는 서버리스 플랫폼입니다. 앱은 컨테이너로 돌아가며, Unity Catalog와 Databricks SQL에 통합됩니다. 이 페이지는 지원 프레임워크, 앱이 쓰는 리소스, 두 가지 권한 모델(앱 권한과 사용자 권한), 앱 상태를 다룹니다. 설정 파일과 배포 절차는 <a href="../configure-and-deploy/">앱 설정과 배포</a>에서 다룹니다.</p>
 <h2 id="1-왜-필요한가">1. 왜 필요한가<a class="headerlink" href="#1-왜-필요한가" title="Permanent link">&para;</a></h2>
@@ -5554,7 +5554,7 @@
 </tr>
 <tr>
 <td>App URL</td>
-<td><code>https://&lt;app-name&gt;-&lt;workspace-id&gt;.&lt;region&gt;.databricksapps.com</code> 형식으로 자동 할당. 생성 후 바꿀 수 없음</td>
+<td><code>https://&lt;app-name&gt;-&lt;workspace-id&gt;.&lt;cloud&gt;.databricksapps.com</code> 형식으로 자동 할당. <code>&lt;cloud&gt;</code>는 워크스페이스를 호스팅하는 클라우드(<code>aws</code>, <code>azure</code>, <code>gcp</code>). 생성 후 바꿀 수 없음</td>
 </tr>
 <tr>
 <td>Template</td>
@@ -5674,7 +5674,9 @@
 <li>앱은 <strong>기존</strong> 리소스만 쓸 수 있습니다. 원문: "Apps must use existing resources and can't create new ones."</li>
 <li>워크스페이스 관리자가 접근 요청을 승인하고, 앱의 서비스 프린시펄에 필요한 권한을 줍니다.</li>
 </ol>
+<p>리소스는 앱을 만들거나 편집할 때 Databricks Apps UI에서 추가하거나, Databricks CLI의 <code>databricks apps create-update</code>에 <code>resources</code> 배열을 넘겨 추가할 수 있습니다. 각 리소스의 <code>name</code>은 <code>app.yaml</code>에서 참조하는 키입니다.</p>
 <blockquote>
+<p><strong>주의</strong> CLI 업데이트는 앱의 리소스 목록 전체를 교체합니다. 새로 추가하는 리소스만이 아니라 앱에 필요한 리소스를 모두 넣으십시오. 현재 목록은 <code>databricks apps get &lt;앱 이름&gt;</code>으로 확인합니다.</p>
 <p><strong>참고</strong> 1번의 <code>databricks.yml</code>과 <code>app.yaml</code>의 역할 분담은 이 두 페이지에서 명확히 설명하지 않습니다. <code>app.yaml</code>은 실행 명령과 환경 변수를 정의하는 파일입니다. 리소스 선언이 어느 파일에 들어가는지는 번들 기능 페이지와 함께 확인하십시오.</p>
 </blockquote>
 <h3 id="5-3-자격-증명-주입">5-3. 자격 증명 주입<a class="headerlink" href="#5-3-자격-증명-주입" title="Permanent link">&para;</a></h3>

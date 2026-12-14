@@ -5415,7 +5415,7 @@
 
 <h1 id="ai-functions">AI Functions<a class="headerlink" href="#ai-functions" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>기준일: 2026-11-17 · 근거: 공식 문서 · 수준: 200</p>
+<p>기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 200</p>
 </blockquote>
 <p>AI Functions는 SQL 함수 호출만으로 텍스트 요약, 분류, 문서 파싱, 필드 추출, 모델 호출을 수행하는 함수 묶음입니다. 공식 문서는 함수를 문서 처리, 텍스트 변환, 텍스트 분석, 콘텐츠 생성, 예측, 시계열 예측, 메트릭 변화 분석, 검색 임베딩 등으로 묶어 제공합니다. 이 페이지는 함수 목록과 상태 라벨, 범용 함수인 <code>ai_query</code>와 문서 처리 함수인 <code>ai_extract</code>, <code>ai_parse_document</code>의 요구 사항과 권한을 다룹니다.</p>
 <h2 id="왜-필요한가">왜 필요한가<a class="headerlink" href="#왜-필요한가" title="Permanent link">&para;</a></h2>
@@ -5480,12 +5480,7 @@
 </tr>
 <tr>
 <td>텍스트 분석</td>
-<td><code>ai_decide</code></td>
-<td>(Beta)</td>
-</tr>
-<tr>
-<td>텍스트 분석</td>
-<td><code>ai_analyze_sentiment</code>, <code>ai_similarity</code></td>
+<td><code>ai_decide</code>, <code>ai_analyze_sentiment</code>, <code>ai_similarity</code></td>
 <td>라벨 없음</td>
 </tr>
 <tr>
@@ -5501,7 +5496,7 @@
 <tr>
 <td>시계열 예측</td>
 <td><code>ai_forecast</code></td>
-<td>라벨 없음</td>
+<td>라벨 없음 (릴리즈 노트: 버전 2가 Databricks SQL에서 generally available, 2026-11-18)</td>
 </tr>
 <tr>
 <td>시계열 예측</td>
@@ -5519,6 +5514,11 @@
 <td>라벨 없음</td>
 </tr>
 <tr>
+<td>임베딩 생성</td>
+<td><code>ai_embed</code></td>
+<td>(Beta)</td>
+</tr>
+<tr>
 <td>범용</td>
 <td><code>ai_query</code></td>
 <td>라벨 없음</td>
@@ -5528,6 +5528,38 @@
 <blockquote>
 <p><strong>참고</strong> 이 표의 "라벨 없음"은 "공식 문서가 GA라고 명시했다"는 뜻이 아닙니다. 원문에 라벨이 표시되지 않았다는 뜻입니다. 운영 도입 전에는 각 함수의 상세 페이지와 릴리즈 노트를 확인하십시오.</p>
 </blockquote>
+<p>함수별로 상태가 바뀌었거나 바뀔 예정인 항목은 다음과 같습니다.</p>
+<table>
+<thead>
+<tr>
+<th>함수</th>
+<th>변경 내용</th>
+<th>근거</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ai_decide</code></td>
+<td>GA (2026-11-24 공지). 텍스트, 구조화 데이터, 이미지를 평가해 확률·선택·점수를 반환합니다. Beta 중 도입된 version 1.0 문법은 2027-02-01부터 지원되지 않으므로 <code>options =&gt; map('version', '2.0')</code>으로 version 2.0을 명시하고, <code>state</code>에는 콘텐츠 파트 배열을, <code>instructions</code>에는 비어 있지 않은 문자열을 넘깁니다.</td>
+<td>릴리즈 노트, What's coming, 공식 문서</td>
+</tr>
+<tr>
+<td><code>ai_embed</code></td>
+<td>Beta (2026-11-24 공지). 선택한 Model Serving 임베딩 엔드포인트(Databricks 호스팅 파운데이션 모델 또는 커스텀 모델 서빙 엔드포인트)로 입력 텍스트마다 벡터 임베딩을 만듭니다. 워크스페이스 관리자가 Previews 페이지에서 AI Embed를 켭니다.</td>
+<td>릴리즈 노트, 공식 문서</td>
+</tr>
+<tr>
+<td><code>ai_mask</code></td>
+<td>version 2.0 시그니처가 Beta입니다. 시스템 정의 분류기(classifier) 목록을 받아 Databricks가 만든 감지 모델로 민감 데이터를 가립니다. <code>options =&gt; map('version', '2.0')</code>으로 선택하며 기본값은 version 1.0입니다.</td>
+<td>릴리즈 노트</td>
+</tr>
+<tr>
+<td><code>ai_forecast</code></td>
+<td>version 2가 Databricks SQL에서 GA입니다(2026-11-18 공지). 원문 표현으로 "research-optimized" 시계열 파운데이션 모델을 써서 기본 설정 상태의 정확도를 높였고, 내장 휴일 지원, 외부 공변량(external covariates), 음수가 아닌 예측(non-negative forecasts)을 추가했습니다. 2027년 1월부터 규정 준수 보안 프로필(compliance security profile)이 켜진 워크스페이스에서 version 2가 기본으로 제공될 예정이며, 버전을 지정하지 않은 쿼리는 계속 version 1을 씁니다.</td>
+<td>릴리즈 노트, What's coming</td>
+</tr>
+</tbody>
+</table>
 <h3 id="실행-환경-요구-사항">실행 환경 요구 사항<a class="headerlink" href="#실행-환경-요구-사항" title="Permanent link">&para;</a></h3>
 <p>공식 문서의 AI Functions 페이지가 밝히는 공통 조건은 다음과 같습니다.</p>
 <table>
@@ -5626,8 +5658,10 @@
 </code></pre></div>
 <ul>
 <li><code>content</code>는 <code>STRING</code> 또는 <code>VARIANT</code>입니다. <code>ai_parse_document</code>의 출력도 받을 수 있습니다.</li>
+<li>스키마의 enum 필드는 허용값을 <code>"labels"</code>에 나열합니다. 예: <code>{"currency": {"type": "enum", "labels": ["USD", "EUR", "GBP"]}}</code>. 일치하는 enum 값이 없으면 결과는 null입니다.</li>
 <li>공식 문서는 Databricks SQL과 Databricks Runtime에서 적용되며, Databricks SQL Classic에서는 사용할 수 없다고 명시합니다.</li>
 <li>런타임 15.4 LTS 이상이 필요하고, 최적 성능을 위해 18.2 이상을 권장합니다.</li>
+<li>버전 2 이상(<code>VARIANT</code> 반환)에서 <code>content</code>가 <code>NULL</code>이면 결과는 <code>NULL</code>이 아니라 <code>response</code>와 <code>error_message</code>가 null인 <code>VARIANT</code>입니다. 이런 행은 <code>result IS NULL</code>이나 <code>result:response IS NULL</code>에 걸리지 않으므로 <code>is_variant_null(result:response)</code>를 쓰거나 <code>content IS NULL</code>로 거릅니다.</li>
 <li>상태 라벨은 페이지에 없습니다.</li>
 </ul>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">ai_extract</span><span class="p">(</span>
@@ -5741,7 +5775,7 @@
 </tr>
 <tr>
 <td>비용 구조</td>
-<td>문서 원문에서 함수별 단가를 확인하지 않음. 과금은 해당 함수의 과금 페이지를 따름. 2026-11-01부터 <code>ai_parse_document</code>, <code>ai_extract</code>, <code>ai_classify</code> 같은 작업별 AI Functions 지출은 배치·실시간 경로 모두 Unity Gateway 예산에 포함됨</td>
+<td>문서 원문에서 함수별 단가를 확인하지 않음. 과금은 해당 함수의 과금 페이지를 따름. 2026-11-01부터 <code>ai_parse_document</code>, <code>ai_extract</code>, <code>ai_classify</code> 같은 작업별 AI Functions 지출은 배치·실시간 경로 모두 Unity Gateway 예산에 포함됨. <code>ai_query</code>와 <code>ai_embed</code>는 지정한 Model Serving 엔드포인트 기준으로 과금되며, <code>ai_embed</code>는 <code>MODEL_SERVING</code> 제품의 <code>BATCH_INFERENCE</code> 제공 유형으로 기록됨</td>
 </tr>
 <tr>
 <td>대안</td>
@@ -5752,6 +5786,8 @@
 <h2 id="주의사항">주의사항<a class="headerlink" href="#주의사항" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>상태 라벨을 확인합니다.</strong> <code>(Beta)</code> 함수를 핵심 파이프라인에 넣기 전 상세 문서와 릴리즈 노트를 확인합니다.</li>
+<li><strong><code>ai_decide</code> 문법 버전을 명시합니다.</strong> version 1.0 문법은 2027-02-01부터 지원되지 않습니다.</li>
+<li><strong><code>ai_extract</code>의 NULL 입력 행을 <code>IS NULL</code>로 찾지 않습니다.</strong> <code>is_variant_null(result:response)</code> 또는 <code>content IS NULL</code>을 씁니다.</li>
 <li><strong>런타임 업그레이드를 계획합니다.</strong> 2027-02-01 이전에 영향받는 SQL 쿼리를 실행하는 컴퓨트를 Databricks Runtime 17.3 LTS 이상으로 올리십시오.</li>
 <li><strong><code>ai_query</code>의 권한 오류는 엔드포인트 권한부터 봅니다.</strong> <code>CAN QUERY</code>가 정의자에게 있는지, 관리자가 미리보기 기능을 껐는지 확인합니다.</li>
 <li><strong>배치 처리는 프로비저닝 처리량이 아닌 호스팅 모델을 씁니다.</strong> 문서가 그렇게 권장합니다.</li>
@@ -5769,6 +5805,12 @@
 <li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/november#ai-functions-asynchronous-api-beta">AI Functions Asynchronous API (Beta) (릴리즈 노트, 2026년 11월)</a></li>
 <li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/november#ai-functions-usage-is-now-included-in-unity-gateway-budgets">AI Functions usage is now included in Unity Gateway budgets</a></li>
 <li><a href="https://docs.databricks.com/aws/en/release-notes/whats-coming#ai-functions-require-databricks-runtime-173-lts-or-above">What's coming — AI Functions require Databricks Runtime 17.3 LTS or above</a></li>
+<li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/november#ai_forecast-version-2-is-now-generally-available">ai_forecast version 2 is now generally available (릴리즈 노트, 2026년 11월)</a></li>
+<li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/november#ai_decide-is-now-generally-available">ai_decide is now generally available</a></li>
+<li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/november#ai_embed-function-available-beta">ai_embed function available (Beta)</a></li>
+<li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/november#ai_mask-now-supports-a-version-20-signature-beta">ai_mask now supports a version 2.0 signature (Beta)</a></li>
+<li><a href="https://docs.databricks.com/aws/en/release-notes/whats-coming#ai_forecast-version-2-will-soon-be-available-by-default-for-workspaces-with-the-compliance-security-profile-enabled">What's coming — ai_forecast version 2</a></li>
+<li><a href="https://docs.databricks.com/aws/en/release-notes/whats-coming#upcoming-breaking-change-version-10-syntax-for-ai_decide-will-no-longer-be-supported">What's coming — Version 1.0 syntax for ai_decide</a></li>
 </ul>
 
 

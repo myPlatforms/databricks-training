@@ -5133,7 +5133,7 @@
 
 <h1 id="10-lakebase"><img src="https://www.databricks.com/sites/default/files/2023-07/primary-icon-orange-unified.svg" alt="" width="40" class="chapter-icon"> 10. Lakebase<a class="headerlink" href="#10-lakebase" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>기준일: 2026-10-28 · 근거: 공식 문서 · 수준: 100~300</p>
+<p>기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 100~300</p>
 </blockquote>
 <p>Lakebase는 Databricks 플랫폼에 통합된 관리형 Postgres 데이터베이스입니다. 이 장은 트랜잭션 워크로드를 레이크하우스와 함께 설계하려는 데이터 엔지니어, 애플리케이션 개발자, 데이터 아키텍트를 대상으로 합니다. Lakebase의 개념과 배포 형태를 이해하고, 연결·인증, 레이크하우스와의 데이터 이동(동기화 테이블, 변경 데이터 반출), Databricks Apps 연동, 운영 비용 기준까지 실제 설정 단위로 익히는 것이 목표입니다.</p>
 <h2 id="학습-목표">학습 목표<a class="headerlink" href="#학습-목표" title="Permanent link">&para;</a></h2>
@@ -5145,7 +5145,7 @@
 <li>동기화 테이블(Synced Table)로 Unity Catalog의 Delta 테이블을 Lakebase로 옮기는 설정과 제약을 파악합니다.</li>
 <li>변경 데이터 피드(Change Data Feed, CDF)와 논리 복제(Logical replication)의 지원 범위와 상태를 구분합니다.</li>
 <li>Databricks Apps에 Lakebase 리소스를 바인딩하고 주입되는 환경 변수를 확인합니다.</li>
-<li>브랜치, 인스턴트 복구(Instant restore), 특정 시점 브랜치, 재해 복구(Private Preview)의 차이를 구분합니다.</li>
+<li>브랜치, 인스턴트 복구(Instant restore), 특정 시점 브랜치, 재해 복구의 차이를 구분합니다.</li>
 <li>과금 구조를 문서 원문 범위에서 점검합니다.</li>
 </ul>
 <h2 id="페이지-안내">페이지 안내<a class="headerlink" href="#페이지-안내" title="Permanent link">&para;</a></h2>
@@ -5175,7 +5175,7 @@
 <td>3</td>
 <td><a href="branches-and-recovery/">브랜치와 복구</a></td>
 <td>300</td>
-<td>브랜치, 인스턴트 복구, 특정 시점 브랜치, 재해 복구(Private Preview)</td>
+<td>브랜치, 인스턴트 복구, 특정 시점 브랜치, 재해 복구</td>
 </tr>
 <tr>
 <td>4</td>
@@ -5187,7 +5187,7 @@
 <td>5</td>
 <td><a href="connection-pooling/">커넥션 풀링</a></td>
 <td>300</td>
-<td>내장 PgBouncer 풀러, 트랜잭션 모드의 제약, 풀러와 OAuth의 배타 관계</td>
+<td>내장 PgBouncer 풀러, 트랜잭션 모드의 제약, 풀러가 받는 인증 방식</td>
 </tr>
 <tr>
 <td>6</td>

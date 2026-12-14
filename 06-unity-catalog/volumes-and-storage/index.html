@@ -5571,7 +5571,7 @@
 
 <h1 id="볼륨과-외부-스토리지">볼륨과 외부 스토리지<a class="headerlink" href="#볼륨과-외부-스토리지" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>기준일: 2026-10-28 · 근거: 공식 문서 · 수준: 200</p>
+<p>기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 200</p>
 </blockquote>
 <h2 id="한눈에-보기">한눈에 보기<a class="headerlink" href="#한눈에-보기" title="Permanent link">&para;</a></h2>
 <p>테이블은 행과 열로 된 데이터를 거버넌스하고, <strong>볼륨</strong>(Volume)은 <strong>파일</strong> 을 거버넌스합니다. 공식 문서는 볼륨을 "비정형 데이터셋에 대한 거버넌스를 가능하게 하는 Unity Catalog 객체"로 설명합니다. CSV, 이미지, 모델 가중치, 로그처럼 테이블로 담기 어려운 파일을 카탈로그 안에 두고 권한을 줄 수 있습니다.</p>
@@ -5820,9 +5820,9 @@
 </ul>
 <h2 id="5-주의사항">5. 주의사항<a class="headerlink" href="#5-주의사항" title="Permanent link">&para;</a></h2>
 <blockquote>
-<p><strong>주의</strong> 공식 문서는 관리형 볼륨의 삭제에 7일 보존이 적용된다고 설명합니다. 복구 절차와 보존 기간이 지난 뒤의 동작은 이 장에서 확인한 원문에 없으므로, 삭제 전에 공식 문서에서 직접 확인하십시오.</p>
+<p><strong>주의</strong> 공식 문서는 관리형 볼륨의 삭제에 7일 보존이 적용된다고 설명합니다. 2026년 11월 릴리즈 노트에 따르면 삭제한 Unity Catalog 볼륨은 7일 안에 복구할 수 있습니다. <code>SHOW VOLUMES DROPPED</code>로 볼륨 ID를 찾은 뒤 <code>UNDROP VOLUME WITH ID</code>를 실행하면 권한과 태그까지 함께 복원되며, Databricks Runtime 19 이상이 필요합니다. 보존 기간이 지난 뒤의 동작은 이 장에서 확인한 원문에 없으므로, 삭제 전에 공식 문서에서 직접 확인하십시오.</p>
 <p><strong>주의</strong> 외부 볼륨을 삭제해도 클라우드 스토리지의 데이터는 남습니다. 반대로 남은 데이터는 UC 권한의 대상이 아니므로, 외부 경로를 직접 접근할 수 있는 주체를 따로 관리해야 합니다.</p>
-<p><strong>주의</strong> Files API 3.0은 2026년 10월 23일 릴리즈 노트에서 Beta로 공지되었습니다. 다중 파트 업로드(5000 MiB 초과 파일)와 조건부 작업(현재 버전 기준의 업로드, 다운로드, 삭제)을 지원한다고 설명합니다. Beta이므로 운영 코드에 넣기 전에 상태를 확인하십시오.</p>
+<p><strong>주의</strong> Files API 3.0은 2026년 10월 23일 릴리즈 노트에서 Beta로 공지되었습니다. 다중 파트 업로드(5000 MiB 초과 파일)와 조건부 작업(현재 버전 기준의 업로드, 다운로드, 삭제)을 지원한다고 설명합니다. 2026년 11월 What's coming 페이지는 Unity Catalog 볼륨용 Files API 3.0이 곧 GA가 되며, 2026년 12월부터 컴플라이언스 보안 프로필(compliance security profile)이 켜진 워크스페이스에서도 기본으로 사용할 수 있게 된다고 예고합니다. GA 전까지는 운영 코드에 넣기 전에 상태를 확인하십시오.</p>
 </blockquote>
 <ul>
 <li>2026년 10월 27일 릴리즈 노트는 <strong>볼륨 파일 편집</strong> 을 GA로 공지했습니다. 워크스페이스의 파일 편집기에서 볼륨 파일을 직접 편집할 수 있습니다. 편집 권한 요구 사항은 릴리즈 노트에 명시되어 있지 않으므로 권한 설계 전에 원문을 확인하십시오.</li>
@@ -5837,6 +5837,8 @@
 <li><a href="https://docs.databricks.com/aws/en/connect/unity-catalog/cloud-storage/external-locations">External locations</a></li>
 <li><a href="https://docs.databricks.com/aws/en/resources/limits">Unity Catalog resource limits</a></li>
 <li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/october">Databricks release notes, October 2026</a></li>
+<li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/november#recover-dropped-unity-catalog-volumes-with-undrop-volume">Recover dropped Unity Catalog volumes with UNDROP VOLUME (릴리즈 노트, 2026년 11월)</a></li>
+<li><a href="https://docs.databricks.com/aws/en/release-notes/whats-coming#files-api-30-will-soon-be-generally-available">What's coming: Files API 3.0 will soon be generally available</a></li>
 </ul>
 
 

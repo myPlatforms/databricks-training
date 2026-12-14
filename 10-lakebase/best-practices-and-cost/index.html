@@ -5637,7 +5637,7 @@
 
 <h1 id="베스트-프랙티스와-비용">베스트 프랙티스와 비용<a class="headerlink" href="#베스트-프랙티스와-비용" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>기준일: 2026-10-28 · 근거: 공식 문서 · 수준: 300</p>
+<p>기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 300</p>
 </blockquote>
 <p>이 페이지는 Lakebase를 운영할 때 설정으로 바로 확인할 수 있는 기준과, 문서에 적힌 과금 구조를 정리합니다. 단가(가격)는 이 페이지에서 다루지 않습니다. 공식 pricing 페이지에서 단가를 확인하지 못했기 때문입니다(아래 "비용 확인 방법" 참조).</p>
 <h2 id="1-설계-기준">1. 설계 기준<a class="headerlink" href="#1-설계-기준" title="Permanent link">&para;</a></h2>
@@ -5725,7 +5725,7 @@
 </tr>
 <tr>
 <td>끄는 방법</td>
-<td>컴퓨트의 스케일 투 제로를 비활성화</td>
+<td>컴퓨트의 스케일 투 제로를 비활성화. 서버리스 컴퓨트 정책(Private Preview)이 비활성 시간 제한을 요구하면 스케일 투 제로를 켠 채 제한 안의 값을 골라야 함</td>
 </tr>
 </tbody>
 </table>
@@ -5762,6 +5762,7 @@
 <ul>
 <li>브랜치당 읽기 복제본은 최대 6개입니다.</li>
 <li>분석이나 보고서 쿼리를 읽기 복제본으로 보내면 주 컴퓨트 부하를 줄일 수 있습니다. 문서는 수평 읽기 확장과 읽기 전용 접근 용도로 설명합니다.</li>
+<li>Databricks 블로그에 따르면 Lakebase 읽기 복제본은 주 컴퓨트와 같은 스토리지를 읽는 별도 컴퓨트이므로 데이터 사본을 만들지 않습니다. 복제본마다 자동 확장 범위가 있어 주 컴퓨트와 독립적으로 크기가 바뀌고, 읽는 사용자가 없으면 스케일 투 제로로 일시 중지됩니다.</li>
 <li>읽기 전용 풀러 연결은 고가용성(HA) 엔드포인트에서 읽기 접근을 켠 경우에만 사용할 수 있다고 문서가 설명합니다.</li>
 </ul>
 <blockquote>
@@ -5786,11 +5787,11 @@
 </tr>
 <tr>
 <td>풀링</td>
-<td>네이티브 비밀번호 역할 + 내장 PgBouncer 풀러 (OAuth와는 배타)</td>
+<td>내장 PgBouncer 풀러는 네이티브 비밀번호 역할과 Databricks 사용자·서비스 프린시펄의 OAuth 역할을 지원. OAuth는 Lakebase UI나 데이터베이스 자격 증명 API에서 받은 토큰만 가능하며, 그룹 역할, 워크스페이스 OAuth 토큰, 테이블 권한을 담은 토큰, <code>databricks_create_role()</code>은 직접 연결 필요</td>
 </tr>
 <tr>
 <td>세션 설정</td>
-<td>트랜잭션 풀 모드에서는 <code>SET</code> 대신 <code>ALTER ROLE ... SET</code></td>
+<td>트랜잭션 풀 모드에서 세션 수준 <code>SET</code>은 서버 연결에 남아 그 연결을 다음에 받는 다른 클라이언트에 넘어갈 수 있음. 한 트랜잭션에만 필요하면 <code>SET LOCAL</code>, 역할 기본값은 <code>ALTER ROLE ... SET</code></td>
 </tr>
 <tr>
 <td>장시간 작업</td>
@@ -5839,7 +5840,7 @@
 <p>문서 기준 절차는 다음과 같습니다. 이 절차는 <strong>UI 흐름만</strong> 문서에 있습니다. CLI나 API 명령은 근거 문서에서 확인하지 못했습니다.</p>
 <ol>
 <li>Lakebase 앱에서 프로젝트를 열고 사이드바의 <strong>Backup &amp; Restore</strong> 를 선택합니다.</li>
-<li><strong>Restore from history</strong> 에서 원본 브랜치와 날짜·시각을 고릅니다. <strong>Preview data</strong> 로 미리 볼 수 있습니다.</li>
+<li><strong>Restore from history</strong> 에서 원본 브랜치와 날짜·시각을 고릅니다.</li>
 <li><strong>Restore</strong> 를 클릭하고 확인 화면에서 한 번 더 <strong>Restore</strong> 를 클릭합니다.</li>
 </ol>
 <p>복구 결과는 <strong>새 루트 브랜치</strong> 입니다. 원래 브랜치는 바뀌지 않으며, 원래 연결은 계속 동작합니다. 복구된 데이터를 쓰려면 애플리케이션의 연결 설정을 새 브랜치로 바꿔야 합니다.</p>
@@ -5983,6 +5984,7 @@
 <li><a href="https://www.databricks.com/product/pricing/lakebase">Databricks 가격 (Lakebase 항목)</a></li>
 <li><a href="https://docs.databricks.com/aws/en/admin/usage/budget-policies">Serverless usage policies (AWS)</a></li>
 <li><a href="https://docs.databricks.com/aws/en/admin/account-settings/usage-detail-tags">Custom tags (AWS)</a></li>
+<li><a href="https://www.databricks.com/blog/rethinking-read-replicas-lakebase-architecture">Rethinking read replicas in the lakebase architecture (Databricks 블로그)</a></li>
 </ul>
 
 

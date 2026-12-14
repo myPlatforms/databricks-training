@@ -5561,7 +5561,7 @@
 
 <h1 id="메트릭-뷰-소비하기-대시보드genie-agent에서-쓰기">메트릭 뷰 소비하기: 대시보드·Genie Agent에서 쓰기<a class="headerlink" href="#메트릭-뷰-소비하기-대시보드genie-agent에서-쓰기" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>기준일: 2026-10-28 · 근거: 공식 문서 · 수준: 200</p>
+<p>기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 200</p>
 <p><strong>참고</strong> 메트릭 뷰의 <strong>정의 방식</strong>(YAML, SQL DDL), 권한, 공유, 거버넌스는 <a href="../../06-unity-catalog/metric-views-governance/">06장 메트릭 뷰의 거버넌스</a>에서 다룹니다. 이 페이지는 정의된 메트릭 뷰를 <strong>쓰는 쪽</strong>, 즉 쿼리, 대시보드, Genie Agent, 알림에서 소비하는 방법만 다룹니다.</p>
 </blockquote>
 <h2 id="한눈에-보기">한눈에 보기<a class="headerlink" href="#한눈에-보기" title="Permanent link">&para;</a></h2>
@@ -5646,7 +5646,7 @@
 <li><strong>모든 측정값은 <code>MEASURE</code> 집계 함수로 감싸야 합니다.</strong> Databricks Runtime 18.1 이상에서는 <code>AGG</code>도 쓸 수 있습니다.</li>
 <li><strong><code>SELECT *</code>를 쓸 수 없습니다.</strong> 각 차원과 측정값을 개별 열로 명시해야 합니다.</li>
 <li><strong>묶기</strong> 는 <code>GROUP BY ALL</code>을 쓰는 예시가 문서에 있습니다. 필터는 일반 <code>WHERE</code>로 씁니다.</li>
-<li><strong>다른 테이블과 직접 조인할 수 없습니다.</strong> 메트릭 뷰 쿼리를 CTE로 감싸고, 그 CTE 결과를 조인해야 합니다. 문서는 "Metric views cannot be directly joined with other tables at query time."이라고 명시합니다.</li>
+<li><strong>쿼리 시점 조인(Query-time joins)은 Beta입니다.</strong> 메트릭 뷰를 다른 메트릭 뷰, 테이블, 뷰와 직접 조인할 수 있으며, 필드로 조인하고 각 측정값은 <code>MEASURE()</code>로 감쌉니다. 컴퓨트 요건과 지원 조인 유형·제약은 문서의 Requirements와 "Join metric views in SQL"에서 확인합니다. 이미 집계한 결과를 조인하려면 메트릭 뷰 쿼리를 CTE로 감싸며, 이때 집계 값은 일반 열이 됩니다.</li>
 <li><strong>매개변수가 있는 메트릭 뷰</strong> 는 명명된 인자(named argument)를 쓰는 테이블 반환 함수 형태로 호출합니다.</li>
 <li>정의 확인은 <code>DESCRIBE TABLE EXTENDED ... AS JSON</code>으로 합니다. 결과에 YAML 정의와 에이전트 메타데이터가 나옵니다.</li>
 </ul>
@@ -5696,29 +5696,39 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">DESCRIBE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">EXTENDED</span><span class="w"> </span><span class="k">catalog</span><span class="p">.</span><span class="k">schema</span><span class="p">.</span><span class="n">orders_metrics</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">JSON</span>
 </code></pre></div>
 <h3 id="다른-테이블과-조인하기">다른 테이블과 조인하기<a class="headerlink" href="#다른-테이블과-조인하기" title="Permanent link">&para;</a></h3>
-<p>조인은 메트릭 뷰를 CTE로 감싸 결과를 먼저 만든 뒤 수행합니다.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">WITH</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="p">(</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="k">SELECT</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span><span class="o">`</span><span class="k">Order</span><span class="w"> </span><span class="n">Status</span><span class="o">`</span><span class="p">,</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span><span class="n">MEASURE</span><span class="p">(</span><span class="o">`</span><span class="k">Order</span><span class="w"> </span><span class="k">Count</span><span class="o">`</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">order_count</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span><span class="k">FROM</span><span class="w"> </span><span class="k">catalog</span><span class="p">.</span><span class="k">schema</span><span class="p">.</span><span class="n">orders_metrics</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span><span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="k">ALL</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="p">)</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="k">SELECT</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">  </span><span class="n">m</span><span class="p">.</span><span class="o">`</span><span class="k">Order</span><span class="w"> </span><span class="n">Status</span><span class="o">`</span><span class="p">,</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">  </span><span class="n">m</span><span class="p">.</span><span class="n">order_count</span><span class="p">,</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">  </span><span class="n">s</span><span class="p">.</span><span class="n">status_label</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="k">FROM</span><span class="w"> </span><span class="n">m</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="k">JOIN</span><span class="w"> </span><span class="k">catalog</span><span class="p">.</span><span class="k">schema</span><span class="p">.</span><span class="n">status_labels</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">s</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">  </span><span class="k">ON</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="o">`</span><span class="k">Order</span><span class="w"> </span><span class="n">Status</span><span class="o">`</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">status</span>
+<p>쿼리 시점 조인(Beta)을 쓰면 메트릭 뷰를 테이블과 직접 조인합니다. 다음은 문서 예시로, 주문 측정값을 조인한 고객 테이블의 속성으로 묶습니다. 메트릭 뷰가 <code>o_custkey</code>를 필드로 노출해야 합니다.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">SELECT</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="k">c</span><span class="p">.</span><span class="n">c_mktsegment</span><span class="p">,</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="n">MEASURE</span><span class="p">(</span><span class="n">o</span><span class="p">.</span><span class="o">`</span><span class="k">Order</span><span class="w"> </span><span class="k">Count</span><span class="o">`</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">order_count</span><span class="p">,</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span><span class="n">MEASURE</span><span class="p">(</span><span class="n">o</span><span class="p">.</span><span class="o">`</span><span class="n">Total</span><span class="w"> </span><span class="n">Revenue</span><span class="o">`</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">total_revenue</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="k">FROM</span><span class="w"> </span><span class="n">orders_metric_view</span><span class="w"> </span><span class="n">o</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="k">JOIN</span><span class="w"> </span><span class="n">samples</span><span class="p">.</span><span class="n">tpch</span><span class="p">.</span><span class="n">customer</span><span class="w"> </span><span class="k">c</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">o</span><span class="p">.</span><span class="n">o_custkey</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">c_custkey</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">c_mktsegment</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">c_mktsegment</span><span class="p">;</span>
+</code></pre></div>
+<p>이미 집계한 결과를 조인할 때는 메트릭 뷰를 CTE로 감싸 결과를 먼저 만든 뒤 수행합니다.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">WITH</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="p">(</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="k">SELECT</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">    </span><span class="o">`</span><span class="k">Order</span><span class="w"> </span><span class="n">Status</span><span class="o">`</span><span class="p">,</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">    </span><span class="n">MEASURE</span><span class="p">(</span><span class="o">`</span><span class="k">Order</span><span class="w"> </span><span class="k">Count</span><span class="o">`</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">order_count</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span><span class="k">FROM</span><span class="w"> </span><span class="k">catalog</span><span class="p">.</span><span class="k">schema</span><span class="p">.</span><span class="n">orders_metrics</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span><span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="k">ALL</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="p">)</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="k">SELECT</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">  </span><span class="n">m</span><span class="p">.</span><span class="o">`</span><span class="k">Order</span><span class="w"> </span><span class="n">Status</span><span class="o">`</span><span class="p">,</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">  </span><span class="n">m</span><span class="p">.</span><span class="n">order_count</span><span class="p">,</span>
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">  </span><span class="n">s</span><span class="p">.</span><span class="n">status_label</span>
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="k">FROM</span><span class="w"> </span><span class="n">m</span>
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="k">JOIN</span><span class="w"> </span><span class="k">catalog</span><span class="p">.</span><span class="k">schema</span><span class="p">.</span><span class="n">status_labels</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">s</span>
+<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="w">  </span><span class="k">ON</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="o">`</span><span class="k">Order</span><span class="w"> </span><span class="n">Status</span><span class="o">`</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">status</span>
 </code></pre></div>
 <p><code>catalog.schema.status_labels</code>는 설명을 위한 가상의 테이블입니다.</p>
 <h3 id="매개변수가-있는-메트릭-뷰-쿼리">매개변수가 있는 메트릭 뷰 쿼리<a class="headerlink" href="#매개변수가-있는-메트릭-뷰-쿼리" title="Permanent link">&para;</a></h3>
 <p>공식 문서는 매개변수가 있는 메트릭 뷰를 명명된 인자로 호출하는 형태를 보여 줍니다.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">SELECT</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="n">MEASURE</span><span class="p">(</span><span class="o">`</span><span class="n">Discounted</span><span class="w"> </span><span class="n">Sales</span><span class="o">`</span><span class="p">),</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span><span class="n">MEASURE</span><span class="p">(</span><span class="o">`</span><span class="n">Total</span><span class="w"> </span><span class="n">Sales</span><span class="o">`</span><span class="p">)</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="k">FROM</span><span class="w"> </span><span class="k">catalog</span><span class="p">.</span><span class="k">schema</span><span class="p">.</span><span class="n">metric_view</span><span class="p">(</span><span class="n">discount</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">.</span><span class="mi">20</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">SELECT</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="n">MEASURE</span><span class="p">(</span><span class="o">`</span><span class="n">Discounted</span><span class="w"> </span><span class="n">Sales</span><span class="o">`</span><span class="p">),</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span><span class="n">MEASURE</span><span class="p">(</span><span class="o">`</span><span class="n">Total</span><span class="w"> </span><span class="n">Sales</span><span class="o">`</span><span class="p">)</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="k">FROM</span><span class="w"> </span><span class="k">catalog</span><span class="p">.</span><span class="k">schema</span><span class="p">.</span><span class="n">metric_view</span><span class="p">(</span><span class="n">discount</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">.</span><span class="mi">20</span><span class="p">)</span>
 </code></pre></div>
 <p>대시보드에서는 같은 자리에 <code>:discount</code> 파라미터를 넣습니다. 자세한 설정은 <a href="../dashboard-authoring/">2페이지 대시보드 작성</a>의 파라미터 절을 참고하십시오.</p>
 <h3 id="대시보드에서-메트릭-뷰-쓰기">대시보드에서 메트릭 뷰 쓰기<a class="headerlink" href="#대시보드에서-메트릭-뷰-쓰기" title="Permanent link">&para;</a></h3>
@@ -5738,7 +5748,7 @@
 </ul>
 <h2 id="4-트레이드오프">4. 트레이드오프<a class="headerlink" href="#4-트레이드오프" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>메트릭 뷰는 일관성을 주지만 쿼리 형태를 제한합니다.</strong> <code>SELECT *</code>를 쓸 수 없고, 직접 조인도 안 됩니다. 기존 SQL을 옮길 때 이 규칙 때문에 CTE 구조가 늘어날 수 있습니다.</li>
+<li><strong>메트릭 뷰는 일관성을 주지만 쿼리 형태를 제한합니다.</strong> <code>SELECT *</code>를 쓸 수 없고, 직접 조인은 Beta 기능(쿼리 시점 조인)입니다. Beta를 쓰지 않는 환경에서 기존 SQL을 옮기면 CTE 구조가 늘어날 수 있습니다.</li>
 <li><strong>대시보드 데이터셋으로 쓰면 편하지만 편집 범위가 좁습니다.</strong> 열 제외나 임의 필터를 쿼리에서 바꿀 수 없습니다.</li>
 <li><strong>로컬 메트릭 뷰는 빠르게 만들지만 UC 거버넌스 밖에 있습니다.</strong> 여러 대시보드가 같은 정의를 써야 하면 UC에 게시한 메트릭 뷰가 맞습니다. 정의와 공유 설계는 06장을 참고하십시오.</li>
 <li><strong>구체화(Materialization)는 성능을 주지만 상태 라벨을 확인해야 합니다.</strong> 2026-10-01 릴리즈 노트는 SQL 데이터셋과 로컬 메트릭 뷰의 구체화를 <strong>Beta</strong> 로 기록합니다. 메트릭 뷰 내보내기는 데이터셋 문서에서 <strong>Public Preview</strong> 로 표기됩니다.</li>
@@ -5749,9 +5759,9 @@
 <ul>
 <li><strong>모든 측정값을 <code>MEASURE()</code>로 감쌉니다.</strong> 하나라도 빠지면 쿼리가 실패합니다.</li>
 <li><strong>열을 명시합니다.</strong> <code>SELECT *</code> 대신 차원과 측정값을 하나씩 씁니다.</li>
-<li><strong>다른 테이블과 조인할 때는 CTE로 감쌉니다.</strong> 직접 조인 구문은 쓰지 않습니다.</li>
+<li><strong>조인 방식을 상태 라벨과 함께 고릅니다.</strong> 직접 조인은 쿼리 시점 조인(Beta)이며 컴퓨트 요건을 먼저 확인합니다. 이미 집계한 결과를 조인할 때는 CTE로 감쌉니다.</li>
 <li><strong>대시보드 데이터셋은 메트릭 뷰 정의를 그대로 보여 줍니다.</strong> 노출하고 싶지 않은 차원이 있으면 메트릭 뷰 정의 쪽에서 설계를 바꿉니다. 대시보드에서 열을 숨기는 방식으로는 데이터 노출을 막을 수 없습니다.</li>
-<li><strong>라벨을 확인합니다.</strong> 로컬 메트릭 뷰는 GA, 구체화는 Beta, 메트릭 뷰 내보내기는 Public Preview로 기록되어 있습니다. 기능마다 다릅니다.</li>
+<li><strong>라벨을 확인합니다.</strong> 로컬 메트릭 뷰는 GA, 구체화는 Beta, 메트릭 뷰 내보내기는 Public Preview, 쿼리 시점 조인은 Beta로 기록되어 있습니다. 기능마다 다릅니다.</li>
 <li><strong>외부 BI 도구에서 메트릭 뷰를 쓰는 방식은 도구마다 다릅니다.</strong> Power BI, Tableau의 연결 방식과 제약은 <a href="../external-bi-tools/">9페이지</a>에서 확인하십시오.</li>
 </ul>
 <h2 id="참고-문서">참고 문서<a class="headerlink" href="#참고-문서" title="Permanent link">&para;</a></h2>

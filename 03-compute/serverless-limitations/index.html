@@ -5569,7 +5569,7 @@
 
 <h1 id="서버리스-제약과-지원-기능">서버리스 제약과 지원 기능<a class="headerlink" href="#서버리스-제약과-지원-기능" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>기준일: 2026-11-09 · 근거: 공식 문서 · 수준: 300</p>
+<p>기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 300</p>
 </blockquote>
 <p>서버리스 컴퓨트는 편리한 만큼 클래식 컴퓨트와 다른 제약이 있습니다. 같은 노트북 코드라도 서버리스에서 실패하거나 결과가 달라질 수 있습니다. 이 페이지는 공식 서버리스 제약 목록을 영역별로 정리하고, DataFrame 캐싱(Public Preview)과 데이터 소스 지원 범위를 다룹니다. 옮기기 전에 이 목록을 먼저 대조하는 것을 권장합니다.</p>
 <h2 id="1-왜-필요한가">1. 왜 필요한가<a class="headerlink" href="#1-왜-필요한가" title="Permanent link">&para;</a></h2>
@@ -5730,7 +5730,10 @@
 </tr>
 </tbody>
 </table>
-<p>지원하지 않는 트리거를 쓰면 <code>INFINITE_STREAMING_TRIGGER_NOT_SUPPORTED</code> 오류가 납니다. 파이프라인의 처리 모드(processing mode)는 이 트리거 제한에서 예외입니다. 문서는 Lakeflow 파이프라인 처리 모드는 트리거 제한과 무관하다고 설명합니다.</p>
+<p>지원하지 않는 트리거를 쓰면 <code>INFINITE_STREAMING_TRIGGER_NOT_SUPPORTED</code> 오류가 납니다.</p>
+<blockquote>
+<p><strong>참고</strong> Real-Time Mode 트리거도 서버리스 노트북과 Job에서는 실행되지 않습니다. Databricks 블로그는 Real-Time Mode가 클래식 컴퓨트와 Lakeflow Spark Declarative Pipelines(서버리스 파이프라인 포함)에서 실행된다고 설명합니다. 파이프라인의 처리 모드(processing mode)는 이 트리거 제한에서 예외입니다. 문서는 Lakeflow 파이프라인 처리 모드는 트리거 제한과 무관하다고 설명합니다.</p>
+</blockquote>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># 서버리스 스트리밍: 지원되는 AvailableNow 트리거를 명시합니다.</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">query</span> <span class="o">=</span> <span class="p">(</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    <span class="n">stream_df</span><span class="o">.</span><span class="n">writeStream</span>
@@ -5895,7 +5898,7 @@
 </tbody>
 </table>
 <p>커스텀 데이터 소스는 지원하지 않습니다. 외부 DB를 읽을 때는 Lakehouse Federation 경로를 씁니다.</p>
-<p>Hive SerDe 테이블은 지원하지 않습니다. <code>LOAD DATA</code>로 Hive SerDe 테이블에 적재하면 예외가 납니다. Hive 변수와 <code>${var}</code> 설정 참조도 지원하지 않으므로 <code>DECLARE VARIABLE</code>, <code>SET VARIABLE</code>, 세션 변수, 파라미터 마커, <code>IDENTIFIER</code> 절을 쓰십시오.</p>
+<p>Hive SerDe 테이블은 지원하지 않습니다. 단, Hive 메타스토어 연합(Hive metastore federation)으로 만든 외부 카탈로그에서 Parquet, ORC, Avro, JSON, text, RCFile SerDe를 쓰는 테이블을 읽는 것은 예외입니다. <code>LOAD DATA</code>로 Hive SerDe 테이블에 적재하면 예외가 납니다. Hive 변수와 <code>${var}</code> 설정 참조도 지원하지 않으므로 <code>DECLARE VARIABLE</code>, <code>SET VARIABLE</code>, 세션 변수, 파라미터 마커, <code>IDENTIFIER</code> 절을 쓰십시오.</p>
 <h2 id="5-트레이드오프">5. 트레이드오프<a class="headerlink" href="#5-트레이드오프" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -5939,6 +5942,7 @@
 <li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/october">2026년 10월 릴리즈 노트 (AWS)</a></li>
 <li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/august">2026년 8월 릴리즈 노트 (AWS)</a></li>
 <li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/october#serverless-log-delivery-to-unity-catalog-volumes-beta">2026년 10월 릴리즈 노트: Serverless log delivery to Unity Catalog volumes (Beta)</a></li>
+<li><a href="https://www.databricks.com/blog/what-is-real-time-mode">What is Real-Time Mode? (Databricks 블로그)</a></li>
 </ul>
 
 

@@ -5403,7 +5403,7 @@
 
 <h1 id="가드레일거버넌스모니터링">가드레일·거버넌스·모니터링<a class="headerlink" href="#가드레일거버넌스모니터링" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>기준일: 2026-10-28 · 근거: 공식 문서 · 수준: 300</p>
+<p>기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 300</p>
 </blockquote>
 <h2 id="왜-필요한가">왜 필요한가<a class="headerlink" href="#왜-필요한가" title="Permanent link">&para;</a></h2>
 <p>에이전트는 사용자 입력을 받아 모델에 보내고, 도구를 호출하고, 결과를 사용자에게 돌려줍니다. 이 경로 어디에서든 문제가 생길 수 있습니다. 사용자가 개인정보를 입력하거나, 프롬프트 인젝션으로 도구 호출을 조작하거나, 모델이 부적절한 응답을 내거나, 한 사용자가 예산을 모두 쓰는 상황입니다.</p>
@@ -5427,7 +5427,12 @@
 <tr>
 <td>내장 서비스 정책 (가드레일)</td>
 <td>Beta (서비스 정책의 일부)</td>
-<td>PII, 프롬프트 인젝션, 안전하지 않은 콘텐츠 등 위험 항목 검사</td>
+<td>민감 데이터, 안전하지 않은 콘텐츠, 탈옥 시도, 환각 등 흔한 위험 항목 검사. LLM 판정기(LLM-as-a-judge) 검사와 결정적 검사인 Sensitive Data Detection으로 구성</td>
+</tr>
+<tr>
+<td>응답 평가 방식 (Response evaluation)</td>
+<td>Beta (서비스 정책의 일부)</td>
+<td>출력 정책이 응답을 언제 검사할지 정하는 설정. 가드레일 기본값은 Full response evaluation(응답 전체를 검사한 뒤 내보냄)이고, 이 설정이 없는 기존(legacy) 가드레일은 스트리밍 평가(생성 중 검사)를 씀. 스트리밍 평가는 모델 서비스·모델 제공자 서비스의 채팅형 API 스트리밍 요청에 적용되며, 비스트리밍 요청과 MCP 도구 결과에는 전체 응답 평가를 씀</td>
 </tr>
 <tr>
 <td>외부 서비스 정책</td>
@@ -5468,18 +5473,21 @@
 </table>
 <p>서비스 정책은 Unity Gateway의 <strong>Service Policies</strong> 프리뷰를 통해 접근합니다. 문서는 "Service policies are in Beta"라고 명시합니다.</p>
 <p>서비스 정책은 MCP 서비스에 붙을 때 입력 정책으로 사람의 승인을 요구할 수도 있다고 문서에 적혀 있습니다.</p>
+<p>Sensitive Data Detection(<code>system.ai.detect_sensitive_data</code>)은 카드 번호, 사회보장번호 같은 구조화된 민감 데이터를 거부하거나 마스킹합니다. 결정적 검사이며 평가 모델을 쓰지 않습니다. 서비스 정책은 모델 서비스·모델 제공자 서비스의 임베딩 요청(<code>mlflow/v1/embeddings</code>, <code>openai/v1/embeddings</code>) 입력에도 적용됩니다(Beta). 임베딩 입력에는 Sensitive Data Detection(거부 또는 마스킹)과 안전하지 않은 콘텐츠·탈옥 탐지(거부)를 쓸 수 있으며, 정책은 입력만 평가하고 결과 벡터는 평가하지 않습니다.</p>
 <blockquote>
-<p><strong>참고</strong> 이 페이지에서 확인하지 못한 항목은 다음과 같습니다. 별도의 안전 필터(safety filter) 기능, 독립된 PII 탐지 기능, 가드레일 실패 시 동작(fail-closed 여부). 문서는 PII를 위험 예시로만 언급하며, 실패 시 동작은 설명하지 않습니다. 이 장은 해당 내용을 쓰지 않았습니다.</p>
+<p><strong>주의</strong> 스트리밍 평가에서는 이미 내보낸 텍스트가 거부나 평가 오류 뒤에도 클라이언트에 남습니다. 응답 전체가 통과하기 전에 클라이언트가 어떤 텍스트도 받으면 안 되면 Full response evaluation을 유지하십시오. 2026-11-18 릴리즈 노트는 기존 정책을 포함해 스트리밍 평가가 기본이라고 적었지만, 현재 서비스 정책 문서는 가드레일 기본값을 Full response evaluation으로, 이 설정이 없는 기존 가드레일을 스트리밍 평가로 설명합니다. 기존 정책의 설정을 확인하십시오.</p>
+<p><strong>참고</strong> 이 페이지에서 확인하지 못한 항목은 다음과 같습니다. 별도의 안전 필터(safety filter) 기능, 가드레일 실패 시 동작(fail-closed 여부). 이 장이 확인한 원문은 실패 시 동작을 설명하지 않습니다. 이 장은 해당 내용을 쓰지 않았습니다.</p>
 </blockquote>
 <h2 id="어떻게-쓰는가">어떻게 쓰는가<a class="headerlink" href="#어떻게-쓰는가" title="Permanent link">&para;</a></h2>
 <h3 id="1-권한으로-먼저-막기">1. 권한으로 먼저 막기<a class="headerlink" href="#1-권한으로-먼저-막기" title="Permanent link">&para;</a></h3>
 <p>가장 확실한 통제는 권한입니다. 도구와 모델의 접근은 Unity Catalog 권한과 Unity Gateway 정책으로 정합니다. 에이전트가 쓰는 함수, 테이블, MCP 서비스에 대해 필요한 사용자와 서비스 프린시펄에만 권한을 주십시오. 권한 모델은 06장의 <a href="../../06-unity-catalog/privileges-and-ownership/">권한 모델과 소유권</a>과 <a href="../../06-unity-catalog/governed-tags-and-abac/">거버넌스 태그와 ABAC 정책</a>에서 다룹니다.</p>
 <p>MCP 서비스는 호출자별로 접근을 정합니다. 호출자는 MCP 호출을 위해 Consumer access가 있어야 하고, 서비스 자체에는 CAN USE 같은 권한이 필요합니다. 자세한 조건은 <a href="../tools-uc-functions-and-mcp/">도구: UC 함수와 MCP 서버</a>과 <a href="../deploy-and-authentication/">배포와 인증</a>에 있습니다.</p>
+<p>ABAC DENY 정책은 모델 서비스, 모델 제공자 서비스, MCP 서비스, 에이전트 서비스, 스킬에도 적용할 수 있고, 테이블·볼륨·함수·모델 같은 개별 객체에 직접 붙일 수도 있습니다(이 지원은 Beta). 거버넌스 태그 기반으로 AI 자산 접근을 막을 때 함께 검토하십시오.</p>
 <h3 id="2-서비스-정책-설계">2. 서비스 정책 설계<a class="headerlink" href="#2-서비스-정책-설계" title="Permanent link">&para;</a></h3>
 <p>서비스 정책은 요청과 응답 내용을 기준으로 허용 또는 차단을 정합니다. 설계 순서는 다음과 같습니다.</p>
 <ol>
 <li>위험 항목을 정합니다. 개인정보 노출, 프롬프트 인젝션, 금지 콘텐츠 중 무엇을 막을지 목록으로 씁니다.</li>
-<li>내장 정책으로 충분한지 봅니다. 문서는 내장 정책이 PII, 프롬프트 인젝션, 안전하지 않은 콘텐츠 같은 위험을 다룬다고 설명합니다.</li>
+<li>내장 정책으로 충분한지 봅니다. 문서는 내장 정책이 민감 데이터, 안전하지 않은 콘텐츠, 탈옥 시도, 환각 같은 흔한 위험을 다룬다고 설명합니다.</li>
 <li>제3자 가드레일을 이미 쓰는 조직이라면 외부 서비스 정책으로 그 판정을 적용할 수 있는지 봅니다.</li>
 <li>정책을 붙인 뒤 차단과 허용 결과를 어떤 기록으로 검토할지 정합니다. 정책 결정이 사용량 추적과 트레이스 중 어디에 남는지는 이 장의 원문 확인 범위에 없으므로, 적용 전에 서비스 정책 문서에서 확인하십시오.</li>
 </ol>
@@ -5640,6 +5648,9 @@
 <li><a href="https://docs.databricks.com/aws/en/ai-gateway/inference-tables">Inference tables</a></li>
 <li><a href="https://docs.databricks.com/aws/en/ai-gateway/govern-mcp-service">Govern an MCP</a></li>
 <li><a href="https://docs.databricks.com/aws/en/mlflow3/genai/agent-observability-and-quality">What is agent observability and quality?</a></li>
+<li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/november#abac-deny-policies-support-ai-securables-and-attachment-to-individual-objects-beta">ABAC DENY policies support AI securables and attachment to individual objects (Beta)</a></li>
+<li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/november#evaluate-streaming-responses-incrementally-with-service-policies-beta">Evaluate streaming responses incrementally with service policies (Beta)</a></li>
+<li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/november#service-policies-protect-embedding-inputs-beta">Service policies protect embedding inputs (Beta)</a></li>
 </ul>
 
 

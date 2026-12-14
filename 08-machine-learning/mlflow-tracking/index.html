@@ -5403,7 +5403,7 @@
 
 <h1 id="mlflow-실험-추적">MLflow 실험 추적<a class="headerlink" href="#mlflow-실험-추적" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>기준일: 2026-10-28 · 근거: 공식 문서 · 수준: 200</p>
+<p>기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 200</p>
 </blockquote>
 <p>MLflow는 ML 실험의 파라미터, 메트릭, 아티팩트, 모델을 기록하고 비교하는 오픈소스 플랫폼입니다. Databricks는 MLflow를 관리형으로 제공하며, 기본 추적 서버는 워크스페이스에 호스팅됩니다. MLflow 3은 모델을 실험 런과 분리된 <strong>로깅 모델(LoggedModel)</strong> 로 다루고, 에이전트와 LLM 애플리케이션의 관측성과 평가를 추가했습니다.</p>
 <h2 id="왜-필요한가">왜 필요한가<a class="headerlink" href="#왜-필요한가" title="Permanent link">&para;</a></h2>
@@ -5566,9 +5566,9 @@
 </code></pre></div>
 <p>등록하면 로깅 모델의 메트릭과 파라미터가 레지스트리 UI와 API에서 보입니다. 여러 실험과 워크스페이스에 걸친 모델 성능을 한 페이지에서 보고, 트레이스 탭에서 개발과 평가 중의 트레이스를 온라인 서빙 엔드포인트의 트레이스와 함께 볼 수 있다고 문서가 설명합니다.</p>
 <h3 id="5-배포-잡-mlflow-3">5. 배포 잡 (MLflow 3)<a class="headerlink" href="#5-배포-잡-mlflow-3" title="Permanent link">&para;</a></h3>
-<p>문서는 MLflow 3 배포 잡(deployment jobs)이 평가, 승인, 배포를 자동화하며, Unity Catalog로 관리되고 활동 로그가 남는다고 설명합니다. 세부 설정은 "MLflow 3 deployment jobs" 페이지를 따르십시오.</p>
+<p>문서는 MLflow 3 배포 잡(deployment jobs, Public Preview)이 평가, 승인, 배포를 자동화하며, Unity Catalog로 관리되고 활동 로그가 남는다고 설명합니다. 문서의 간단한 예시는 평가, 승인, 배포의 세 단계로 이루어지며, 평가 단계는 전통 ML 모델에는 <code>mlflow.models.evaluate</code>, GenAI 애플리케이션에는 <code>mlflow.genai.evaluate</code>를 호출해 검증 메트릭을 만듭니다. 세부 설정은 "MLflow 3 deployment jobs" 페이지를 따르십시오.</p>
 <blockquote>
-<p><strong>주의</strong> 같은 문서군의 Unity Catalog 레지스트리 제약 목록에는 "활동 로그, 웹훅, 이메일 알림은 지원되지 않는다"는 항목이 있습니다. 배포 잡의 활동 로그와 레지스트리의 제약은 범위가 다를 수 있으므로, 감사 요건이 있으면 두 원문을 모두 확인하십시오.</p>
+<p><strong>주의</strong> Unity Catalog 레지스트리 문서는 모델과 모델 버전 페이지의 활동 로그가 배포 잡 활동만 보여 준다고 설명합니다. 그 밖의 활동은 감사 로그(audit logs)로 추적해야 하며, 웹훅과 이메일 알림은 지원되지 않습니다. 감사 요건이 있으면 감사 로그를 기준으로 설계하십시오.</p>
 </blockquote>
 <h2 id="트레이드오프">트레이드오프<a class="headerlink" href="#트레이드오프" title="Permanent link">&para;</a></h2>
 <table>

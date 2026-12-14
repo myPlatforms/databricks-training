@@ -5571,7 +5571,7 @@
 
 <h1 id="계보와-데이터-분류">계보와 데이터 분류<a class="headerlink" href="#계보와-데이터-분류" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>기준일: 2026-10-28 · 근거: 공식 문서 · 수준: 200</p>
+<p>기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 200</p>
 </blockquote>
 <h2 id="한눈에-보기">한눈에 보기<a class="headerlink" href="#한눈에-보기" title="Permanent link">&para;</a></h2>
 <p><strong>데이터 계보</strong>(Data lineage)는 데이터가 어디서 와서 어디로 가는지를 기록한 흐름입니다. UC는 쿼리를 실행하면 테이블과 열 단위의 상·하위 관계를 자동으로 기록하고, 카탈로그 탐색기에서 그래프로 보여 줍니다.</p>
@@ -5642,11 +5642,11 @@
 </tr>
 <tr>
 <td>외부 자산</td>
-<td>외부 메타데이터(External metadata)로 등록하면 같은 그래프에 표시됩니다.</td>
+<td>외부 메타데이터(External metadata)로 등록하면 같은 그래프에 표시됩니다. Power BI 연결에서는 Unity Catalog가 외부 자산을 자동으로 기록합니다.</td>
 </tr>
 <tr>
 <td>UDF</td>
-<td>SQL, Python, Scala UDF에 대해 테이블 수준 계보를 기록합니다.</td>
+<td>SQL, Python, Scala UDF에 대해 테이블 수준 계보를 기록합니다(GA, 2026-12-07 공지). 카탈로그 탐색기에서 UDF의 Lineage 탭은 그 UDF를 쓰는 잡, 파이프라인, 노트북, 쿼리, 데이터 자산을 보여 주고, 계보 그래프는 테이블과 뷰 사이에서 데이터를 변환하는 UDF도 표시합니다.</td>
 </tr>
 <tr>
 <td>임시 테이블</td>
@@ -5704,7 +5704,7 @@
 </tr>
 <tr>
 <td>계보 시스템 테이블</td>
-<td>1년 롤링 기간을 유지합니다.</td>
+<td><code>system.access.table_lineage</code>와 <code>system.access.column_lineage</code>는 기본으로 395일 롤링 기간을 유지합니다.</td>
 </tr>
 <tr>
 <td>2024년 9월 1일 이전 계보</td>
@@ -5738,6 +5738,18 @@
 <td>새 테이블과 열은 생성 후 보통 24시간 안에 스캔된다고 공식 문서가 설명합니다.</td>
 </tr>
 <tr>
+<td>재생성·임시 테이블</td>
+<td>같은 이름과 열로 다시 만든 테이블(예: <code>CREATE OR REPLACE TABLE</code>, <code>DROP SCHEMA ... CASCADE</code>, 전체 새로 고침 파이프라인)은 다시 스캔하지 않고 이전 분류 결과를 유지합니다. 뷰 스캔(Beta)이 켜져 있으면 뷰에도 적용됩니다. 흔한 수집·변환·BI 도구가 만드는 짧게 쓰고 지우는 스테이징·임시 테이블은 삭제 전에 스캔하지 않습니다. 이 동작은 자동이며 설정이 필요 없습니다.</td>
+</tr>
+<tr>
+<td>스캔 열</td>
+<td><code>VOID</code>를 제외한 모든 데이터 유형의 열을 스캔합니다.</td>
+</tr>
+<tr>
+<td>데이터 처리 지역</td>
+<td>일본 워크스페이스 데이터는 일본 안에서 처리하므로 cross-Geo 처리를 끈 환경에서도 쓸 수 있습니다(2026-12-08 공지).</td>
+</tr>
+<tr>
 <td>분류 체계</td>
 <td>글로벌 태그, 지역 태그, PII, PCI DSS, GDPR, HIPAA 같은 규정 준수 프레임워크로 나뉩니다. 세부 목록은 별도 페이지에 있습니다.</td>
 </tr>
@@ -5760,6 +5772,7 @@
 <p><em>그림 — 카탈로그 탐색기의 계보(Lineage) 탭 — 테이블의 상류·하류 자산(Job, 대시보드, 구체화된 뷰, 파이프라인, Genie Agent). 예제 데이터이며 이름·카탈로그 이름 같은 식별 정보는 가렸습니다. 화면은 2026년 10월 기준입니다.</em></p>
 <h3 id="계보-조회-시스템-테이블-없이">계보 조회 (시스템 테이블 없이)<a class="headerlink" href="#계보-조회-시스템-테이블-없이" title="Permanent link">&para;</a></h3>
 <p>계보는 카탈로그 탐색기에서 보는 것이 기본 경로입니다. 프로그램으로 조회하려면 계보 시스템 테이블을 씁니다. 세부 테이블 구조와 쿼리 예제는 12장에서 다룹니다.</p>
+<p>테이블이나 열을 바꾸거나 지우기 전에는 <strong>영향 분석(Impact analysis, Beta)</strong> 으로 그 테이블·열에 의존하는 하류 자산을 영향 수준과 소유자와 함께 볼 수 있습니다. Genie Code가 영향을 요약하고 소유자 CSV를 내보낼 수 있습니다.</p>
 <p>Genie Code는 <code>/getTableLineages</code> 명령으로 계보 질문에 답할 수 있다고 공식 문서가 설명합니다. Genie Code의 사용법은 <a href="../../11-developer-tools/genie-code/">11장 Genie Code</a>를 참고하십시오.</p>
 <h3 id="분류-결과-확인과-자동-태그-설정">분류 결과 확인과 자동 태그 설정<a class="headerlink" href="#분류-결과-확인과-자동-태그-설정" title="Permanent link">&para;</a></h3>
 <p>데이터 분류는 카탈로그 탐색기의 분류 결과 페이지에서 켜고 확인합니다. 공식 문서의 권한 요구 사항은 다음과 같습니다.</p>
@@ -5784,11 +5797,24 @@
 <td>메타스토어 관리자이면서 태그에 대한 <code>ASSIGN</code></td>
 </tr>
 <tr>
-<td>결과 보기</td>
-<td><code>MANAGE</code>, <code>READ METADATA</code>, 또는 <code>USE CATALOG</code>·<code>USE SCHEMA</code>·<code>SELECT</code>, 그리고 서버리스 컴퓨트</td>
+<td>결과 보기 (카탈로그 전체)</td>
+<td>카탈로그에 대한 <code>MANAGE</code>, <code>READ METADATA</code>, 또는 <code>USE CATALOG</code>·<code>USE SCHEMA</code>·<code>SELECT</code>, 그리고 서버리스 컴퓨트</td>
+</tr>
+<tr>
+<td>결과 보기 (스키마 하나)</td>
+<td>카탈로그에 대한 <code>USE CATALOG</code>와 스키마에 대한 <code>MANAGE</code>, <code>READ METADATA</code>, 또는 <code>USE SCHEMA</code>·<code>SELECT</code></td>
+</tr>
+<tr>
+<td>요약 결과 보기</td>
+<td>카탈로그에 <code>USE CATALOG</code> 또는 <code>BROWSE</code>만 있으면 카탈로그와 스키마의 요약 결과를 볼 수 있음. 탐지 내용은 본인이 접근할 수 있는 테이블만 보임</td>
+</tr>
+<tr>
+<td>탐지 제외·재포함</td>
+<td>테이블에 대한 <code>APPLY TAG</code>, 상위 카탈로그와 스키마에 대한 <code>USE CATALOG</code>, <code>USE SCHEMA</code></td>
 </tr>
 </tbody>
 </table>
+<p>스키마 수준 접근을 쓰면 중앙 관리자 팀이 카탈로그 전체 결과에 대한 접근을 주지 않고도 분류 결과 검토를 스키마 소유자에게 위임할 수 있습니다.</p>
 <blockquote>
 <p><strong>참고</strong> 공식 문서는 결과 페이지의 자동 태깅 상태를 <strong>Active</strong>, <strong>Inactive</strong> 로 표기합니다. 메타스토어 수준에서는 일부 카탈로그에만 켜진 상태를 <strong>Partially Active</strong> 로 표시합니다.</p>
 </blockquote>
@@ -5893,6 +5919,10 @@
 <li><a href="https://docs.databricks.com/aws/en/admin/governed-tags/">Governed tags</a></li>
 <li><a href="https://docs.databricks.com/aws/en/data-governance/">Data governance with Unity Catalog</a></li>
 <li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/october">Databricks release notes, October 2026</a></li>
+<li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/december#lineage-for-user-defined-functions-is-now-generally-available">Lineage for user-defined functions is now generally available</a></li>
+<li><a href="https://docs.databricks.com/aws/en/release-notes/data-classification#data-classification-processes-japan-workspace-data-within-japan">Data Classification processes Japan workspace data within Japan</a></li>
+<li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/november#impact-analysis-in-unity-catalog-lineage-beta">Impact analysis in Unity Catalog lineage (Beta)</a></li>
+<li><a href="https://docs.databricks.com/aws/en/release-notes/data-classification#data-classification-no-longer-rescans-recreated-tables-or-scans-short-lived-temporary-tables">Data classification release notes: Data Classification no longer rescans recreated tables or scans short-lived temporary tables</a></li>
 </ul>
 
 

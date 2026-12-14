@@ -5527,7 +5527,7 @@
 
 <h1 id="인스트럭션과-스킬">인스트럭션과 스킬<a class="headerlink" href="#인스트럭션과-스킬" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>기준일: 2026-10-28 · 근거: 공식 문서 · 수준: 200</p>
+<p>기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 200</p>
 </blockquote>
 <h2 id="왜-필요한가">왜 필요한가<a class="headerlink" href="#왜-필요한가" title="Permanent link">&para;</a></h2>
 <p>Genie Code는 기본 설정으로도 쓸 수 있지만, 팀의 코딩 규칙이나 데이터 명명 규칙, 자주 반복하는 작업 절차는 매번 채팅에 적기 어렵습니다. 같은 설명을 반복하면 응답 품질이 흔들리고, 사람마다 다른 지침이 섞입니다.</p>
@@ -5702,14 +5702,41 @@
 </table>
 <h3 id="등록과-갱신">등록과 갱신<a class="headerlink" href="#등록과-갱신" title="Permanent link">&para;</a></h3>
 <ul>
-<li>스킬 폴더를 여는 방법: 패널의 <strong>Settings</strong> → <strong>Open skills folder</strong>.</li>
-<li>추가 폴더 등록: <strong>Settings</strong> 에서 <strong>스킬 폴더들을 담은 상위 폴더</strong> 를 등록합니다. 예를 들어 <code>/Users/&lt;username&gt;/my-skills/</code>처럼 하위에 스킬 폴더가 여러 개 있는 경로입니다. 문서는 <code>SKILL.md</code>가 바로 들어 있는 폴더를 등록하지 말라고 명시합니다. 등록된 폴더는 추가 방식이며, 스킬마다 켜고 끌 수 있습니다.</li>
+<li>스킬 목록 열기: Genie Code에서 <strong>Customizations</strong> 를 누르고 <strong>Skills</strong> 를 선택합니다. <strong>New</strong> 를 누르면 만들기 옵션이 나옵니다. 워크스페이스 관리자에게는 <strong>For everyone in this workspace</strong>(워크스페이스 스킬)와 <strong>Just for me</strong>(개인 스킬) 두 구역으로 나뉘어 보입니다.</li>
+<li>만드는 방법은 세 가지입니다.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>방법</th>
+<th>동작</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Create with Genie</td>
+<td><strong>New</strong> → <strong>Create with Genie</strong> 를 고르고, 새 채팅에서 만들 스킬을 설명합니다.</td>
+</tr>
+<tr>
+<td>Upload from computer</td>
+<td>컴퓨터에 있는 스킬 폴더를 업로드합니다. 폴더마다 <code>SKILL.md</code>가 있어야 하고 Agent Skills 규격을 따라야 합니다.</td>
+</tr>
+<tr>
+<td>수동 생성</td>
+<td>스킬 유형에 맞는 경로에 폴더와 <code>SKILL.md</code>를 직접 만듭니다.</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>저장 위치: 개인 스킬은 <code>/Users/{username}/.assistant/skills/</code>, 워크스페이스 스킬은 <code>/Workspace/.assistant/skills/</code>에 저장되며 워크스페이스 스킬은 모든 사용자에게 켜집니다.</li>
+<li>추가 폴더 등록: <strong>New</strong> → <strong>Add from workspace folder</strong> 에서 <strong>스킬 폴더들을 담은 상위 폴더</strong> 를 고릅니다(관리자는 <strong>Just for me</strong> 아래). 예를 들어 <code>/Users/&lt;username&gt;/my-skills/</code>처럼 하위에 스킬 폴더가 여러 개 있는 경로입니다. 폴더 읽기 권한이 필요합니다. 문서는 <code>SKILL.md</code>가 바로 들어 있는 폴더를 등록하지 말라고 명시합니다. 폴더 등록은 본인에게만 스킬을 추가하며, 기본 <code>.assistant/skills/</code> 폴더도 계속 쓸 수 있습니다. 등록한 폴더는 스킬 목록의 <strong>Folders</strong> 에서 보고 추가·제거하며, 목록에서 제거해도 폴더와 파일은 지워지지 않습니다.</li>
 <li>새 스킬: 다음 사용 시 인식됩니다.</li>
 <li>기존 스킬 수정: <strong>새 채팅을 열어야</strong> 반영됩니다. 문서는 수정이 "don't take effect in active chats"라고 설명합니다.</li>
 <li>설명이 예전 내용으로 남아 보이면 브라우저 탭을 강제 새로고침합니다.</li>
 </ul>
 <blockquote>
-<p><strong>참고</strong> 문서에는 스킬 업로드 기능이 나오지 않습니다. 문서가 설명하는 방식은 폴더와 파일을 경로에 직접 만드는 것입니다.</p>
+<p><strong>주의</strong> 기존 워크스페이스 스킬과 같은 이름의 워크스페이스 스킬을 업로드하면 워크스페이스의 모든 사용자에게 그 스킬이 교체됩니다.</p>
+<p><strong>참고</strong> Genie for Industries(GA)의 컨텍스트 엔진(context engine)은 산업별 정의와 지표를 담은 온톨로지를 Databricks 제공 스킬로 패키지해 포함합니다. 데이터 팀이 Genie Code에서 산업별 Genie Agent를 만들고, 비즈니스 사용자는 Genie One에서 질문합니다.</p>
 </blockquote>
 <h3 id="문서에-없는-것">문서에 없는 것<a class="headerlink" href="#문서에-없는-것" title="Permanent link">&para;</a></h3>
 <ul>
@@ -5767,6 +5794,7 @@
 <li><a href="https://docs.databricks.com/aws/en/genie-code/instructions">Add custom instructions</a></li>
 <li><a href="https://docs.databricks.com/aws/en/genie-code/skills">Agent skills</a></li>
 <li><a href="https://docs.databricks.com/aws/en/genie-code/genie-code-cli">Genie Code CLI</a></li>
+<li><a href="https://docs.databricks.com/aws/en/ai-bi/release-notes/2026#genie-for-industries-is-now-generally-available">Genie for Industries is now generally available</a></li>
 </ul>
 
 

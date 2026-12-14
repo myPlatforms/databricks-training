@@ -5359,7 +5359,7 @@
 
 <h1 id="구체화-뷰와-스트리밍-테이블">구체화 뷰와 스트리밍 테이블<a class="headerlink" href="#구체화-뷰와-스트리밍-테이블" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>기준일: 2026-10-28 · 근거: 공식 문서 · 수준: 200</p>
+<p>기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 200</p>
 </blockquote>
 <p>구체화 뷰(Materialized view)와 스트리밍 테이블(Streaming table)은 SQL 문장으로 정의한 결과를 Delta 테이블로 저장하고, 원천이 바뀌면 갱신하는 객체입니다. Databricks SQL 문서는 두 객체를 <strong>독립형(standalone) 구체화 뷰·스트리밍 테이블</strong> 로 SQL 웨어하우스 또는 서버리스 범용 컴퓨트의 노트북에서 만들고 새로 고침한다고 설명합니다. 이 페이지는 두 객체의 구문, 새로 고침, 실행 주체, 상태를 정리합니다.</p>
 <h2 id="왜-필요한가">왜 필요한가<a class="headerlink" href="#왜-필요한가" title="Permanent link">&para;</a></h2>
@@ -5424,6 +5424,7 @@
 <p><strong>주의</strong> 위 예시는 문서의 구문 요소(<code>COMMENT</code>, <code>SCHEDULE EVERY 1 DAY</code>)를 쓴 형태입니다. <code>SELECT</code> 본문은 설명용입니다. 실행 전 대상 카탈로그와 스키마 이름을 바꿉니다.</p>
 </blockquote>
 <p><strong>Managed Iceberg 구체화 뷰</strong>: 문서는 <code>USING ICEBERG</code> 옵션을 쓰는 관리형 Iceberg 구체화 뷰를 <strong>Public Preview</strong> 로 표기합니다. 나머지 구체화 뷰 구문에는 상태 라벨이 없습니다.</p>
+<p>구체화 뷰를 새로 고치려면 구체화 뷰의 소유자이거나, 구체화 뷰에 <code>SELECT</code>와 <code>REFRESH</code> 권한을 모두 가져야 합니다.</p>
 <h3 id="스트리밍-테이블">스트리밍 테이블<a class="headerlink" href="#스트리밍-테이블" title="Permanent link">&para;</a></h3>
 <p><strong>구문 (문서 기준)</strong></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>{ CREATE OR REFRESH STREAMING TABLE | CREATE STREAMING TABLE [ IF NOT EXISTS ] }
@@ -5435,7 +5436,9 @@
 <li>적용 대상: Databricks SQL. 문서는 이 명령을 Databricks SQL 웨어하우스(Unity Catalog 필요)용으로 설명합니다.</li>
 <li>설명: 스트리밍 또는 증분 데이터 처리를 위한 추가 기능을 가진 Delta 테이블입니다.</li>
 <li>다른 Databricks Runtime 컴퓨트에서 실행하면 구문만 파싱되고 테이블은 만들어지지 않는다고 명시합니다.</li>
-<li>지원 상태: <code>FLOW</code> 절은 <strong>Beta</strong>, <code>REPLACE USING</code> 흐름은 <strong>Beta</strong> 이며 Databricks Runtime 18.2 이상이 필요합니다. 명령 자체에는 상태 라벨이 없습니다.</li>
+<li>지원 상태: <code>FLOW</code> 절에는 상태 라벨이 없으며(이전 Beta 표기는 빠짐) Databricks SQL과 Databricks Runtime 17.3 이상에 적용됩니다. <code>REPLACE USING</code> 흐름은 <strong>GA</strong>(2026-12-01 릴리즈 노트)이며 Databricks Runtime 18.2 이상이 필요합니다. 명령 자체에는 상태 라벨이 없습니다.</li>
+<li>테이블 형식: <code>USING { DELTA | ICEBERG }</code>로 지정하며 기본값은 <code>DELTA</code>이고, 생성 후에는 바꿀 수 없습니다. <code>ICEBERG</code>는 외부 Iceberg 클라이언트가 읽고 쓸 수 있는 관리형 Iceberg 테이블을 만들며 <strong>Beta</strong> 입니다. 관리형 Iceberg 테이블은 <code>PARTITIONED BY</code>를 지원하지 않으므로 <code>CLUSTER BY</code>를 씁니다.</li>
+<li>권한: 만든 사용자가 소유자가 되며 기반 테이블에 대한 <code>SELECT</code>, 상위 카탈로그·스키마의 <code>USE CATALOG</code>·<code>USE SCHEMA</code>, 스키마의 <code>CREATE TABLE</code>이 필요합니다. 새로 고침은 소유자이거나 스트리밍 테이블에 <code>SELECT</code>와 <code>MANAGE</code>를 모두 가진 사용자가 할 수 있고, 서버리스 범용 컴퓨트에서는 소유자만 새로 고칠 수 있습니다. 조회에는 <code>USE CATALOG</code>·<code>USE SCHEMA</code>와 스트리밍 테이블의 <code>SELECT</code>가 필요합니다.</li>
 </ul>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1">-- read_files로 읽은 원천을 스트리밍 테이블로 적재한다 (문서 예시와 같은 형태)</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="k">CREATE</span><span class="w"> </span><span class="k">OR</span><span class="w"> </span><span class="n">REFRESH</span><span class="w"> </span><span class="n">STREAMING</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">main</span><span class="p">.</span><span class="n">raw</span><span class="p">.</span><span class="n">events</span>
@@ -5445,6 +5448,8 @@
 <blockquote>
 <p><strong>주의</strong> 문서의 예시는 Azure 저장소 경로를 씁니다. 위 예시의 <code>&lt;원천 경로&gt;</code>는 실제 Unity Catalog 볼륨 경로나 클라우드 저장소 경로로 바꿉니다. 파일 형식 옵션은 <code>read_files</code> 레퍼런스에서 확인합니다.</p>
 </blockquote>
+<p><strong><code>CREATE TABLE ... FLOW</code></strong>: SQL 레퍼런스에는 흐름(flow)이 쓰는 관리형 테이블을 만드는 <code>CREATE TABLE ... FLOW</code> 문이 따로 있습니다. 상태는 <strong>Beta</strong> 이고 Databricks SQL에 적용되며, 문서는 프리뷰를 켤 필요가 없다고 설명합니다. 이 문은 단일 append 흐름이 데이터를 쓰는 Unity Catalog 관리형 테이블을 만들고, 실행하면 Databricks가 그 흐름을 돌리는 서버리스 파이프라인을 만듭니다. 새로 고침은 스트리밍 테이블과 같은 방식으로 필요할 때 또는 일정에 따라 합니다. 문서는 스트리밍 테이블과 달리 결과가 backing table이 없는 표준 관리형 Delta 테이블이라고 설명합니다. 흐름 절은 <code>FLOW INSERT BY NAME query</code> 형태이며, 테이블 절은 모두 <code>FLOW</code> 키워드 앞에 둡니다.</p>
+<p><strong>OpenSharing 공유</strong>: 스트리밍 테이블 레퍼런스는 스트리밍 테이블을 OpenSharing으로 공유할 때 추가 제한이 적용된다고 안내합니다. 공유 문서의 "Add streaming tables to a share" 절에 따르면 공유하는 스트리밍 테이블에는 행 필터와 열 마스크, 파티션 필터를 둘 수 없습니다. Databricks-to-Open 공유 수신자는 현재 스냅샷만 읽을 수 있고, 시간 여행, 쿼리 이력, 스트리밍 읽기, CDF는 지원되지 않습니다.</p>
 <h3 id="구체화-뷰와-스트리밍-테이블-비교">구체화 뷰와 스트리밍 테이블 비교<a class="headerlink" href="#구체화-뷰와-스트리밍-테이블-비교" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -5473,7 +5478,7 @@
 <tr>
 <td>상태 라벨</td>
 <td>관리형 Iceberg 옵션은 Public Preview, 나머지는 라벨 없음</td>
-<td><code>FLOW</code>와 <code>REPLACE USING</code>은 Beta, 명령은 라벨 없음</td>
+<td><code>REPLACE USING</code>은 GA, <code>USING ICEBERG</code>는 Beta, 명령은 라벨 없음</td>
 </tr>
 <tr>
 <td>실행 가능한 곳</td>
@@ -5511,7 +5516,7 @@
 </tr>
 <tr>
 <td>상태</td>
-<td>Beta 기능(<code>FLOW</code>, <code>REPLACE USING</code>)과 Public Preview(Managed Iceberg)는 운영 필수 기능으로 쓰기 전 검토</td>
+<td>Beta 기능(스트리밍 테이블 <code>USING ICEBERG</code>, <code>CREATE TABLE ... FLOW</code>)과 Public Preview(Managed Iceberg 구체화 뷰)는 운영 필수 기능으로 쓰기 전 검토</td>
 </tr>
 <tr>
 <td>컴퓨트 제약</td>
@@ -5532,6 +5537,9 @@
 <li><a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-create-materialized-view">CREATE MATERIALIZED VIEW</a></li>
 <li><a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-create-streaming-table">CREATE STREAMING TABLE</a></li>
 <li><a href="https://docs.databricks.com/aws/en/sql/language-manual/">SQL language reference</a></li>
+<li><a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-create-table-flow">CREATE TABLE ... FLOW</a></li>
+<li><a href="https://docs.databricks.com/aws/en/opensharing/create-share">Create shares for OpenSharing</a></li>
+<li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/december#replace-using-flows-are-now-generally-available">REPLACE USING flows are now generally available</a></li>
 </ul>
 
 

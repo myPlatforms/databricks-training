@@ -5515,9 +5515,9 @@
 
 <h1 id="브랜치와-복구">브랜치와 복구<a class="headerlink" href="#브랜치와-복구" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>기준일: 2026-10-28 · 근거: 공식 문서 · 수준: 300</p>
+<p>기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 300</p>
 </blockquote>
-<p>이 페이지는 Lakebase의 데이터 분기(Branches)와 데이터 복구 기능을 다룹니다. 복구는 세 가지로 나뉩니다. 인스턴트 복구(Instant restore), 특정 시점 브랜치(Querying data at a point in time), 재해 복구(Disaster recovery)입니다. 재해 복구는 Private Preview입니다.</p>
+<p>이 페이지는 Lakebase의 데이터 분기(Branches)와 데이터 복구 기능을 다룹니다. 복구는 세 가지로 나뉩니다. 인스턴트 복구(Instant restore), 특정 시점 브랜치(Querying data at a point in time), 재해 복구(Disaster recovery)입니다. 재해 복구는 Databricks 담당 어카운트팀을 통해 접근을 신청해 승인되면 계정에서 켜집니다.</p>
 <h2 id="1-왜-필요한가">1. 왜 필요한가<a class="headerlink" href="#1-왜-필요한가" title="Permanent link">&para;</a></h2>
 <p>운영 데이터를 바꾸기 전에 같은 데이터로 테스트하고 싶을 때, 또는 실수로 데이터를 지웠을 때 원래 상태가 필요합니다. 전통적인 방식은 다음과 같습니다.</p>
 <table>
@@ -5653,7 +5653,7 @@
 <p>문서가 설명하는 절차는 UI뿐입니다. CLI나 API 명령은 원문에 없습니다.</p>
 <ol>
 <li>Lakebase 앱에서 프로젝트를 열고 사이드바의 <strong>Backup &amp; Restore</strong> 를 선택합니다.</li>
-<li><strong>Restore from history</strong> 에서 원본 브랜치를 고르고, 날짜·시각 선택기로 복구 시점을 고릅니다. <strong>Preview data</strong> 로 미리 볼 수 있습니다.</li>
+<li><strong>Restore from history</strong> 에서 원본 브랜치를 고르고, 날짜·시각 선택기로 복구 시점을 고릅니다.</li>
 <li><strong>Restore</strong> 를 클릭하고 확인 화면에서 <strong>Restore</strong> 를 한 번 더 클릭합니다.</li>
 <li>복구된 데이터를 쓰려면 애플리케이션의 연결 설정을 새 브랜치로 바꿉니다.</li>
 </ol>
@@ -5701,8 +5701,9 @@
 </blockquote>
 <h2 id="5-재해-복구-disaster-recovery">5. 재해 복구 (Disaster recovery)<a class="headerlink" href="#5-재해-복구-disaster-recovery" title="Permanent link">&para;</a></h2>
 <blockquote>
-<p><strong>참고</strong> 재해 복구 상태는 <strong>Private Preview</strong> 입니다. 원문은 "During the Private Preview, disaster recovery is not intended for production use."라고 명시합니다. 운영 설계에 넣지 마십시오.</p>
+<p><strong>참고</strong> 재해 복구 문서에는 기능 전체의 상태 라벨이 없습니다. 원문은 "Apply for access to Lakebase DR through your Databricks account team."이라고 안내하며, 승인되면 Databricks가 계정에서 켭니다. 주·보조 워크스페이스가 서로 다른 클라우드에 있는 복제(cross-cloud replication)는 Private Preview입니다.</p>
 </blockquote>
+<p>문서가 지원하지 않는다고 밝힌 기능은 리전 간 읽기 복제본, 스위치오버(RPO=0 제어형 장애 조치), 글로벌 엔드포인트, 같은 리전 내 워크스페이스 간 복제입니다.</p>
 <h3 id="51-동작-원리">5.1 동작 원리<a class="headerlink" href="#51-동작-원리" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -5714,7 +5715,7 @@
 <tbody>
 <tr>
 <td>복제 방식</td>
-<td>"Lakebase currently offers periodic replication, which synchronizes your data into another region" — 주기적 복제</td>
+<td>"Lakebase offers periodic replication, which synchronizes your data into another region" — 주기적 복제</td>
 </tr>
 <tr>
 <td>복제 대상</td>
@@ -5776,7 +5777,7 @@
 <tr>
 <td>상태</td>
 <td>원문에 상태 라벨 없음</td>
-<td>Private Preview</td>
+<td>원문에 상태 라벨 없음(담당 어카운트팀을 통한 접근 신청). cross-cloud 복제는 Private Preview</td>
 </tr>
 </tbody>
 </table>
@@ -5809,7 +5810,7 @@
 <tr>
 <td>재해 복구</td>
 <td>다른 리전으로 복구</td>
-<td>Private Preview, 수동 장애 조치, 운영 용도 아님</td>
+<td>담당 어카운트팀 승인 후 사용, 수동 장애 조치</td>
 </tr>
 </tbody>
 </table>
@@ -5818,7 +5819,7 @@
 <li><strong>보존 기간을 필요 이상으로 늘리지 않습니다.</strong> 기간을 늘리면 스토리지가 늘어납니다.</li>
 <li><strong>루트 브랜치 한도를 관리합니다.</strong> 복구를 반복하면 3개 한도에 빨리 닿습니다.</li>
 <li><strong>복구 후 연결을 바꿉니다.</strong> 복구는 새 브랜치를 만들 뿐이므로 애플리케이션 연결 문자열을 바꾸지 않으면 옛 데이터를 계속 봅니다.</li>
-<li><strong>재해 복구를 운영 설계에 넣지 않습니다.</strong> Private Preview 기간에는 운영 용도가 아니라고 문서가 명시합니다.</li>
+<li><strong>재해 복구 접근을 먼저 확보합니다.</strong> 담당 어카운트팀을 통해 신청하고 승인되어야 켜집니다. 장애 조치는 항상 수동이며, cross-cloud 복제는 Private Preview입니다.</li>
 <li><strong>자식 브랜치 변경은 자동으로 부모에 가지 않습니다.</strong> 운영 반영 경로를 따로 설계하십시오.</li>
 </ul>
 <h2 id="참고-문서">참고 문서<a class="headerlink" href="#참고-문서" title="Permanent link">&para;</a></h2>

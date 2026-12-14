@@ -5437,7 +5437,7 @@
 
 <h1 id="structured-streaming-기초">Structured Streaming 기초<a class="headerlink" href="#structured-streaming-기초" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>기준일: 2026-11-17 · 근거: 공식 문서 · 수준: 300</p>
+<p>기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 300</p>
 </blockquote>
 <h2 id="한눈에-보기">한눈에 보기<a class="headerlink" href="#한눈에-보기" title="Permanent link">&para;</a></h2>
 <p>Structured Streaming은 Apache Spark의 스트리밍 엔진입니다. 공식 문서는 배치 처리에 쓰는 것과 <strong>같은 Spark API</strong> 로 스트리밍 애플리케이션과 파이프라인을 만들 수 있다고 설명합니다. 이 장의 Auto Loader와 Lakeflow 파이프라인도 내부적으로 Structured Streaming 위에서 동작합니다. 이 페이지는 직접 스트리밍 쿼리를 작성할 때 알아야 할 네 가지, 즉 <strong>처리 모드와 트리거, 체크포인트, 워터마크, 출력 모드</strong> 를 다룹니다.</p>
@@ -5483,7 +5483,7 @@
 <tr>
 <td>기본값 (지정 없음)</td>
 <td>없음</td>
-<td>일반 목적 스트리밍. 문서는 3~5초 지연을 설명</td>
+<td>일반 목적 스트리밍. 간격 0ms인 <code>processingTime</code> 트리거와 같음. 각 마이크로배치가 이전 배치가 끝나자마자 시작하므로 지연은 마이크로배치 처리 시간에 달림</td>
 </tr>
 <tr>
 <td>고정 간격</td>
@@ -5557,6 +5557,9 @@
 <li><code>groupBy()</code>와 <code>window()</code>에서는 컬럼을 <strong>이름으로</strong> 참조해 이벤트 시간 표시를 유지하라고 문서가 설명합니다.</li>
 <li>문서는 Python과 Scala 문법만 보여 줍니다. SQL 형태는 이 페이지에서 확인하지 못했습니다.</li>
 </ul>
+<blockquote>
+<p><strong>참고</strong> Databricks Runtime 19의 2026-11-16 유지 관리 릴리즈부터 실시간 모드의 새 스트리밍 쿼리는 실시간 워터마크 전파(real-time watermark propagation)를 기본으로 씁니다. 상태 저장 연산자가 배치 안에서 이벤트 시간 워터마크를 전진시키므로, 늦은 이벤트가 현재 워터마크로 걸러지고 상태가 이전보다 빨리 제거됩니다. 기존 체크포인트에서 재시작한 쿼리는 원래 동작을 유지합니다. 새 쿼리에서 이전 동작을 유지하려면 시작 전에 <code>spark.databricks.streaming.realTimeMode.realTimeWatermark.enabled</code>를 <code>false</code>로 설정합니다.</p>
+</blockquote>
 <p><strong>트레이드오프</strong>: 워터마크가 짧으면 지연이 줄고 상태가 작아지지만 늦은 데이터를 덜 받아들입니다. 길면 늦은 데이터를 더 받아들이지만 상태가 커지고 결과 출력이 늦어집니다.</p>
 <h3 id="출력-모드">출력 모드<a class="headerlink" href="#출력-모드" title="Permanent link">&para;</a></h3>
 <table>
@@ -5598,7 +5601,7 @@
 </code></pre></div>
 <p>이 예시는 <code>trigger(availableNow=True)</code>를 쓰므로 실행 후 종료합니다. 상시 실행이 필요하면 트리거를 바꾸거나 생략하고, 운영에서는 Lakeflow 파이프라인이나 Jobs를 쓰는 편이 관리하기 쉽습니다(<a href="../pipelines-streaming-tables-and-mvs/">스트리밍 테이블과 구체화된 뷰</a>, <a href="../jobs-tasks-and-triggers/">Lakeflow Jobs 태스크와 트리거</a> 참고).</p>
 <blockquote>
-<p><strong>참고</strong> Structured Streaming에서 Lakebase로 쓸 때 병합 전략(merge strategies)으로 upsert가 개별 컬럼을 갱신하는 방식을 정할 수 있습니다. 첫 값 또는 마지막 값 유지, null 무시, 정렬 컬럼 기준 값 선택이 가능하며 Databricks Runtime 19 이상이 필요합니다.</p>
+<p><strong>참고</strong> Structured Streaming의 네이티브 Lakebase 싱크는 GA이며, 마이크로 배치와 실시간 모드에서 같은 커넥터로 동작한다고 Databricks 블로그가 발표했습니다. Lakebase로 쓸 때 병합 전략(merge strategies)으로 upsert가 개별 컬럼을 갱신하는 방식을 정할 수 있습니다. 첫 값 또는 마지막 값 유지, null 무시, 정렬 컬럼 기준 값 선택이 가능하며 Databricks Runtime 19 이상이 필요합니다.</p>
 </blockquote>
 <h2 id="트레이드오프">트레이드오프<a class="headerlink" href="#트레이드오프" title="Permanent link">&para;</a></h2>
 <table>
@@ -5652,6 +5655,8 @@
 <li><a href="https://www.databricks.com/blog/introducing-apache-spark-43-now-available-databricks-runtime-19">Introducing Apache Spark 4.3, now available in Databricks Runtime 19 (Databricks 블로그)</a></li>
 <li><a href="https://docs.databricks.com/aws/en/structured-streaming/real-time/reference">Real-time mode reference</a></li>
 <li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/november#control-lakebase-sink-upserts-with-merge-strategies">Control Lakebase sink upserts with merge strategies (릴리즈 노트, 2026년 11월)</a></li>
+<li><a href="https://docs.databricks.com/aws/en/release-notes/runtime/19#databricks-runtime-19-november-16-2026">Databricks Runtime 19 릴리즈 노트 (2026-11-16)</a></li>
+<li><a href="https://www.databricks.com/blog/announcing-general-availability-native-lakebase-postgres-sink-spark-structured-streaming">Announcing General Availability of the native Lakebase Postgres sink for Spark Structured Streaming (Databricks 블로그)</a></li>
 </ul>
 
 

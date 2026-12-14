@@ -5447,7 +5447,7 @@
 
 <h1 id="agent-bricks-cli로-에이전트-개발하기">Agent Bricks CLI로 에이전트 개발하기<a class="headerlink" href="#agent-bricks-cli로-에이전트-개발하기" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>기준일: 2026-10-28 · 근거: 공식 문서 · 수준: 200</p>
+<p>기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 200</p>
 </blockquote>
 <h2 id="왜-필요한가">왜 필요한가<a class="headerlink" href="#왜-필요한가" title="Permanent link">&para;</a></h2>
 <p>에이전트를 직접 만들 때 개발 팀은 보통 같은 작업을 반복합니다. 웹 서버를 세우고, 채팅 UI를 붙이고, 대화 상태를 저장하고, 트레이싱을 켜고, 배포 설정을 맞춥니다. 이 준비 작업이 에이전트 로직보다 오래 걸리는 경우가 많습니다.</p>
@@ -5468,7 +5468,7 @@
 <tbody>
 <tr>
 <td>설치</td>
-<td><code>pip install databricks-agentbricks</code></td>
+<td><code>uv tool install databricks-agentbricks</code> 또는 <code>pip install databricks-agentbricks</code></td>
 <td>CLI 설치</td>
 </tr>
 <tr>
@@ -5534,7 +5534,7 @@
 <h2 id="어떻게-쓰는가">어떻게 쓰는가<a class="headerlink" href="#어떻게-쓰는가" title="Permanent link">&para;</a></h2>
 <h3 id="1-퀵스타트">1. 퀵스타트<a class="headerlink" href="#1-퀵스타트" title="Permanent link">&para;</a></h3>
 <p>공식 퀵스타트의 명령을 그대로 옮긴 절차입니다. 워크스페이스 URL과 프로필 이름만 바꿉니다.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pip<span class="w"> </span>install<span class="w"> </span>databricks-agentbricks
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>uv<span class="w"> </span>tool<span class="w"> </span>install<span class="w"> </span>databricks-agentbricks
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>databricks<span class="w"> </span>auth<span class="w"> </span>login<span class="w"> </span>--host<span class="w"> </span>https://&lt;your-workspace-url&gt;<span class="w"> </span>--profile<span class="w"> </span>&lt;profile&gt;
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>agentbricks<span class="w"> </span>login<span class="w"> </span>--profile<span class="w"> </span>&lt;profile&gt;
@@ -5544,9 +5544,12 @@
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>agentbricks<span class="w"> </span>dev
 </code></pre></div>
-<p><code>agentbricks dev</code>는 로컬에서 포트 8000으로 에이전트를 띄웁니다. 배포는 다음 명령으로 합니다.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>agentbricks<span class="w"> </span>deploy<span class="w"> </span>my-agent
+<p>퀵스타트는 CLI 설치 명령으로 <code>uv tool install databricks-agentbricks</code>와 <code>pip install databricks-agentbricks</code> 두 가지를 안내합니다.</p>
+<p><code>agentbricks dev</code>는 채팅 앱과 에이전트 API를 <code>http://localhost:8000</code>에서 띄웁니다. 서버를 켜 둔 채 두 번째 터미널에서 <code>http://localhost:8000/api/invocations</code>로 POST 요청을 보내 로컬에서 시험할 수 있습니다. 요청 본문의 <code>id</code>는 요청마다 새 UUID, <code>session_id</code>는 요청이 속한 대화, <code>input</code>은 에이전트에 보낼 메시지입니다.</p>
+<p>배포는 프로젝트 디렉터리에서 다음 명령으로 합니다.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>agentbricks<span class="w"> </span>deploy
 </code></pre></div>
+<p><code>agentbricks init</code>이 이름 <code>my-agent</code>를 <code>agent.toml</code>에 기록했으므로 이름을 넘기지 않습니다. CLI는 <code>agent-bricks-my-agent</code>라는 이름의 앱을 만듭니다. <code>agentbricks deploy</code>는 배포가 끝날 때까지 기다립니다. 기다리지 않으려면 <code>--no-wait</code>를 붙이고 <code>agentbricks deployments wait</code>를 실행합니다. 배포된 에이전트는 <code>agentbricks endpoint invoke agent-bricks-my-agent --path /api/invocations --json ...</code>로 시험합니다.</p>
 <p><code>databricks auth login</code>과 <code>agentbricks login</code>은 두 개의 명령입니다. 한 줄로 이어 쓰지 않도록 주의하십시오. 퀵스타트 문서도 두 명령을 따로 실행하라고 안내합니다.</p>
 <h3 id="2-프레임워크-선택">2. 프레임워크 선택<a class="headerlink" href="#2-프레임워크-선택" title="Permanent link">&para;</a></h3>
 <p><code>agentbricks init --framework</code>에 쓸 수 있는 값은 문서에 다음 두 가지로 적혀 있습니다.</p>
@@ -5613,7 +5616,7 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>agentbricks<span class="w"> </span>deployments<span class="w"> </span>logs
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>agentbricks<span class="w"> </span>deployments<span class="w"> </span>stop
 </code></pre></div>
-<p>배포 상태와 로그는 <code>agentbricks deployments</code> 하위 명령(<code>list</code>, <code>get</code>, <code>wait</code>, <code>logs</code>, <code>start</code>, <code>stop</code>, <code>delete</code>)으로 봅니다.</p>
+<p>배포 상태와 로그는 <code>agentbricks deployments</code> 하위 명령(<code>list</code>, <code>get</code>, <code>wait</code>, <code>logs</code>, <code>start</code>, <code>stop</code>, <code>delete</code>)으로 봅니다. 배포가 실패하면 <code>agentbricks deployments logs agent-bricks-my-agent</code>처럼 앱 이름을 넣어 로그를 확인합니다.</p>
 <h2 id="함수-도구-작성-예시">함수 도구 작성 예시<a class="headerlink" href="#함수-도구-작성-예시" title="Permanent link">&para;</a></h2>
 <p>프레임워크별로 로컬 함수를 도구로 등록하는 방식은 다음과 같습니다. 아래 코드는 레거시 에이전트 서버 작성 페이지의 예시이므로, 새 프로젝트에서는 <code>agent/agent.py</code>의 실제 구조에 맞춰 옮겨 쓰십시오. 로컬 함수 도구는 <code>databricks.yml</code>에 별도 리소스 권한을 줄 필요가 없다고 문서가 설명합니다. 외부 데이터나 API가 필요하면 MCP 서버를 연결하고 권한을 줍니다.</p>
 <p>OpenAI Agents SDK:</p>
@@ -5678,7 +5681,7 @@
 <p>문서는 배포된 에이전트의 서버 종류를 바꿀 수 없다고 명시합니다. 서버를 바꾸려면 새 프로젝트를 <code>agentbricks init --server</code>로 만들고 새 이름으로 배포해야 합니다.</p>
 <h2 id="주의사항">주의사항<a class="headerlink" href="#주의사항" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Python 버전</strong>: 패키지는 Python 3.10에서도 설치되지만, 생성된 프로젝트는 Python 3.11 이상이 필요합니다. 문서는 Python 3.12를 권장합니다.</li>
+<li><strong>Python 버전</strong>: 퀵스타트의 요구 사항은 Python 3.11 이상이며, 문서는 Python 3.12를 권장합니다. Agent Bricks CLI 문서는 패키지 자체는 Python 3.10에서도 설치되지만, 생성된 프로젝트에는 Python 3.11 이상이 필요하다고 설명합니다.</li>
 <li><strong><code>uv</code> 필요</strong>: <code>init</code>, <code>dev</code>, <code>deploy</code>는 프로젝트 실행에 <code>uv</code>를 씁니다. 설치 실패 시 문서가 안내하는 명령은 <code>pip install --only-binary :all: databricks-agentbricks</code>와 <code>uv tool install --python 3.12 databricks-agentbricks</code>입니다.</li>
 <li><strong>배포 권한</strong>: <code>agentbricks deploy</code>를 실행하는 사용자는 앱, 저장소, MLflow 실험을 만들거나 관리할 권한이 있어야 합니다. 문서는 <code>--auth app</code> 도구에 한해 앱 서비스 프린시펄에 접근을 부여한다고 설명합니다.</li>
 <li><strong>로컬 실행의 메모리 상태</strong>: 로컬 채팅 앱은 메모리가 "Not connected"로 표시될 수 있습니다. 배포 전에 원격 저장소 연결을 확인하십시오.</li>

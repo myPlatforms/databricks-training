@@ -1272,10 +1272,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#22-의존성-모드-dependency-mode-beta" class="md-nav__link">
+  <a href="#22-의존성-모드-dependency-mode-public-preview" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2.2 의존성 모드 (Dependency mode, Beta)
+        2.2 의존성 모드 (Dependency mode, Public Preview)
       
     </span>
   </a>
@@ -5351,10 +5351,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#22-의존성-모드-dependency-mode-beta" class="md-nav__link">
+  <a href="#22-의존성-모드-dependency-mode-public-preview" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2.2 의존성 모드 (Dependency mode, Beta)
+        2.2 의존성 모드 (Dependency mode, Public Preview)
       
     </span>
   </a>
@@ -5481,7 +5481,7 @@
 
 <h1 id="클래식-컴퓨트">클래식 컴퓨트<a class="headerlink" href="#클래식-컴퓨트" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>기준일: 2026-11-09 · 근거: 공식 문서 · 수준: 200</p>
+<p>기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 200</p>
 </blockquote>
 <p>클래식 컴퓨트(Classic compute)는 올-퍼포즈(All-purpose), Job, Lakeflow 파이프라인용 자원으로, 사용자가 직접 만들고 설정하고 관리합니다. 자원은 고객 클라우드 계정에서 실행됩니다. 이 페이지는 클래식 컴퓨트를 설정할 때 가장 먼저 정하는 항목인 액세스 모드(Access mode), Databricks Runtime(DBR) 버전, 오토스케일링(Autoscaling), 자동 종료(Auto termination)를 다룹니다. 풀과 정책은 <a href="../pools-and-policies/">인스턴스 풀과 컴퓨트 정책</a> 페이지에서 다룹니다.</p>
 <h2 id="1-왜-필요한가">1. 왜 필요한가<a class="headerlink" href="#1-왜-필요한가" title="Permanent link">&para;</a></h2>
@@ -5538,10 +5538,13 @@
 <li>IMDS 접근 없음</li>
 <li>워크스페이스 VPC CIDR 범위 안의 IP 주소로 나가는 아웃바운드 연결은 포트 53, 80, 443, 5432만 허용</li>
 <li>DBR 19 이상에서 일부 Spark 설정 속성 제한</li>
+<li>Amazon SQS 읽기는 지원 런타임에서 서비스 자격 증명(service credential)을 써야 하며, <code>awsAccessKey</code>와 <code>awsSecretKey</code> 옵션은 거부됨</li>
+<li>파이프라인의 Python UDF는 캡처한 객체를 포함한 직렬화 크기가 약 1 MB를 넘으면 실패</li>
 </ul>
 <blockquote>
 <p><strong>주의</strong> 문서는 위 아웃바운드 포트 제한이 Databricks가 관리하는 서비스뿐 아니라 워크스페이스 VPC CIDR 범위 안의 모든 대상에 적용된다고 설명합니다. 예를 들어 인터페이스가 워크스페이스 VPC 안의 주소로 확인되는 Private Link 또는 VPC 엔드포인트에도 적용됩니다. 다른 포트로 이런 엔드포인트에 연결해야 하면 워크스페이스 CIDR 범위 밖의 VPC에 엔드포인트를 만들고 VPC 피어링으로 연결하라고 문서가 안내합니다.</p>
 </blockquote>
+<p>Standard 컴퓨트의 스트리밍 쿼리는 지원되는 모든 Databricks Runtime 버전에서 PySpark 사용자 정의 데이터 소스와 문서에 나열된 소스·싱크(예: Delta Lake 테이블, Auto Loader, Apache Kafka, Google Pub/Sub, Apache Pulsar, Amazon Kinesis, <code>foreach</code>, <code>foreachBatch</code>)를 쓸 수 있습니다. 지원하지 않는 소스나 싱크(예: Avro)를 쓰면 <code>UNSUPPORTED_STREAMING_SOURCE_PERMISSION_ENFORCED</code> 또는 <code>UNSUPPORTED_STREAMING_SINK_PERMISSION_ENFORCED</code> 오류로 실패하며, 커넥터 라이브러리를 허용 목록에 추가해도 스트리밍 소스·싱크로 쓸 수 있게 되지는 않습니다.</p>
 <p>R은 지원하지 않습니다. 권한 상승이 필요한 머신 접근, RDD API, 분산 머신러닝, GPU, R이 필요하면 Dedicated를 쓰라고 문서가 안내합니다.</p>
 <h4 id="dedicated-모드">Dedicated 모드<a class="headerlink" href="#dedicated-모드" title="Permanent link">&para;</a></h4>
 <p>Dedicated 모드는 한 사용자나 그룹에게 할당되며, 할당된 사용자나 그룹만 붙을 수 있습니다. 문서에 따르면 Dedicated 컴퓨트를 사용자에게 할당할 수 있는 주체는 워크스페이스 관리자입니다.</p>
@@ -5566,6 +5569,10 @@
 <td>주된 사용 목적</td>
 <td>RDD API, GPU 인스턴스, R 언어, 권한 상승이 필요한 머신 접근</td>
 </tr>
+<tr>
+<td>라이브러리 설치</td>
+<td>워크스페이스가 Dedicated 컴퓨트에 할당 아이덴티티 권한(assigned-identity permissions)을 강제하면, <code>CAN MANAGE</code> 권한이 있어도 할당된 아이덴티티나 그 아이덴티티로 동작할 수 있는 사용자만 컴퓨트 범위 라이브러리를 설치할 수 있습니다. 사용자나 그룹에 할당된 컴퓨트에서는 워크스페이스 관리자도 예외가 아닙니다</td>
+</tr>
 </tbody>
 </table>
 <blockquote>
@@ -5583,8 +5590,11 @@
 <p><strong>참고</strong> 릴리즈 노트에 따르면 UI에서 새 Job 컴퓨트(Jobs compute)를 만들 때 액세스 모드 기본값이 Dedicated에서 Auto로 바뀌었습니다. 다른 액세스 모드를 강제하는 컴퓨트 정책이 있으면 정책이 우선하며, 기존 Job은 바뀌지 않습니다. 규정 준수 보안 프로필(Compliance security profile)이 켜진 워크스페이스에서는 이 변경이 2026년 12월에 적용됩니다.</p>
 </blockquote>
 <p>액세스 모드를 명시적으로 정하지 않으면 워크로드가 의도와 다른 모드에서 돌 수 있으므로, 운영 설정에서는 Auto보다 명시적인 선택을 권합니다.</p>
-<h3 id="22-의존성-모드-dependency-mode-beta">2.2 의존성 모드 (Dependency mode, Beta)<a class="headerlink" href="#22-의존성-모드-dependency-mode-beta" title="Permanent link">&para;</a></h3>
-<p>문서는 Standard 액세스 모드 컴퓨트에서 DBR 19 이상일 때 <strong>의존성 모드(Dependency mode)</strong> 를 Beta로 표기합니다.</p>
+<h3 id="22-의존성-모드-dependency-mode-public-preview">2.2 의존성 모드 (Dependency mode, Public Preview)<a class="headerlink" href="#22-의존성-모드-dependency-mode-public-preview" title="Permanent link">&para;</a></h3>
+<p>문서는 Standard 액세스 모드 컴퓨트에서 DBR 19 이상일 때 <strong>의존성 모드(Dependency mode)</strong> 를 Public Preview로 표기합니다. 워크스페이스 관리자는 Previews 페이지의 <strong>Environments on Standard Compute</strong> 토글로 이 기능 접근을 제어합니다. 2026년 12월 릴리즈 노트는 Standard 액세스 모드와 DBR 19 이상 클래식 컴퓨트의 노트북과 잡에서 기본 환경(base environments)으로 Python 의존성을 관리하는 기능을 Public Preview로 공지했습니다.</p>
+<blockquote>
+<p><strong>주의</strong> 환경 버전(environment version)이 지원 종료 후 수명 종료(end of life)에 이르면 제거되어 새 워크로드를 시작할 수 없고, 그 버전에서 실행 중인 워크로드도 실패합니다. 지원되는 환경 버전으로 옮기십시오.</p>
+</blockquote>
 <table>
 <thead>
 <tr>
@@ -5605,7 +5615,7 @@
 </table>
 <p>문서는 Cluster libraries 방식을 "The classic behavior"라고 부릅니다.</p>
 <h3 id="23-databricks-runtimedbr-버전">2.3 Databricks Runtime(DBR) 버전<a class="headerlink" href="#23-databricks-runtimedbr-버전" title="Permanent link">&para;</a></h3>
-<p>공식 Runtime 릴리즈 노트 페이지 기준으로 2026-11-09 현재 다음 버전이 보입니다.</p>
+<p>공식 Runtime 릴리즈 노트 페이지를 2026-12-14에 확인한 기준으로 다음 버전이 보입니다.</p>
 <table>
 <thead>
 <tr>
@@ -5618,7 +5628,7 @@
 <tbody>
 <tr>
 <td>19</td>
-<td>4.2.0</td>
+<td>4.3.0</td>
 <td>2026-07-23</td>
 <td>LTS 전환 시 결정</td>
 </tr>
@@ -5786,6 +5796,8 @@
 <li><strong>Runtime 지원 종료일을 확인하십시오.</strong> 지원이 끝난 버전은 보안 패치를 받지 못합니다. 운영 Job은 LTS 중 지원 기간이 남은 버전을 고르는 것이 일반적입니다.</li>
 <li><strong>오토스케일링과 Spark 동적 할당을 동시에 켜지 마십시오.</strong> 문서가 명시한 충돌입니다.</li>
 <li><strong>자동 종료를 설정하십시오.</strong> 설정하지 않으면 사용하지 않는 컴퓨트에 비용이 계속 나갑니다.</li>
+<li><strong>레거시 자격 증명 패스스루(credential passthrough)를 옮기십시오.</strong> Databricks Runtime 20 이상에서는 이 접근 모드를 지원하지 않습니다. DBR 20으로 올리려면 Standard 또는 Dedicated 액세스 모드로 바꾸십시오. Clusters API나 Terraform에서 <code>single_user_name</code>만 설정하고 <code>data_security_mode</code>를 빼면 패스스루가 기본으로 적용되어 DBR 20 이상에서 <code>INVALID_PARAMETER_VALUE</code> 오류로 실패하므로, 예를 들어 <code>DATA_SECURITY_MODE_DEDICATED</code>를 함께 설정하십시오.</li>
+<li><strong>CAN VIEW 권한은 읽기 전용입니다.</strong> 컴퓨트의 CAN VIEW는 GA이며 구성, Spark UI, 메트릭을 볼 수 있지만 컴퓨트에서 코드를 실행할 권한은 주지 않습니다.</li>
 </ul>
 <h2 id="참고-문서">참고 문서<a class="headerlink" href="#참고-문서" title="Permanent link">&para;</a></h2>
 <ul>
@@ -5798,6 +5810,10 @@
 <li><a href="https://docs.databricks.com/api/workspace/clusters/create">Clusters API 레퍼런스</a></li>
 <li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/november#new-jobs-compute-defaults-to-auto-access-mode">2026년 11월 릴리즈 노트: New jobs compute defaults to Auto access mode (AWS)</a></li>
 <li><a href="https://docs.databricks.com/aws/en/release-notes/whats-coming#new-jobs-compute-will-soon-default-to-auto-access-mode-for-workspaces-with-the-compliance-security-profile-enabled">What's coming: Compliance security profile 워크스페이스의 Auto access mode 기본값 (AWS)</a></li>
+<li><a href="https://docs.databricks.com/aws/en/release-notes/whats-coming#credential-passthrough-isnt-supported-in-databricks-runtime-20">Credential passthrough isn't supported in Databricks Runtime 20</a></li>
+<li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/december#can-view-permission-for-compute-is-generally-available">CAN VIEW permission for compute is generally available</a></li>
+<li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/december#base-environments-on-classic-compute-are-now-in-public-preview">Base environments on classic compute are now in Public Preview</a></li>
+<li><a href="https://docs.databricks.com/aws/en/release-notes/serverless/environment-version/">Serverless environment versions</a></li>
 </ul>
 
 

@@ -5459,7 +5459,7 @@
 
 <h1 id="ai-search와-검색-기반-에이전트">AI Search와 검색 기반 에이전트<a class="headerlink" href="#ai-search와-검색-기반-에이전트" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>기준일: 2026-10-28 · 근거: 공식 문서 · 수준: 200</p>
+<p>기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 200</p>
 </blockquote>
 <h2 id="왜-필요한가">왜 필요한가<a class="headerlink" href="#왜-필요한가" title="Permanent link">&para;</a></h2>
 <p>에이전트가 사내 문서나 대량의 텍스트를 다루려면 질문과 관련된 조각을 찾아 프롬프트에 넣어야 합니다. 모델의 학습 데이터에는 회사 문서가 없고, 프롬프트에 전부 넣기에는 문서가 너무 큽니다. 검색 기반 생성(RAG, Retrieval-Augmented Generation)은 이 문제를 검색 단계로 해결합니다.</p>
@@ -5496,7 +5496,7 @@
 <td>Direct Vector Access</td>
 <td>사용자가 계산</td>
 <td>수동 (REST API로 갱신)</td>
-<td>임베딩 테이블이 바뀔 때 API로 직접 갱신. 소스 유형 목록은 문서에 없음</td>
+<td>임베딩 테이블이 바뀔 때 API로 직접 갱신. 표준 엔드포인트에서만 지원. 소스 유형 목록은 문서에 없음</td>
 </tr>
 <tr>
 <td>전체 텍스트 검색 인덱스 (Beta)</td>
@@ -5751,7 +5751,7 @@
 </tr>
 <tr>
 <td>표준인가 스토리지 최적화인가</td>
-<td>스토리지 최적화는 Triggered만 지원. 임베딩 차원이 16으로 나누어 떨어져야 함</td>
+<td>스토리지 최적화는 Triggered만 지원. 임베딩 차원이 16으로 나누어 떨어져야 함. Direct Vector Access 인덱스는 스토리지 최적화에서 지원되지 않으므로 표준 엔드포인트를 씀</td>
 </tr>
 <tr>
 <td>벡터만인가 하이브리드인가</td>
@@ -5768,7 +5768,10 @@
 <li><strong>인덱스 이름 규칙</strong>: 공백, 마침표, 슬래시, 제어 문자를 쓸 수 없습니다.</li>
 <li><strong>임베딩 엔드포인트 설정</strong>: 대규모 데이터에는 GPU 엔드포인트를 쓰고, CPU 엔드포인트는 소규모 데이터와 테스트에만 씁니다. 임베딩 엔드포인트의 기본 "Scale to zero" 선택은 해제하십시오. 그대로 두면 첫 질의가 시간 초과될 수 있다고 문서가 설명합니다.</li>
 <li><strong>QPS 조정 상태</strong>: 엔드포인트의 목표 QPS를 바꾸면 응답 상태가 <code>SCALING_CHANGE_IN_PROGRESS</code>에서 <code>SCALING_CHANGE_APPLIED</code>로 바뀝니다. 적용이 끝나기 전에 부하 테스트 결과를 해석하지 마십시오.</li>
-<li><strong>전체 텍스트 검색의 Beta 상태</strong>: 전체 텍스트 인덱스와 <code>FULL_TEXT</code> 질의는 Beta입니다. 운영 적용 전에 상태를 확인하십시오.</li>
+<li><strong>질의 권한</strong>: 인덱스를 조회하는 사용자는 Workspace access 엔타이틀먼트가 있어야 합니다. consumer access만 있는 사용자는 403 오류를 받습니다.</li>
+<li><strong>질의 페이로드 로깅(Beta)</strong>: 질의 요청과 응답을 <code>system.telemetry.otel_logs</code> 시스템 테이블에 기록하며, 표준·스토리지 최적화 엔드포인트 인덱스에서 쓸 수 있습니다. Previews 페이지에서 AI Search Quality Mode 프리뷰가 켜져 있는 동안 새 인덱스는 생성 요청에서 <code>payload_logging_enabled</code>를 <code>false</code>로 지정하지 않으면 로깅이 기본으로 켜집니다. 설정을 바꾸려면 인덱스의 카탈로그에 <code>USE CATALOG</code>, 스키마에 <code>USE SCHEMA</code>, 인덱스에 <code>MODIFY</code>가 필요합니다.</li>
+<li><strong>전체 텍스트 검색의 Beta 상태</strong>: 전체 텍스트 인덱스와 <code>FULL_TEXT</code> 질의는 Beta입니다. 사용하려면 Previews에서 <strong>AI Search: Full-Text Search</strong>(구 Vector Search: Full-Text Search)를 켭니다. 운영 적용 전에 상태를 확인하십시오.</li>
+<li><strong>엔드포인트 모니터링</strong>: 엔드포인트 메트릭에서 실패한 질의가 임베딩 모델 엔드포인트에서 왔는지 AI Search에서 왔는지, 표준 엔드포인트의 인덱스에 초당 몇 행이 쓰이는지 확인할 수 있습니다. 엔드포인트 수준의 질의율, 지연 시간, 오류는 "Monitor AI Search endpoints" 문서를 따릅니다.</li>
 <li><strong>청킹 설계</strong>: 문서 분할 방식과 청크 크기는 공식 AI Search 페이지에서 권장값을 찾지 못했습니다. 이 장은 그 부분을 특정 수치로 제시하지 않습니다. 소스 테이블을 설계할 때 청크 단위와 메타데이터(출처, 문서 ID, 날짜)를 함께 두는 편이 나중에 필터링과 출처 표시에 유리합니다. 이는 설계 판단이며 문서 권장 사항이 아닙니다.</li>
 </ul>
 <h2 id="참고-문서">참고 문서<a class="headerlink" href="#참고-문서" title="Permanent link">&para;</a></h2>
@@ -5779,6 +5782,7 @@
 <li><a href="https://docs.databricks.com/aws/en/agents/mcp-tools/built-in-mcp-services">Use AI Search as an MCP tool</a></li>
 <li><a href="https://docs.databricks.com/aws/en/tables/features/change-data-feed">Change data feed</a></li>
 <li><a href="https://docs.databricks.com/aws/en/iceberg/iceberg-v3">Iceberg v3</a></li>
+<li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/november#ai-search-endpoint-metrics-show-error-sources-and-ingestion-rate">AI Search endpoint metrics show error sources and ingestion rate (릴리즈 노트, 2026년 11월)</a></li>
 </ul>
 
 

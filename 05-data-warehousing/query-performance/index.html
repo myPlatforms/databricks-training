@@ -5481,7 +5481,7 @@
 
 <h1 id="쿼리-성능-최적화">쿼리 성능 최적화<a class="headerlink" href="#쿼리-성능-최적화" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>기준일: 2026-10-29 · 근거: 공식 문서 · 수준: 300</p>
+<p>기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 300</p>
 </blockquote>
 <p>이 페이지는 <strong>쿼리 측면</strong> 의 성능 점검을 다룹니다. 성능 인사이트(Performance insights)를 해석하고, 통계 수집·조인 힌트·캐시 같은 쿼리와 테이블 쪽 수단을 고르는 방법입니다. SQL 웨어하우스의 유형과 크기를 고르는 기준은 <a href="../../03-compute/sql-warehouses/">SQL 웨어하우스</a>에서 다룹니다. 지표 화면 읽는 법은 <a href="../query-profile/">쿼리 프로필 읽기</a>를 참고하십시오.</p>
 <h2 id="왜-필요한가">왜 필요한가<a class="headerlink" href="#왜-필요한가" title="Permanent link">&para;</a></h2>
@@ -5495,7 +5495,7 @@
 </ul>
 <p>인사이트에 실행 가능한 권장 사항이 있으면 <strong>Optimize</strong> 를 선택해 Genie Code를 열 수 있습니다. 쿼리 변경이 필요한 인사이트는 Genie Code가 쿼리를 다시 쓰고 승인을 요청하며, 테이블·컴퓨트 변경은 평이한 문장으로 권장 조치를 설명합니다. 이미 자동 적용된 최적화는 <strong>Accelerated</strong> 라벨로 표시되며 조치가 필요 없습니다.</p>
 <h3 id="인사이트와-공식-권장-조치">인사이트와 공식 권장 조치<a class="headerlink" href="#인사이트와-공식-권장-조치" title="Permanent link">&para;</a></h3>
-<p>공식 문서는 인사이트를 네 묶음(쿼리 최적화 9개, 데이터 배치 6개, 컴퓨트·자원 3개, 적용된 가속 4개)으로 나누고 각각 권장 조치를 적습니다. 아래 표는 원문 설명을 요약한 것입니다.</p>
+<p>공식 문서는 인사이트를 네 묶음(쿼리 최적화 9개, 데이터 배치 6개, 컴퓨트·자원 4개, 적용된 가속 4개)으로 나누고 각각 권장 조치를 적습니다. 아래 표는 원문 설명을 요약한 것입니다.</p>
 <table>
 <thead>
 <tr>
@@ -5595,6 +5595,12 @@
 <td><code>MANUAL_DATA_LAYOUT</code></td>
 <td>수동 최적화된 테이블로 Automatic Liquid Clustering의 이점 가능</td>
 <td>관리형 테이블로 전환, Predictive Optimization 또는 자동 클러스터링 사용</td>
+</tr>
+<tr>
+<td>컴퓨트·자원</td>
+<td><code>COMPUTE_SIZE</code></td>
+<td>서버리스 Job·파이프라인이 컴퓨트 객체의 rate limit에 도달해 오토스케일러가 그 크기 이상으로 Spark executor를 늘리지 않음</td>
+<td>더 큰 크기의 서버리스 컴퓨트 객체에서 실행하거나, 워크스페이스 관리자에게 접근 또는 크기 상향 요청</td>
 </tr>
 <tr>
 <td>컴퓨트·자원</td>
