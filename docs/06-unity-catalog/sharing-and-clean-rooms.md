@@ -162,7 +162,7 @@ REVOKE SELECT ON SHARE <share-name> FROM RECIPIENT <recipient-name>;
 | 에이전트 스킬 공유 (OpenSharing·Marketplace) | GA. 일부 계정은 Agent Skill Sharing 프리뷰를 켜야 하고, Beta인 Enhanced Unity AI Gateway 프리뷰가 필요 | 릴리즈 노트 |
 | Clean Room: 공유 출력 | GA (2026-10-13 공지). 2026-11-07 공지로 Enterprise 가격 등급 계정에서 기본으로 켜짐 | 릴리즈 노트 |
 | Clean Room: JAR 워크로드 | GA (2026-10-13 공지). JAR 분석과 JAR UDF는 2026-11-07 공지로 Enterprise 가격 등급 계정에서 기본으로 켜짐 | 릴리즈 노트 |
-| Clean Room: 서버리스 GPU 노트북 | GA (2026-10-28 공지). 2026-11-26 이후 Enterprise 가격 등급 계정에서 기본으로 켜질 예정이며, 그 전에는 계정 관리자가 계정 콘솔 Previews에서 Clean Rooms AI Runtime을 켬 | 릴리즈 노트, What's coming |
+| Clean Room: 서버리스 GPU 노트북 | GA (2026-10-28 공지). What's coming 문서는 2026-11-26 또는 그 이후 Enterprise 가격 등급 계정에서 기본으로 켜진다고 예고했지만, 기준일(2026-12-14) 현재 Clean Room 노트북 문서는 여전히 "turned off by default"로 적고 계정 관리자가 계정 콘솔 Previews에서 Clean Rooms AI Runtime을 켜라고 안내함. 계정의 Previews 상태를 직접 확인. 노트북은 Standard 기본 환경 버전 4 이상 또는 AI 기본 환경 필요 | 릴리즈 노트, What's coming |
 | Marketplace 메트릭 뷰 리스팅 | GA (2026-11-05 공지). 공유된 메트릭 뷰는 Databricks 수신자만 사용 가능 | 릴리즈 노트 |
 | 공유받은 뷰·구체화된 뷰·스트리밍 테이블에 수신자가 ABAC 행 필터·열 마스크 적용 | 뷰에 대한 ABAC 정책은 GA (2026-12-08 릴리즈 노트, Databricks Runtime 19 이상). 대부분의 워크스페이스에서 기본으로 켜져 있고, 규정 준수 보안 프로필이 켜진 워크스페이스 등 일부 워크스페이스는 관리자가 Previews 페이지에서 ABAC on Views를 켜야 함 | 릴리즈 노트, 공식 문서 |
 | OpenSharing Global Distribution | Beta | 공식 문서, 릴리즈 노트 |
@@ -201,6 +201,7 @@ REVOKE SELECT ON SHARE <share-name> FROM RECIPIENT <recipient-name>;
 
 ## 참고 문서
 
+- [Run notebooks in clean rooms](https://docs.databricks.com/aws/en/clean-rooms/clean-room-notebook)
 - [OpenSharing overview](https://docs.databricks.com/aws/en/opensharing/)
 - [Share data (Databricks-to-Databricks)](https://docs.databricks.com/aws/en/opensharing/share-data-databricks)
 - [Share data (Databricks-to-Open)](https://docs.databricks.com/aws/en/opensharing/share-data-open)

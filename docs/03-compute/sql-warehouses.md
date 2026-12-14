@@ -1,6 +1,6 @@
 # SQL 웨어하우스
 
-> 기준일: 2026-11-17 · 근거: 공식 문서 · 수준: 200
+> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 200
 
 SQL 웨어하우스(SQL warehouse)는 SQL 쿼리, 대시보드, BI 도구 연결을 위해 쓰는 컴퓨트입니다. 유형은 서버리스(Serverless), Pro, Classic 세 가지이고, 크기(T-shirt size)와 클러스터 수 범위를 정해 씁니다. 이 페이지는 세 유형의 차이, 크기와 클러스터 개념, 자동 확장과 자동 중지, 큐 동작, 설정 방법을 다룹니다. 서버리스 노트북과 Job의 컴퓨트는 [서버리스 컴퓨트](serverless-compute.md) 페이지에서 다룹니다.
 
@@ -34,6 +34,22 @@ SQL 쿼리는 노트북 Job과 다른 패턴을 가집니다. 많은 사용자�
 #### Lakehouse Real-Time (Beta)
 
 문서는 Lakehouse Real-Time(Lakehouse//RT)을 저지연·고동시성 워크로드용 서버리스 웨어하우스 유형으로 소개하며 상태는 **Beta** 입니다. 지원하는 쿼리는 `SELECT`뿐입니다. Databricks 블로그는 Lakehouse//RT가 선택한 크기와 관계없이 노드 한 개 단위로도 용량을 늘릴 수 있다고 설명합니다. 운영 쿼리에 쓰기 전에 Beta 상태를 확인하십시오.
+
+문서는 셀프서비스로 켤 수 없다고 안내합니다("Reach out to your Databricks account team to enable this feature in your account."). 담당 어카운트팀이 계정에서 켜면 워크스페이스 관리자가 **Previews** 에서 Lakehouse RT를 켜고, 그 뒤 Real-Time 웨어하우스 유형이 보입니다. 서버리스 컴퓨트를 지원하는 리전이어야 합니다.
+
+문서의 제한 사항 절이 밝힌 미지원 항목은 다음과 같습니다.
+
+| 구분 | 지원하지 않는 것 |
+|---|---|
+| 도구·기능 | Genie(Genie Agents 포함), Jobs 태스크 |
+| 테이블 | Unity Catalog 기본 스토리지 테이블, 외부 테이블, Hive metastore 테이블, Delta Sharing 테이블, 임시 테이블, CSV·JSON·Avro·Parquet·ORC·텍스트 형식 테이블. 외부(foreign) 테이블과 Lakehouse Federation도 미지원(Lakebase 데이터베이스에서 등록한 카탈로그는 예외) |
+| 명령 | 쓰기(`INSERT`, `UPDATE`, `DELETE`, `MERGE`, CTAS), DDL, `GRANT`/`REVOKE`, 스크립팅·저장 프로시저, 다중 문 트랜잭션, `OPTIMIZE`·`ANALYZE`·`VACUUM`·`REFRESH` |
+| SQL | 읽기 쿼리만, ANSI 모드만. AI 함수, XPath·XML 함수, 일부 공간(spatial)·H3 함수 |
+| 세밀한 접근 제어 | 보호된 테이블의 `table_changes` CDF 읽기, 뷰의 ABAC 정책, 정책 함수 안의 여러 `DISTINCT` 인자 집계 |
+| 드라이버 | Simba Spark ODBC, Databricks ODBC 드라이버(문서는 Databricks OSS ODBC Driver 권장), Thrift 프로토콜 연결 |
+| 보안 | 컴플라이언스 보안 프로필(compliance security profile) 워크스페이스 |
+
+> **참고** 문서는 조인·무거운 집계에 대해 "Pre-aggregate with materialized views instead of joining large tables at query time."이라고 권장합니다. 구체화 뷰는 지원 테이블 유형이므로 결과를 미리 계산해 두고 Lakehouse//RT로 조회하는 구성이 맞습니다.
 
 ### 2.2 크기 (Cluster size)
 
@@ -166,7 +182,7 @@ databricks warehouses list --profile <PROFILE_NAME>
 - **자동 중지를 설정하십시오.** 기본값은 120분입니다. 짧은 대화형 조회 워크로드는 더 짧게 잡는 것이 비용에 유리합니다.
 - **Pro와 Classic은 인스턴스 요금이 별도로 청구됩니다.** 웨어하우스가 실행 중이면 DBU 외에 인스턴스 요금이 나갑니다. 비용 구조는 [비용 구조 비교](cost-structure.md)에서 다룹니다.
 - **Predictive IO와 Intelligent Workload Management를 구분하십시오.** Pro는 Predictive IO를 지원하지만 Intelligent Workload Management는 지원하지 않습니다. Classic은 Photon만 지원합니다.
-- **Beta 기능은 Previews에서 켜야 하는 경우가 있습니다.** 문서가 명시한 웨어하우스 수준 문장 시간 제한(statement timeout)은 Beta이며 Previews 페이지에서 켜야 합니다.
+- **웨어하우스 수준 문장 시간 제한(statement timeout)을 검토하십시오.** 릴리즈 노트(2026-11-20)에 따르면 이 기능은 GA입니다. Create·Update warehouse API의 `statement_timeout` 필드(초, 0~172800)로 설정하며 SDK, Terraform, Declarative Automation Bundles도 쓸 수 있습니다. 여러 범위에 설정하면 세션 > 웨어하우스 > 워크스페이스 순으로 적용되고, Update API로 값을 바꾸면 웨어하우스가 재시작됩니다. `0`은 웨어하우스 수준 제한을 없앱니다.
 
 ## 참고 문서
 
@@ -176,4 +192,6 @@ databricks warehouses list --profile <PROFILE_NAME>
 - [SQL warehouse 생성 (AWS)](https://docs.databricks.com/aws/en/compute/sql-warehouse/create)
 - [웨어하우스 REST API 레퍼런스 (생성)](https://docs.databricks.com/api/workspace/warehouses/create)
 - [2026년 9월 릴리즈 노트 — Query tags for SQL warehouses GA (AWS)](https://docs.databricks.com/aws/en/release-notes/product/2026/september)
+- [SQL warehouse behavior — Statement timeout (AWS)](https://docs.databricks.com/aws/en/compute/sql-warehouse/warehouse-behavior#statement-timeout)
+- [Lakehouse Real-Time (AWS)](https://docs.databricks.com/aws/en/compute/sql-warehouse/real-time)
 - [Lakehouse//RT: scale real-time analytics, not your bill (Databricks 블로그)](https://www.databricks.com/blog/lakehousert-scale-real-time-analytics-not-your-bill)

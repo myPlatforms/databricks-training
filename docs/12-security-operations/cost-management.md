@@ -106,6 +106,35 @@ Unity Gateway 예산에는 추가 기능이 있습니다. 사용자별 임계값
 
 거버넌스 허브(Governance Hub)에 비용 페이지가 있으며 상태는 **Beta** 입니다. 문서 목록에서는 "Drill-down into costs with Governance Hub"로 소개됩니다.
 
+2026년 12월 릴리즈 노트(2026-12-02)에 따르면 거버넌스 허브에 **Data Storage**(Beta)가 추가되었습니다. 계정 전체에서 Unity Catalog 테이블이 쓰는 스토리지를 메타스토어 → 카탈로그 → 스키마 → 테이블 순으로 내려가며 봅니다. 문서의 테이블 목록에는 활성 크기(Active size), 지난 30일 증감(Growth), 지난 30일 쿼리 수(Popularity), 보존 기간, 소유자, 유형이 나옵니다. 활성 크기는 시간 여행에만 쓰이는 파일과 `VACUUM`이 지울 수 있는 파일을 뺀 값입니다. 문서는 크고 조회가 적은 테이블을 검토·보관·삭제 후보로 보라고 안내합니다. 거버넌스 허브는 계정 관리자가 Previews 페이지에서 켭니다.
+
+### 쿼리별 비용 귀속: `system.billing.attributed_cost` (Beta)
+
+2026년 12월 릴리즈 노트(2026-12-08)는 귀속 비용 시스템 테이블(attributed cost system table)이 Beta라고 발표했습니다. 공유 웨어하우스 비용을 워크로드별 몫으로 추정해 차지백(charge back)·쇼백(show back)에 씁니다.
+
+- Beta 기간에는 SQL 웨어하우스 쿼리만 들어 있고, 행 하나가 쿼리 하나입니다. 잡·서버리스 노트북 같은 다른 사용량은 `system.billing.usage`에서 봅니다.
+- 주요 열은 `active_usage_quantity`(쿼리가 쓴 것으로 추정한 DBU 몫), `active_usage_list_cost`(할인 전 정가 기준 비용), `identity_metadata.executed_by`(실행 주체), `usage_metadata.sql.query_source`(잡·대시보드·알림·노트북 등 출처), `granular_tags.query_tags`입니다.
+- 웨어하우스가 켜져 있지만 쿼리가 없는 유휴 시간은 귀속되지 않습니다. 따라서 귀속 합계는 웨어하우스 전체 청구량 이하이고 나머지는 `system.billing.usage`에 남습니다.
+- 기본적으로 관리자만 조회할 수 있습니다. 문서는 사용자·그룹별 동적 뷰를 만들어 공유하라고 권장합니다. 레코드는 보통 24시간 안에 나타납니다.
+
+```sql
+-- Top 10 most expensive SQL warehouse queries this month (official example)
+SELECT
+  a.usage_metadata.sql.statement_id,
+  a.identity_metadata.executed_by,
+  a.usage_metadata.sql.warehouse_id,
+  a.active_usage_quantity,
+  a.active_usage_list_cost,
+  q.statement_text
+FROM system.billing.attributed_cost a
+  LEFT JOIN system.query.history q
+    ON q.statement_id = a.usage_metadata.sql.statement_id
+    AND q.workspace_id = a.workspace_id
+WHERE a.usage_date >= date_trunc('MONTH', current_date())
+ORDER BY a.active_usage_quantity DESC
+LIMIT 10
+```
+
 ## 3. 어떻게 쓰는가
 
 ### 태그별 월간 사용량 집계
@@ -164,6 +193,8 @@ ORDER BY usage_month DESC, total_usage DESC;
 - [Use tags to attribute and track usage](https://docs.databricks.com/aws/en/admin/account-settings/usage-detail-tags)
 - [Attribute usage with serverless usage policies](https://docs.databricks.com/aws/en/admin/usage/budget-policies)
 - [Monitor costs with system tables](https://docs.databricks.com/aws/en/admin/usage/system-tables)
+- [Attributed cost system table](https://docs.databricks.com/aws/en/admin/system-tables/attributed-cost)
+- [Governance Hub — Data storage](https://docs.databricks.com/aws/en/admin/governance-hub/data#data-storage)
 - [Billing system table](https://docs.databricks.com/aws/en/admin/system-tables/billing)
 - [Release notes, October 2026](https://docs.databricks.com/aws/en/release-notes/product/2026/october)
 - [Budget alerts can now trigger webhooks (Beta) (릴리즈 노트, 2026년 11월)](https://docs.databricks.com/aws/en/release-notes/product/2026/november#budget-alerts-can-now-trigger-webhooks-beta)

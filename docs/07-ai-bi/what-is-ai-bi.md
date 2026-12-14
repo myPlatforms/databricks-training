@@ -63,6 +63,19 @@ AI/BI는 세 문제를 다음 방식으로 줄입니다.
 
 > **주의** "동반 Genie Agent가 자동 생성된다"는 설명은 개념 문서의 서술입니다. 실제 생성 범위와 조건은 대상 워크스페이스에서 확인하십시오. 이 장에서는 개념 설명 수준으로만 씁니다.
 
+### 맥락 계층: Genie Ontology, Genie Search, Pages
+
+2026년 11월 릴리즈 노트는 Genie가 답할 때 쓰는 맥락 계층의 구성 요소를 GA로 발표했습니다.
+
+| 구성 요소 | 하는 일 (문서 기준) | 상태 |
+|---|---|---|
+| Genie Ontology | Genie One, Genie Code 등 AI 에이전트에 조직의 비즈니스 맥락 지도를 주는 계층. Unity Catalog semantics로 정의한 모델링 지식과 Genie가 자산·사용 기록에서 추출한 학습 지식을 합침 | GA (2026-11-09) |
+| Genie Search | Google Drive, Jira Cloud, Confluence Cloud, Workday 등의 문서를 색인해 Genie One(채팅, Discover)에서 검색. Genie Code는 쓰지 않음 | GA (2026-11-09). SharePoint Online 색인은 Beta (2026-11-23) |
+| Pages | 용어·엔터티·약어 같은 비즈니스 개념의 공식 정의. Discover의 도메인 아래에 정리 | GA (2026-11-11) |
+
+- **Genie Search 권한**: 각 문서의 원천 권한을 함께 색인하므로 사용자는 원천에서 이미 열 수 있는 문서만 봅니다. 계정 관리자가 계정 콘솔에서 소스를 연결하며, 기본적으로 모든 계정 사용자가 쓸 수 있고 2026-12-09부터는 **Access control** 에서 특정 사용자·그룹으로 좁힐 수 있습니다. 계정의 색인 데이터는 첫 소스를 연결할 때 고른 Geo 하나에 저장되고, 다른 Geo의 워크스페이스에서 오는 질의는 차단됩니다.
+- **Pages 관리**: Page는 도메인이나 하위 도메인에 속하므로 도메인이 먼저 있어야 합니다. 초안은 누구나 만들 수 있지만 게시는 `MANAGE PAGES` 보유자나 큐레이터가 합니다. 문서 기준으로 모든 계정 사용자가 모든 도메인에서 `MANAGE PAGES`를 기본으로 가지므로, 게시를 제한하려면 회수 후 특정 주체에 부여합니다. Genie One은 학습 지식보다 게시된 Page 정의를 우선하고 답에 인용합니다. Pages는 고객 관리 키(CMK) 암호화를 지원하지 않습니다.
+
 ### 제품 이름 변경
 
 Genie Agents는 이전 명칭 **Genie Spaces** 에서 이름이 바뀌었습니다. Genie Agents 문서는 "formerly known as Genie Spaces"라고 명시합니다. 2026 AI/BI 릴리즈 노트는 Genie Agents(구 Genie Spaces)로의 이름 변경을 발표했습니다. 또한 릴리즈 노트는 Agent mode가 이전 명칭 "Research Agent"에서 바뀌었다고 설명합니다.
@@ -132,4 +145,7 @@ Genie Agents의 답 일관성을 높이는 장치(인스트럭션, 신뢰 자산
 - [AI/BI 관리 가이드](https://docs.databricks.com/aws/en/ai-bi/admin/)
 - [Consumer access](https://docs.databricks.com/aws/en/ai-bi/consumers/)
 - [AI/BI 릴리즈 노트 (2026)](https://docs.databricks.com/aws/en/ai-bi/release-notes/2026)
+- [Genie Search](https://docs.databricks.com/aws/en/genie/genie-ontology/search-index)
+- [Pages](https://docs.databricks.com/aws/en/uc-semantics/pages)
+- [Genie Ontology](https://docs.databricks.com/aws/en/genie/genie-ontology/)
 - [Account-only user access to Genie One is generally available (AI/BI 릴리즈 노트)](https://docs.databricks.com/aws/en/ai-bi/release-notes/2026#account-only-user-access-to-genie-one-is-generally-available)

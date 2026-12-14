@@ -39,7 +39,7 @@ Genie Code는 한 에이전트가 여러 화면을 가로지르며 **Unity Catal
 | 승인 방식 | Ask first / Auto-approve | 아래 "승인" 절 참고 |
 | 응답 방식 | 대화형 답변 | 문서 개요는 작업을 실행하지 않고 대화형 답변만 받을 수 있다고 설명합니다. 전환 방법은 문서에 자세히 나오지 않습니다. |
 
-> **참고** 파트너 AI 설정이 꺼져도 Genie Code는 Databricks 호스팅 모델로 동작하지만, 다른 기능에는 영향이 있습니다. 문서 기준으로 Genie Agents의 Chat·Agent 모드, AI/BI 대시보드의 AI 시각화, Genie App Builder, 합성 데이터 생성도 사용할 수 없습니다. 자세한 내용은 [거버넌스와 비용](governance-and-cost.md)을 참고하십시오.
+> **참고** 파트너 AI 설정이 꺼져도 Genie Code는 Databricks 호스팅 모델로 동작하지만, 다른 기능에는 영향이 있습니다. 문서의 호스팅 제공자 표 기준으로 Genie Agents의 Chat·Agent 모드, Genie App Builder, 합성 데이터 생성은 사용할 수 없고 Genie One은 채팅만 막힙니다(이전 판의 'AI/BI 대시보드 AI 시각화' 항목은 현재 표에 없습니다). Azure 문서(2026-12-08 갱신)의 같은 표는 설정을 끄면 Genie Code agentic capabilities가 "Feature is not available"이라고 적어 AWS 문서와 다릅니다. Azure 워크스페이스는 Azure 문서를 기준으로 확인하십시오. 자세한 내용은 [거버넌스와 비용](governance-and-cost.md)을 참고하십시오.
 
 ### 승인 (Approve tool actions)
 
@@ -161,6 +161,8 @@ Genie Code는 세션을 넘어 지속될 가치가 있는 사실을 기억합니
 - [Remember context across sessions](https://docs.databricks.com/aws/en/genie-code/memory)
 - [Improve Genie Code responses](https://docs.databricks.com/aws/en/genie-code/tips)
 - [Genie Code 개요](https://docs.databricks.com/aws/en/genie-code/)
+- [Partner-powered AI features](https://docs.databricks.com/aws/en/databricks-ai/partner-powered)
+- [Partner-powered AI features (Azure)](https://learn.microsoft.com/azure/databricks/databricks-ai/partner-powered)
 - [AI/BI 릴리즈 노트 (2026) — Dashboard enhancements](https://docs.databricks.com/aws/en/ai-bi/release-notes/2026#dashboard-enhancements)
 - [From spot fixes to measured gains: improving document extraction accuracy with ai_extract and MLflow Prompt Registry](https://www.databricks.com/blog/spot-fixes-measured-gains-improving-document-extraction-accuracy-aiextract-and-mlflow-prompt)
 - [What's coming — Improved Lakeflow Performance Observability](https://docs.databricks.com/aws/en/release-notes/whats-coming#improved-lakeflow-performance-observability-will-soon-be-available-by-default-for-workspaces-with-the-compliance-security-profile-enabled)

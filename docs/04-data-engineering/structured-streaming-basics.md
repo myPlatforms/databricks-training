@@ -132,6 +132,26 @@ from pyspark.sql.functions import window
 
 > **참고** Structured Streaming의 네이티브 Lakebase 싱크는 GA이며, 마이크로 배치와 실시간 모드에서 같은 커넥터로 동작한다고 Databricks 블로그가 발표했습니다. Lakebase로 쓸 때 병합 전략(merge strategies)으로 upsert가 개별 컬럼을 갱신하는 방식을 정할 수 있습니다. 첫 값 또는 마지막 값 유지, null 무시, 정렬 컬럼 기준 값 선택이 가능하며 Databricks Runtime 19 이상이 필요합니다.
 
+### 마이크로 배치 단위 연산: `streaming_batch_id()`
+
+2026년 12월 릴리즈 노트(2026-12-07)는 `streaming_batch_id()`가 GA라고 발표했습니다. 상태(state) 없이 마이크로 배치마다 집계·중복 제거·정렬·윈도 함수를 실행할 수 있어 `foreachBatch`를 쓰지 않아도 됩니다. 함수는 `0`부터 마이크로 배치마다 1씩 늘어나는 `BIGINT`를 돌려주고, 재시도한 배치는 같은 ID를 유지합니다.
+
+```sql
+-- Count events by status within each micro-batch (counts do not carry over)
+SELECT
+  streaming_batch_id() AS batch_id,
+  status,
+  count(*) AS event_count
+FROM STREAM(events)
+GROUP BY streaming_batch_id(), status;
+```
+
+- Databricks Runtime 19 이상이 필요합니다. 파이프라인의 스트리밍 테이블에서는 파이프라인 채널을 PREVIEW로 두어야 한다고 문서가 적습니다.
+- 서버리스 컴퓨트에서는 Python·Scala 함수가 없고 SQL 함수만 씁니다.
+- 기본 트리거, `Trigger.ProcessingTime`, `Trigger.AvailableNow`를 지원하고 실시간 모드는 지원하지 않습니다.
+- 상태 저장 연산자(`transformWithState`, `flatMapGroupsWithState`, `dropDuplicatesWithinWatermark`)의 키나 롤링 윈도의 파티션 키로는 쓸 수 없습니다.
+- 정렬은 `streaming_batch_id()`를 첫 오름차순 키로 둘 때 동작하며, 전체가 아니라 배치 안에서만 정렬됩니다.
+
 ## 트레이드오프
 
 | 질문 | 권장 |
@@ -153,6 +173,7 @@ from pyspark.sql.functions import window
 
 ## 참고 문서
 
+- [streaming_batch_id](https://docs.databricks.com/aws/en/structured-streaming/streaming-batch-id)
 - [Structured Streaming concepts](https://docs.databricks.com/aws/en/structured-streaming/concepts)
 - [Triggers](https://docs.databricks.com/aws/en/structured-streaming/triggers)
 - [Checkpoints](https://docs.databricks.com/aws/en/structured-streaming/checkpoints)

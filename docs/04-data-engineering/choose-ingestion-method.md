@@ -60,7 +60,7 @@ Lakeflow Connect 수집 결과 테이블은 **스트리밍 테이블** 입니다
 
 ### 직접 쓰기 경로
 
-문서 개요 페이지는 애플리케이션이 레코드를 스트리밍 테이블에 직접 쓰는 경로로 **Zerobus Ingest API**(Direct write)를 소개합니다. 릴리즈 노트에 따르면 "Zerobus Ingest into streaming tables"는 2026-08-26에 GA로 발표되었고, "Zerobus Ingest into default storage"는 2026-09-07에 Public Preview로 발표되었습니다. 스트리밍 테이블에 쓰는 방식은 관리형 Delta 테이블에 쓰는 방식과 같고, 같은 한도와 쿼터가 적용됩니다. 이 장의 세부 설정은 다루지 않습니다.
+문서 개요 페이지는 애플리케이션이 레코드를 스트리밍 테이블에 직접 쓰는 경로로 **Zerobus Ingest API**(Direct write)를 소개합니다. 릴리즈 노트에 따르면 "Zerobus Ingest into streaming tables"는 2026-08-26에 GA로 발표되었고, "Zerobus Ingest into default storage"는 2026-09-07에 Public Preview로 발표되었습니다. 스트리밍 테이블에 쓰는 방식은 관리형 Delta 테이블에 쓰는 방식과 같고, 같은 한도와 쿼터가 적용됩니다. 이 장의 세부 설정은 다루지 않습니다. 2026년 12월 릴리즈 노트에 따르면 Zerobus Ingest의 MQTT 엔드포인트(2026-12-07)와 Kafka 호환 프로듀서 API(2026-12-03)도 GA이므로, 기존 MQTT 게시자나 Kafka 프로듀서를 코드 변경을 줄여 Unity Catalog Delta 테이블에 바로 연결할 수 있습니다([Lakeflow Connect 상태 표](lakeflow-connect.md#상태-라벨-ga--public-preview--beta) 참고).
 
 > **참고** Databricks 블로그는 데이터베이스 CDC를 Kafka 없이 Zerobus Ingest로 보내는 경로로 오픈소스 Debezium Server의 Zerobus 싱크(Debezium Server 3.7 릴리스에 포함)를 소개합니다. 원천 네트워크에서는 아웃바운드 접근만 필요합니다. Zerobus Ingest는 추가 전용(append-only)이고 전달은 at-least-once이므로, 내려받은 변경 이벤트는 `idempotency_key`로 중복을 제거하고 원천 LSN 순서로 `AUTO CDC`를 적용해 현재 상태(Type-1) 테이블을 만드는 방식을 안내합니다.
 

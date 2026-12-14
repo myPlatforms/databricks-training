@@ -29,6 +29,8 @@ Genie Code는 워크스페이스 사용자가 바로 쓸 수 있어 사용량과
 
 Genie One과 Genie Agents의 무료 사용은 2027-01-31까지 연장되었다고 릴리즈 노트에 나옵니다. 문서상 Genie Code는 이 무료 프로모션에 포함되지 않습니다. 2026-08-03 릴리즈 노트가 이를 명시합니다.
 
+> **주의** 2026년 12월 릴리즈 노트(2026-12-04)에 따르면 Genie Code, Genie One, Genie Agents에서 특정 모델과 추론 노력(reasoning effort)을 직접 고를 수 있고, 문서는 계속 Auto를 권장합니다. What's coming 문서는 "On or after December 15, 2026, only requests that use Auto, Cost optimized, or Flash will be covered by the free monthly Genie allowance."라고 예고합니다. 즉 2026-12-15 또는 그 이후부터 특정 모델을 고른 요청은 사용자별 월 무료 사용량에서 빠지고 처음부터 종량제로 청구됩니다. 무료 사용량을 소진하지 않으려면 팀 기본값을 Auto로 두고, 특정 모델 선택은 필요한 작업에만 쓰도록 안내하십시오.
+
 ## 예산 설정
 
 Genie Code 사용량은 Genie 예산(Budgets)으로 제한할 수 있습니다.
@@ -122,9 +124,9 @@ Genie Code가 쓰는 모델은 파트너 AI 기능 설정에 따라 달라집니
 
 | 기능 | 영향 |
 |------|------|
-| Genie Code 에이전트 기능 | 비CSP 워크스페이스는 Databricks 호스팅 모델로 계속 쓸 수 있습니다(단계적 롤아웃). CSP 워크스페이스에서는 사용할 수 없습니다. |
+| Genie Code 에이전트 기능 | AWS 문서: 비CSP 워크스페이스는 Databricks 호스팅 모델로 계속 쓸 수 있습니다(단계적 롤아웃). CSP 워크스페이스에서는 사용할 수 없습니다. Azure 문서(2026-12-08 갱신): "Feature is not available". |
 | Genie Code 비에이전트 기능 | 비CSP 워크스페이스는 Databricks 호스팅 모델로 계속 쓸 수 있습니다. CSP는 컴플라이언스 기준에 따릅니다. |
-| Genie Agents (Chat, Agent 모드), AI/BI 대시보드 AI 시각화, Genie App Builder, 합성 데이터 생성 | 사용할 수 없습니다. |
+| Genie Agents (Chat, Agent 모드), Genie App Builder, 합성 데이터 생성 | 사용할 수 없습니다. |
 | Genie One | 채팅이 안 되지만, 사용자는 Genie One과 데이터 자산에 접근할 수 있습니다. |
 | AI 생성 주석 | Azure OpenAI service 대신 Databricks 호스팅 모델로 바뀝니다. |
 | LLM as judge | 사용할 모델을 사용자가 지정해야 합니다. |
@@ -191,7 +193,10 @@ CSP 워크스페이스에서 Databricks 호스팅 Genie Code 모델을 쓸 수 �
 ## 참고 문서
 
 - [Manage budgets and cost controls for Genie](https://docs.databricks.com/aws/en/genie/budgets)
+- [What's coming — Upcoming change for Genie model selection](https://docs.databricks.com/aws/en/release-notes/whats-coming#genie-model-selection-free-usage)
+- [Choose models and reasoning effort across Genie (릴리즈 노트, 2026년 12월)](https://docs.databricks.com/aws/en/release-notes/product/2026/december#choose-models-and-reasoning-effort-across-genie)
 - [Partner-powered AI features](https://docs.databricks.com/aws/en/databricks-ai/partner-powered)
+- [Partner-powered AI features (Azure)](https://learn.microsoft.com/azure/databricks/databricks-ai/partner-powered)
 - [Designated Services](https://docs.databricks.com/aws/en/resources/designated-services)
 - [Measure Genie Code impact](https://docs.databricks.com/aws/en/genie-code/impact)
 - [Genie Code 개요](https://docs.databricks.com/aws/en/genie-code/)

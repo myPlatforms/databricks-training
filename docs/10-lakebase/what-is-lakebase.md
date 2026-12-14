@@ -16,6 +16,7 @@ Lakebase는 Databricks 플랫폼에 통합된 **관리형 Postgres 데이터베�
 | Databricks Apps 연동 | 앱에 Lakebase 리소스 바인딩 | 문서에 상태 라벨 없음 |
 | Postgres 데이터베이스 마이그레이션 | 기존 PostgreSQL 데이터베이스를 Lakebase 프로젝트로 1회 복사 | Beta (별도 활성화 단계 없음) |
 | Terraform 리소스 | `databricks_postgres_project` 등 Lakebase 리소스 | Databricks Terraform provider v1.145.0부터 GA. 리소스별 상태는 Terraform Registry 배지에서 확인 |
+| Lakebase Search | 프로젝트에 벡터·키워드(BM25)·하이브리드 검색 추가 (`lakebase_vector`, `lakebase_text`, `lakebase_tokenizer`) | GA (Lakebase 릴리즈 노트 2026-09-18). 한국어·중국어·일본어 키워드 검색 지원은 2026-10-15 추가 |
 
 > **참고** 상태 라벨은 공식 문서 페이지에 적힌 표기를 그대로 옮겼습니다. 라벨이 없는 기능은 "문서에 상태 라벨 없음"으로 표기했으며, GA라고 추정하지 않습니다. 배포 전에 대상 워크스페이스의 Preview 메뉴와 릴리즈 노트를 함께 확인하십시오.
 
@@ -157,6 +158,40 @@ psql 'postgresql://user@example.com@ep-abc-123.databricks.com/databricks_postgre
 | 스케일 투 제로 시간 | 최소 60초, 최대 7일 |
 | 데이터베이스 스토리지 쿼터 (브랜치당) | 요청으로 조정 가능 |
 
+### Lakebase Search (벡터·키워드 검색)
+
+Lakebase 릴리즈 노트(2026-09-18)는 "Lakebase Search is now generally available."이라고 발표했습니다. 프로젝트 설정에서 켜면 Postgres 확장 세 개를 설치할 수 있습니다.
+
+| 확장 | 용도 | 인덱스 유형 |
+|---|---|---|
+| `lakebase_vector` | 근사 최근접 이웃(ANN) 벡터 검색. pgvector와 같은 타입·연산자 사용 | `lakebase_ann` |
+| `lakebase_text` | BM25 키워드(전문) 검색. 표준 `tsvector`와 호환 | `lakebase_bm25` |
+| `lakebase_tokenizer` | 토큰화 설정, 한국어·중국어·일본어 형태소 분석 (선택) | 해당 없음 |
+
+- **켜는 위치**: 프로젝트 **Settings** → **Lakebase Search** → **Enable Lakebase Search**. 요구 사항은 Postgres 16 이상입니다.
+- **켜면 되돌릴 수 없습니다.** 문서는 켤 때 프로젝트의 모든 컴퓨트가 재시작되어 활성 연결이 끊기고, "Cannot be turned off once enabled"라고 적습니다. 운영 프로젝트라면 점검 시간에 켜십시오.
+- **한국어 키워드 검색**: 릴리즈 노트(2026-10-15)에 따르면 `lakebase_tokenizer`가 한국어·중국어·일본어(CJK) 키워드 검색을 지원합니다. 확장을 설치하면 `tokenizer_korean` 설정이 만들어지고, `to_tsvector`에 바로 쓸 수 있습니다. 문서는 한국어 사전으로 MeCab KoDic을 쓴다고 설명합니다. 이미 확장을 쓰고 있었다면 `ALTER EXTENSION lakebase_tokenizer UPDATE`를 실행합니다.
+- **BM25 인덱스는 데이터를 넣은 뒤 만듭니다.** 문서 원문은 "BM25 computes corpus statistics at build time, not incrementally"입니다.
+
+```sql
+-- After enabling Lakebase Search on the project
+CREATE SCHEMA IF NOT EXISTS tokenizer_ext;
+CREATE EXTENSION IF NOT EXISTS lakebase_tokenizer WITH SCHEMA tokenizer_ext;
+
+CREATE TABLE korean_documents (
+  id            BIGSERIAL PRIMARY KEY,
+  body          TEXT NOT NULL,
+  search_vector TSVECTOR GENERATED ALWAYS AS (
+    to_tsvector('tokenizer_ext.tokenizer_korean', body)
+  ) STORED
+);
+CREATE INDEX korean_idx ON korean_documents USING gin (search_vector);
+
+SELECT id, body
+FROM korean_documents
+WHERE search_vector @@ to_tsquery('tokenizer_ext.tokenizer_korean', '선생님께서');
+```
+
 ## 4. 트레이드오프
 
 ### 언제 Lakebase가 맞는가
@@ -189,14 +224,14 @@ Lakebase는 **애플리케이션의 트랜잭션 저장소** 와 **레이크하�
 
 ### 리전 가용성 (Region availability)
 
-AWS 문서의 Region availability 절(Manage projects 페이지 내 `#availability`)이 나열한 리전은 다음 12개입니다.
+AWS 문서의 Region availability 절(Manage projects 페이지 내 `#availability`)이 나열한 리전은 다음 15개입니다.
 
 | 클라우드 | 리전 |
 |---|---|
-| AWS | us-east-1(N. Virginia), us-east-2(Ohio), us-west-2(Oregon), ca-central-1, sa-east-1, eu-central-1, eu-west-1, eu-west-2, ap-south-1, ap-southeast-1, ap-southeast-2, ap-northeast-1(Tokyo) |
+| AWS | us-east-1(N. Virginia), us-east-2(Ohio), us-west-2(Oregon), ca-central-1, sa-east-1, eu-central-1, eu-west-1, eu-west-2, eu-west-3(Paris), ap-south-1, ap-southeast-1, ap-southeast-2, ap-southeast-3(Jakarta), ap-northeast-1(Tokyo), ap-northeast-2(Seoul) |
 
 - 문서 원문: "Your Lakebase project is created in your Databricks workspace region."
-- 서울 리전(ap-northeast-2)은 이 목록에 없습니다.
+- 서울 리전(ap-northeast-2)이 이 목록에 포함되어 있습니다(원문 "`ap-northeast-2` (Asia Pacific - Seoul)"). Lakebase 릴리즈 노트(2026-11-20, "Lakebase now available in three additional regions")에 따르면 서울·파리(eu-west-3)·자카르타(ap-southeast-3)가 이때 추가되었습니다.
 - 이 목록은 AWS 문서 기준입니다. Azure 목록(24개, `koreacentral` 포함)은 Azure 문서를 따르며, 이 장에서 Azure 리전 가용성 절을 다시 확인하지 않았습니다.
 - 리전별 기능 지원(예: CDF, 논리 복제)은 목록과 별개입니다. 각 기능 페이지의 클라우드·리전 표기를 따르십시오.
 
@@ -222,5 +257,8 @@ AWS 문서의 Region availability 절(Manage projects 페이지 내 `#availabili
 - [Synced tables](https://docs.databricks.com/aws/en/oltp/projects/sync-tables)
 - [Logical replication](https://docs.databricks.com/aws/en/oltp/projects/logical-replication)
 - [Lakebase release notes — Migrate a Postgres database to Lakebase (Beta)](https://docs.databricks.com/aws/en/release-notes/lakebase#migrate-a-postgres-database-to-lakebase-beta)
+- [Lakebase Search](https://docs.databricks.com/aws/en/oltp/projects/lakebase-search)
+- [lakebase_tokenizer](https://docs.databricks.com/aws/en/oltp/projects/lakebase-tokenizer)
+- [Lakebase release notes](https://docs.databricks.com/aws/en/release-notes/lakebase)
 - [Lakebase release notes — Terraform resources GA](https://docs.databricks.com/aws/en/release-notes/lakebase#lakebase-terraform-resources-are-generally-available)
 - [LTAP in action: Lakebase Postgres now supports real-time analytics on live operational data (Databricks 블로그)](https://www.databricks.com/blog/ltap-action-lakebase-postgres-now-supports-real-time-analytics-live-operational-data)

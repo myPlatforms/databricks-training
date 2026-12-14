@@ -1,6 +1,6 @@
 # 계정·워크스페이스·메타스토어
 
-> 기준일: 2026-11-09 · 근거: 공식 문서 · 수준: 200
+> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 200
 
 ## 한눈에 보기
 
@@ -34,6 +34,8 @@ Databricks 리소스는 세 계층으로 묶입니다. 위에서부터 **계정(
 - 메타스토어를 등록하고 워크스페이스에 할당하는 기준입니다.
 
 > **참고** 계정 콘솔의 메뉴 이름과 세부 절차는 Databricks가 자주 바꿉니다. 이 장은 계정 콘솔의 화면 구성을 다루지 않습니다. 워크스페이스를 만드는 절차는 공식 문서 "Create a workspace"(`/aws/en/admin/workspace/`)를 따르십시오.
+
+> **참고** 2026년 12월 릴리즈 노트(2026-12-09)에 따르면 Databricks는 계정마다 시스템이 생성한 **계정 수준 URL**(account-level URL, Public Preview)을 순차적으로 만들고 있습니다. 사용자 지정 URL(custom URL)과 같은 기능을 하며, 사용자가 한 번 로그인한 뒤 다시 인증하지 않고 워크스페이스와 Genie One 사이를 오갈 수 있습니다. 호스트 이름은 시스템이 정하고 바꿀 수 없습니다. 계정 콘솔 **Settings > Account settings** 의 **Account URL** 에서 켜고, 기존 워크스페이스 URL을 자동 리디렉션할 수도 있습니다. 새 사용자 지정 URL은 더 이상 발급하지 않으며 이미 켠 사용자 지정 URL은 계속 동작합니다. 계정에 통합 로그인(unified login)이 켜져 있어야 하고, UC OAuth 연결의 콜백 URI와 임베드 대시보드 URL은 새 URL에 맞춰 바꿔야 한다고 문서가 안내합니다.
 
 ## 3. 워크스페이스: 팀의 작업 공간
 
@@ -131,4 +133,5 @@ LIMIT 100;
 - [High-level architecture](https://docs.databricks.com/aws/en/getting-started/high-level-architecture)
 - [Default storage in Databricks](https://docs.databricks.com/aws/en/storage/default-storage)
 - [Workspace UI](https://docs.databricks.com/aws/en/workspace/)
+- [Custom and account-level URLs](https://docs.databricks.com/aws/en/admin/account-settings/custom-url)
 - [Release notes, 2026년 11월: Restore a deleted Unity Catalog metastore with the REST API (Public Preview)](https://docs.databricks.com/aws/en/release-notes/product/2026/november#restore-a-deleted-unity-catalog-metastore-with-the-rest-api-public-preview)

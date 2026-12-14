@@ -108,6 +108,25 @@ Unity Catalog 관리형 Delta 테이블은 외부 엔진에서 생성과 쓰기�
 
 관리형 테이블을 `DROP`한 뒤 복구 가능한 기간을 설정하는 기능은 문서 기준 **Public Preview** 입니다. 상태가 바뀔 수 있으므로 적용 전 원문을 확인하십시오.
 
+2026년 12월 릴리즈 노트(2026-12-03)는 `UNDROP CATALOG`와 `UNDROP SCHEMA`가 GA라고 발표했습니다. Databricks SQL과 Databricks Runtime 19 이상에서 씁니다. 문서 기준 동작은 다음과 같습니다.
+
+| 항목 | 내용 |
+|---|---|
+| 기본 복구 기간 | 삭제 후 7일("By default, you can recover a dropped catalog for 7 days after the drop."). 카탈로그에 사용자 지정 복구 기간을 두면 그 값이 우선 |
+| 삭제된 객체 찾기 | `SHOW CATALOGS DROPPED`, `SHOW SCHEMAS DROPPED` |
+| 복구되는 것 | 카탈로그 자체(소유자, 주석, 속성, 관리형 저장 위치, 권한, 태그) |
+| 복구되지 않는 것 | 카탈로그와 함께 삭제된 스키마와 그 안의 객체(`default` 스키마 포함). `UNDROP SCHEMA`, `UNDROP TABLE`, `UNDROP VOLUME`으로 차례로 복구 |
+| 대상 | 표준 Unity Catalog 카탈로그만. 외부(foreign) 카탈로그, 공유(share)에서 만든 카탈로그, 시스템 카탈로그는 복구 불가 |
+| 권한 | 메타스토어 관리자, 또는 메타스토어의 `CREATE CATALOG`와 삭제된 카탈로그의 소유권(또는 `MANAGE`). 관리형 저장 위치가 있으면 해당 외부 위치의 `CREATE MANAGED STORAGE`도 필요 |
+
+```sql
+-- Find and recover a dropped catalog, then its schemas
+SHOW CATALOGS DROPPED;
+UNDROP CATALOG sales;
+SHOW SCHEMAS DROPPED IN sales;
+UNDROP SCHEMA sales.raw;
+```
+
 ## 4. 트레이드오프
 
 ### 관리형 테이블
@@ -153,6 +172,8 @@ MSCK REPAIR TABLE main.raw.clickstream_ext SYNC METADATA;
 ## 참고 문서
 
 - [Databricks tables](https://docs.databricks.com/aws/en/tables/)
+- [UNDROP CATALOG](https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-undrop-catalog)
+- [UNDROP SCHEMA](https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-undrop-schema)
 - [Unity Catalog managed tables for Delta Lake and Apache Iceberg](https://docs.databricks.com/aws/en/tables/managed)
 - [Work with external tables](https://docs.databricks.com/aws/en/tables/external)
 - [Access Databricks tables from Apache Iceberg clients](https://docs.databricks.com/aws/en/external-access/iceberg)

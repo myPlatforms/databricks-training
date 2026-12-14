@@ -106,6 +106,8 @@ Quickstart와 CLI의 세부 명령은 해당 페이지에서 확인하십시오.
 
 > **참고** 2026년 11월 릴리즈 노트에 따르면 UCDataset(Beta)은 AI Runtime에서 Spark나 SQL 웨어하우스 없이 Unity Catalog 테이블의 행을 PyTorch 학습 루프로 바로 스트리밍합니다. 읽는 동안 필터 식과 삭제 벡터(deletion vector)를 적용하고, 조건에 맞는 행을 GPU와 데이터 로더 워커에 나눕니다. Databricks 블로그는 학습 잡이 실행 주체의 신원으로 데이터를 읽어 테이블의 Unity Catalog 권한이 적용되며, Beta에서는 행 필터나 열 마스크가 있는 테이블을 읽을 수 없다고 설명합니다. AI Runtime에서 학습한 모델은 기록·등록한 뒤 CPU 또는 GPU 컴퓨트의 Model Serving 엔드포인트로 배포할 수 있습니다.
 
+> **참고** 2026년 11월 릴리즈 노트(2026-11-23)는 Artifact Registry가 GA라고 발표했습니다. Artifact Registry는 컨테이너 이미지를 Unity Catalog의 거버넌스 자산(`catalog.schema.artifact`, 태그는 `:tag`)으로 저장합니다. Get started 문서가 이미지를 쓰는 워크로드로 든 것은 AI Runtime의 커스텀 Docker 이미지입니다. 새 이미지를 푸시하려면 `USE CATALOG`, `USE SCHEMA`, `CREATE VOLUME`이, 워크로드에서 쓰려면 `READ VOLUME`이 필요합니다. 워크스페이스와 메타스토어가 같은 리전이어야 하고, 지원 리전 목록(AWS)에는 ap-northeast-2가 들어 있습니다. 문서는 현재 과금하지 않지만 가격이 바뀔 수 있다고 적습니다. Docker 등 레지스트리 클라이언트로 이미지를 내려받을 수는 없습니다.
+
 ## 분산 학습 옵션
 
 | 옵션 | 무엇에 쓰는가 | 원문의 요구 사항 |
@@ -143,4 +145,6 @@ Quickstart와 CLI의 세부 명령은 해당 페이지에서 확인하십시오.
 - [AutoML](https://docs.databricks.com/aws/en/machine-learning/automl/)
 - [Ray on Databricks](https://docs.databricks.com/aws/en/machine-learning/ray/)
 - [Load Unity Catalog tables into PyTorch on AI Runtime (Beta) (릴리즈 노트, 2026년 11월)](https://docs.databricks.com/aws/en/release-notes/product/2026/november#load-unity-catalog-tables-into-pytorch-on-ai-runtime-beta)
+- [Artifact Registry](https://docs.databricks.com/aws/en/artifact-registry/)
+- [Get started with Artifact Registry](https://docs.databricks.com/aws/en/artifact-registry/get-started)
 - [Accelerate GPU training on Unity Catalog tables with UCDataset (Databricks 블로그)](https://www.databricks.com/blog/accelerate-gpu-training-unity-catalog-tables-ucdataset)

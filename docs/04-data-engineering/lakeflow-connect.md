@@ -46,11 +46,13 @@ SAP Business Data Cloud 공유는 Lakeflow Connect가 아니라 OpenSharing 기�
 
 ### 상태 라벨 (GA / Public Preview / Beta)
 
-커넥터 개요 페이지와 SaaS 목록 페이지에는 커넥터별 상태 라벨이 없습니다. 문서는 "Lakeflow Connect connectors are in various release states"라고만 밝히고 [릴리즈 상태 정의](https://docs.databricks.com/aws/en/release-notes/release-types)로 연결합니다. 상태는 커넥터 페이지나 릴리즈 노트에서 확인해야 합니다. 2026년 8월부터 10월까지 릴리즈 노트에 올라온 커넥터 상태는 다음과 같습니다. 날짜는 릴리즈 노트 표제에 표시된 날짜입니다.
+커넥터 개요 페이지와 SaaS 목록 페이지에는 커넥터별 상태 라벨이 없습니다. 문서는 "Lakeflow Connect connectors are in various release states"라고만 밝히고 [릴리즈 상태 정의](https://docs.databricks.com/aws/en/release-notes/release-types)로 연결합니다. 상태는 커넥터 페이지나 릴리즈 노트에서 확인해야 합니다. 2026년 8월부터 12월까지 릴리즈 노트에 올라온 커넥터 상태 일부는 다음과 같습니다. 날짜는 릴리즈 노트 표제에 표시된 날짜입니다.
 
 | 커넥터 | 상태 | 발표일 (2026) | 비고 |
 |---|---|---|---|
 | Okta | Beta | 11-03 | 사용자, 그룹, 그룹 멤버십, 앱 통합, 디바이스, 정책, 관리자 역할 수집(Okta System Logs와 별개 커넥터). SSWS API 토큰 인증, 증분 수집 지원. 관리자가 Previews 페이지에서 활성화 |
+| Zerobus Ingest MQTT 엔드포인트 | GA | 12-07 | MQTT v5 게시자가 Unity Catalog Delta 테이블에 직접 쓰기. QoS 0·1 지원(2 미지원), Private Link 미지원. 일부 워크스페이스(컴플라이언스 보안 프로필 포함)는 관리자가 Previews에서 켜야 함 |
+| Zerobus Ingest Kafka 호환 API | GA | 12-03 | 기존 Kafka 프로듀서로 Delta 테이블에 쓰기(쓰기 전용, JSON 값만, 토픽 이름 = `catalog.schema.table`). 기능 문서의 오류 처리 절은 여전히 Zerobus Ingest Kafka Endpoint 프리뷰를 켜야 한다고 적음 |
 | Zerobus Ingest의 기본 스토리지 테이블 수집 | GA | 11-02 | 기본 스토리지 기반 테이블로 수집 |
 | MySQL integrated CDC pipeline | GA | 10-15 | 단일 파이프라인, 별도 수집 게이트웨이 없음 |
 | NetSuite | GA | 08-04 | |
@@ -146,6 +148,8 @@ ORDER BY usage_date DESC;
 - [Release notes, 2026년 9월](https://docs.databricks.com/aws/en/release-notes/product/2026/september)
 - [Release notes, 2026년 8월](https://docs.databricks.com/aws/en/release-notes/product/2026/august)
 - [Okta connector is available in Beta (릴리즈 노트, 2026년 11월)](https://docs.databricks.com/aws/en/release-notes/product/2026/november#okta-connector-is-available-in-beta)
+- [Zerobus Ingest MQTT endpoint](https://docs.databricks.com/aws/en/ingestion/zerobus-mqtt)
+- [Zerobus Ingest Kafka-compatible APIs](https://docs.databricks.com/aws/en/ingestion/zerobus-kafka)
 - [Zerobus Ingest into default storage is now generally available](https://docs.databricks.com/aws/en/release-notes/product/2026/november#zerobus-ingest-into-default-storage-is-now-generally-available)
 - [Monitor data freshness in Lakeflow Connect database connector pipelines (Public Preview)](https://docs.databricks.com/aws/en/release-notes/product/2026/october#monitor-data-freshness-in-lakeflow-connect-database-connector-pipelines-public-preview)
 - [OAuth M2M authentication for the Salesforce, ServiceNow, and Jira connectors](https://docs.databricks.com/aws/en/release-notes/product/2026/november#oauth-m2m-authentication-for-the-salesforce-servicenow-and-jira-connectors)
