@@ -1,6 +1,6 @@
 # 쿼리 프로필 읽기
 
-> 기준일: 2026-10-29 · 근거: 공식 문서 · 수준: 200
+> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 200
 
 쿼리 프로필(Query profile)은 쿼리가 실행된 과정을 시각화한 화면입니다. 왼쪽에는 요약 지표 탭이, 오른쪽에는 연산자(operator)의 방향성 비순환 그래프(DAG)가 있습니다. 가장 느린 부분을 찾고, 쿼리를 바꾼 효과를 평가하고, 조인 폭발(exploding join)이나 전체 테이블 스캔(full table scan) 같은 실수를 찾는 1차 도구입니다.
 
@@ -79,6 +79,8 @@
 5. **Memory peak를 선택해 메모리 집중 연산자를 확인합니다.** 공식 쿼리 프로필 페이지는 spill 지표를 다루지 않습니다. spill 판단은 Performance insights의 `DATA_SPILL`을 봅니다.
 6. **Performance insights 탭에서 권장 항목을 확인하고, 필요하면 Optimize로 Genie Code를 엽니다.**
 
+> **참고** Databricks 블로그에 따르면 Query performance insights는 GA이며, 잡 실행이든 대화형 세션이든 쿼리 기록의 모든 쿼리에 적용됩니다. 인사이트는 Jobs UI에도 모여, 잡 실행에서 인사이트가 있는 쿼리가 빨간 전구 아이콘으로 표시되고, 잡 실행 사이드바의 **Optimize** 버튼은 그 잡에서 개선 효과가 클 것으로 추정되는 인사이트부터 Genie Code가 우선순위를 정하도록 돕습니다. 데이터 볼륨도 잡과 태스크 실행 수준으로 집계되어, 느려진 원인이 처리 데이터 증가인지 바로 확인할 수 있습니다.
+
 ### 병목 패턴과 확인 위치
 
 | 패턴 | 프로필에서 볼 곳 | 연결되는 인사이트 (원문) |
@@ -89,6 +91,7 @@
 | 메모리 부족 | Memory peak | `DATA_SPILL` |
 | 작은 파일 | Scan 시간 | `DATA_FILE_SIZE` |
 | 큐 대기 | wall-clock 분해 | `EXCESSIVE_QUEUE_TIME` |
+| 서버리스 컴퓨트 객체 크기 한도 도달 (서버리스 잡·파이프라인) | Performance insights 탭 | `COMPUTE_SIZE` |
 
 ### 공유·내려받기·가져오기
 
@@ -151,3 +154,4 @@ GROUP BY c.region;
 - [쿼리 기록](https://docs.databricks.com/aws/en/sql/user/queries/query-history)
 - [쿼리 성능 인사이트](https://docs.databricks.com/aws/en/sql/user/queries/performance-insights)
 - [Data warehousing on Databricks](https://docs.databricks.com/aws/en/sql/)
+- [Diagnosing serverless job performance: a practitioner's guide to query performance insights](https://www.databricks.com/blog/diagnosing-serverless-job-performance-practitioners-guide-query-performance-insights)
