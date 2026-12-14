@@ -208,4 +208,4 @@ VACUUM main.sales.orders;
 - [Remove unused data files with vacuum](https://docs.databricks.com/aws/en/tables/operations/vacuum)
 - [Work with table history](https://docs.databricks.com/aws/en/tables/history)
 - [CREATE TABLE [USING]](https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-create-table-using)
-- [Choose clustering keys on demand with OPTIMIZE EXTENDED (Beta)](https://docs.databricks.com/aws/en/release-notes/product/2026/november#choose-clustering-keys-on-demand-with-optimize-extended-beta)
+- [Choose clustering keys on demand with OPTIMIZE EXTENDED (Beta)](https://docs.databricks.com/aws/en/release-notes/product/2026/december#choose-clustering-keys-on-demand-with-optimize-extended-beta)
