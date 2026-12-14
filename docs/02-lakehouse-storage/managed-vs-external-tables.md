@@ -1,6 +1,6 @@
 # 관리형 vs 외부 테이블
 
-> 기준일: 2026-11-17 · 근거: 공식 문서 · 수준: 200
+> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 200
 
 Unity Catalog에서 테이블은 **관리형(Managed)** 과 **외부(External)** 두 유형으로 나뉩니다. 두 유형의 차이는 "데이터 파일의 수명을 누가 관리하는가"입니다. 관리형 테이블은 Databricks(Unity Catalog)가 데이터 파일의 저장, 최적화, 삭제까지 맡고, 외부 테이블은 메타데이터만 관리하고 데이터 파일은 사용자가 소유한 클라우드 스토리지에 둡니다. 이 페이지는 두 유형을 구분하는 기준, 생성 문법, 삭제 동작, 외부 쓰기의 주의점을 다룹니다.
 
@@ -66,7 +66,11 @@ CREATE TABLE main.sales.orders_iceberg (
 ) USING ICEBERG;
 ```
 
-관리형 Iceberg 테이블에는 `LOCATION` 절을 쓸 수 없습니다. Iceberg 형식의 세부 사항은 [Apache Iceberg 지원](iceberg-support.md)을 참고하십시오.
+관리형 Iceberg 테이블에는 `LOCATION` 절을 쓸 수 없습니다. 관리형 Iceberg 테이블은 기본으로 형식 버전 2를 쓰며, Iceberg v3 테이블을 만들려면 테이블 속성 `'format-version' = 3`을 설정합니다. 외부 Iceberg 클라이언트는 스냅샷 만료나 고아 파일 제거 같은 테이블 유지 관리 작업을 실행할 수 없지만, 관리형 Iceberg 테이블은 예측 최적화가 유지 관리를 자동으로 실행합니다.
+
+> **참고** 2026-11-30 릴리즈 노트에 따르면 SQL의 `USING ICEBERG` 또는 Python의 `format="iceberg"`로 관리형 Iceberg 테이블을 파이프라인 데이터셋이나 단독 데이터셋으로 만드는 기능이 Beta입니다.
+
+Iceberg 형식의 세부 사항은 [Apache Iceberg 지원](iceberg-support.md)을 참고하십시오.
 
 ### 3.3 외부 테이블
 
@@ -155,3 +159,4 @@ MSCK REPAIR TABLE main.raw.clickstream_ext SYNC METADATA;
 - [Transactions](https://docs.databricks.com/aws/en/transactions)
 - [What's coming — All Unity Catalog managed tables will be upgraded to catalog commits](https://docs.databricks.com/aws/en/release-notes/whats-coming#all-unity-catalog-managed-tables-will-be-upgraded-to-catalog-commits)
 - [What's coming — External access to Unity Catalog managed Delta tables (compliance security profile)](https://docs.databricks.com/aws/en/release-notes/whats-coming#external-access-to-unity-catalog-managed-delta-tables-will-soon-be-available-by-default-for-workspaces-with-the-compliance-security-profile-enabled)
+- [Managed Iceberg tables are now in Beta](https://docs.databricks.com/aws/en/release-notes/product/2026/november#managed-iceberg-tables-are-now-in-beta)

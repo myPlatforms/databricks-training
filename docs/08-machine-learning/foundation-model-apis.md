@@ -1,6 +1,6 @@
 # Foundation Model APIs
 
-> 기준일: 2026-11-17 · 근거: 공식 문서 · 수준: 300
+> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 300
 
 Foundation Model APIs는 Databricks가 호스팅하는 파운데이션 모델(foundation model)을 엔드포인트로 호출하는 기능입니다. 모델을 직접 배포하지 않고 쓸 수 있으며, 과금 방식은 **pay-per-token**, **우선순위 pay-per-token**, **provisioned throughput** 세 가지입니다. 문서는 Foundation Model APIs를 Databricks 지정 서비스(Databricks Designated Service)로 분류하며, 데이터 거주를 위해 Databricks Geo를 사용한다고 설명합니다.
 
@@ -61,6 +61,10 @@ Foundation Model APIs는 Databricks가 호스팅하는 파운데이션 모델(fo
 | DeepSeek V4 Flash (0731) | 2026-11-05 종료. 권장 대체: DeepSeek V4.1 Flash (1017) |
 | Google Gemini 3.6 Flash | 2026-11-19 종료. 이날부터 API 호출이 같은 가격의 Gemini 3.8 Flash로 자동 리디렉션 |
 | DeepSeek V4.1 Flash | 2026-11-19 종료 |
+| OpenAI GPT-5, GPT-5 mini | 2026-12-11 종료. 권장 대체: GPT-5는 OpenAI GPT-6.1 Sol, GPT-5 mini는 OpenAI GPT-6.1 Terra |
+| OpenAI GPT-5 nano | 2026-12-11 종료. 권장 대체: OpenAI GPT-6 Luna. 종료 후 API 호출이 리디렉션되지 않음 |
+| Google Gemini 3.7 Flash | 2027-01-14 종료 예정. 권장 대체: Google Gemini 4 Hydrogen |
+| Anthropic Claude Sonnet 4.5 | 2027-03-15 종료 예정. 권장 대체: Anthropic Claude Sonnet 5.5 |
 | Zhipu AI GLM 5.2 | 신규 워크로드에 권장하지 않음 (legacy). deprecated, 2027-02-04 종료 예정. 권장 대체: GLM 5.3 |
 | Alibaba Cloud Qwen3.5 122B A10B, Qwen3-Embedding-0.6B, Qwen3-Next 80B A3B Instruct, Inkling | Public Preview |
 
@@ -144,7 +148,7 @@ REST 호출은 엔드포인트 호출 경로 `POST /serving-endpoints/{name}/inv
 
 - Meta Llama 기본(base) 버전은 Unity Catalog에서 배포할 수 없고 **Instruct** 변형을 골라야 합니다.
 - Unity Catalog 권한이 금지한 모델의 프로비저닝 엔드포인트는 수동으로 삭제해야 합니다.
-- GPU 용량 문제로 생성·업데이트가 시간 초과될 수 있으며, 그때는 계정 팀에 문의하라고 문서가 안내합니다.
+- GPU 용량 문제로 생성·업데이트가 시간 초과될 수 있으며, 그때는 담당 어카운트팀에 문의하라고 문서가 안내합니다.
 - 자동 확장은 설정한 최소와 최대 사이에서 이뤄지지만, 확장 로직은 문서에 설명되어 있지 않습니다.
 
 ## 트레이드오프
@@ -176,3 +180,7 @@ REST 호출은 엔드포인트 호출 경로 `POST /serving-endpoints/{name}/inv
 - [AI Functions](https://docs.databricks.com/aws/en/large-language-models/ai-functions)
 - [Legacy, deprecated, and retired models 관련 릴리즈 노트 (2026년 11월)](https://docs.databricks.com/aws/en/release-notes/product/2026/november)
 - [Databricks release notes, October 2026](https://docs.databricks.com/aws/en/release-notes/product/2026/october)
+- [GPT-5 and GPT-5 mini will be retired on December 11, 2026](https://docs.databricks.com/aws/en/release-notes/product/2026/november#gpt-5-and-gpt-5-mini-will-be-retired-on-december-11-2026)
+- [GPT-5 nano will be retired on December 11, 2026](https://docs.databricks.com/aws/en/release-notes/product/2026/november#gpt-5-nano-will-be-retired-on-december-11-2026)
+- [Gemini 3.7 Flash will be retired on January 14, 2027](https://docs.databricks.com/aws/en/release-notes/product/2026/november#gemini-37-flash-will-be-retired-on-january-14-2027)
+- [Claude Sonnet 4.5 will be retired on March 15, 2027](https://docs.databricks.com/aws/en/release-notes/product/2026/november#claude-sonnet-45-will-be-retired-on-march-15-2027)

@@ -1,6 +1,6 @@
 # 연결과 인증
 
-> 기준일: 2026-11-17 · 근거: 공식 문서 · 수준: 200
+> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 200
 
 Lakebase에 접속하는 방법은 두 가지입니다. **OAuth 토큰** 을 Postgres 비밀번호로 쓰는 방식과, Postgres **네이티브 비밀번호 역할** 을 쓰는 방식입니다. 이 페이지는 두 방식의 차이, 토큰 만료와 연결 수명, 역할과 권한, 커넥션 풀링을 다룹니다.
 
@@ -21,7 +21,7 @@ Lakebase는 Databricks 아이디(사용자, 서비스 프린시펄, 그룹)를 P
 | 주체 | Databricks 아이디(사용자, SP, 그룹) | Postgres 역할 이름 |
 | 비밀번호 값 | 토큰 발급 API가 돌려준 `token` 값 | 역할에 설정한 비밀번호 |
 | 만료 | 1시간 (로그인 시점에만 검사) | 자동 만료 없음 (수동 교체 필요) |
-| 커넥션 풀러(PgBouncer) | 사용 불가 | 사용 가능 |
+| 커넥션 풀러(PgBouncer) | 사용자·서비스 프린시펄은 Lakebase UI나 데이터베이스 자격 증명 API의 토큰으로 사용 가능. 그룹 역할, 다른 OAuth 클라이언트의 토큰, 테이블 권한을 담은 토큰은 직접 연결 필요 | 사용 가능 |
 | 적합한 경우 | 사람·앱이 토큰을 주기적으로 갱신할 수 있을 때 | 토큰 갱신이 어렵거나 장기 실행 프로세스, 토큰 갱신을 지원하지 않는 도구 |
 | 권장 SSL | `sslmode=require` | 문서 예시 모두 `sslmode=require` 사용 |
 
@@ -158,6 +158,8 @@ SELECT databricks_create_role('8c01cfb1-62c9-4a09-88a8-e195f4b01b08', 'SERVICE_P
 SELECT databricks_create_role('My Group Name', 'GROUP');
 ```
 
+문서 기준으로 OAuth 역할은 Lakebase UI, SQL의 `databricks_auth` 확장, Postgres API, Terraform(`databricks_postgres_role` 리소스), Declarative Automation Bundles(번들 설정의 `postgres_roles` 키)로 만들 수 있으며, 문서 예제 탭에는 Python SDK, Java SDK, CLI, curl도 있습니다. API·SDK·CLI·Terraform·번들로 만들 때는 `identity_type`을 `USER`, `SERVICE_PRINCIPAL`, `GROUP` 중 하나로, `postgres_role`을 각각 이메일 주소, 애플리케이션 ID(UUID), 그룹 표시 이름으로 지정하며, 이 값이 연결 문자열과 GRANT 문에 쓰는 Postgres 역할 이름이 됩니다. 네이티브 비밀번호 역할은 Lakebase UI, SQL, Postgres API로 만듭니다.
+
 같은 작업을 CLI로 할 때의 예시는 다음과 같습니다.
 
 ```bash
@@ -214,7 +216,7 @@ databricks postgres create-role projects/my-project/branches/production \
 | 사용자 | Postgres 역할 이름 |
 | 비밀번호 | 네이티브 역할 비밀번호, 또는 OAuth 토큰 |
 
-클라이언트 쪽 방화벽을 쓰면 Lakebase IP 주소를 허용 목록에 넣어야 한다고 문서가 안내합니다. IP 주소와 도메인은 "IP addresses and domains for Databricks services" 문서를 확인하십시오.
+Lakebase에 공개(public) Postgres 연결로 접속하려면 네트워크에서 TCP 5432 포트의 아웃바운드 트래픽을 허용해야 합니다. 네트워크가 목적지 IP 주소를 필터링한다면, "IP addresses and domains for Databricks services" 문서에 리전별로 게시된 Lakebase IP 주소와 범위를 모두 허용합니다. 문서는 Lakebase가 그 범위 안에서 서로 다른 주소를 쓸 수 있다고 설명합니다.
 
 Django 예시(문서 원문):
 
@@ -239,14 +241,14 @@ DATABASES = {
 
 | 선택 | 장점 | 비용 |
 |---|---|---|
-| OAuth 토큰 | 비밀번호 저장 불필요, 아이디 기반 감사, 역할 회수 쉬움 | 토큰 갱신 코드 필요, 풀러 사용 불가 |
+| OAuth 토큰 | 비밀번호 저장 불필요, 아이디 기반 감사, 역할 회수 쉬움 | 토큰 갱신 코드 필요, 풀러는 사용자·서비스 프린시펄 역할만 가능 |
 | 네이티브 비밀번호 | 풀러 사용, 도구 호환성 높음 | 비밀번호 수동 교체, 시크릿 관리 필요 |
 
 ## 8. 주의사항
 
 - **토큰을 로그나 코드에 남기지 않습니다.** 토큰은 비밀번호와 같습니다.
 - **재연결 로직을 넣습니다.** 유휴 24시간, 최대 3일 제한과 컴퓨트 재시작으로 연결은 끊깁니다. 지수 백오프 재시도를 권장합니다.
-- **풀링 방식을 먼저 정합니다.** OAuth와 풀러가 배타적이므로, 설계 초기에 인증 방식과 풀링 방식을 함께 정하십시오.
+- **풀링 방식을 먼저 정합니다.** 풀러는 네이티브 비밀번호 역할과, Lakebase UI나 데이터베이스 자격 증명 API의 토큰을 쓰는 사용자·서비스 프린시펄 OAuth 역할만 받습니다. 그룹 역할이나 워크스페이스 OAuth 토큰은 직접 연결이 필요하므로, 설계 초기에 인증 방식과 풀링 방식을 함께 정하십시오.
 - **권한을 역할 단위로 분리합니다.** 서비스 프린시펄마다 역할을 만들고 필요한 권한만 GRANT하십시오. UI로 만든 역할은 기본적으로 관리자 권한을 가진다는 Azure 문서 설명을 확인하십시오.
 - **SSL을 강제합니다.** 문서 예시는 모두 `sslmode=require`를 씁니다.
 

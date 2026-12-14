@@ -1,6 +1,6 @@
 # 배포와 인증
 
-> 기준일: 2026-10-28 · 근거: 공식 문서 · 수준: 300
+> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 300
 
 ## 왜 필요한가
 
@@ -22,7 +22,7 @@
 | 에이전트 서버 | 레거시 에이전트 서버 | 문서에 "legacy" 표기 | 앱 템플릿으로 만든 기존 에이전트 유지보수 |
 | 에이전트 서버 | 자체 서버 | 문서에 명시 없음 | 커스텀 엔드포인트, 요청 형식, 프로토콜이 필요할 때 |
 | 실행 런타임 | Agent Runtime | 문서에 명시 없음 | 새 에이전트. 인증된 엔드포인트를 제공. 실행 위치는 문서 설명이 엇갈림 (서버리스 컴퓨트 또는 Databricks Apps, [제품 지도의 상충 항목](agent-product-map.md) 참고) |
-| 실행 런타임 | Model Serving | Legacy | 이전에 Model Serving 엔드포인트로 배포한 에이전트 |
+| 실행 런타임 | Model Serving | 문서에 명시 없음 (배포 문서에서 "legacy" 표기가 빠짐) | 이전에 Model Serving 엔드포인트로 배포한 에이전트. 새 에이전트는 Agent Runtime |
 
 Agent Runtime에서 각 배포는 `agent-bricks-<name>`이라는 이름의 앱이 되고 고유 URL을 가집니다. 클라이언트는 Databricks OAuth 토큰으로 호출합니다. 에이전트는 앱의 서비스 프린시펄로 실행됩니다. 단, `auth = "user"`로 선언한 도구는 요청한 사용자의 권한으로 실행됩니다.
 
@@ -43,7 +43,16 @@ Databricks Apps는 OAuth 2.0 기반의 두 신원 모델을 씁니다.
 
 ### 1. 에이전트 배포
 
-Agent Bricks CLI 프로젝트는 `agentbricks deploy`로 배포합니다. 명령은 [Agent Bricks CLI로 에이전트 개발하기](build-agent-with-cli.md)에 있습니다. 배포하는 사용자는 앱, 저장소, MLflow 실험을 만들거나 관리할 권한이 있어야 합니다.
+Agent Bricks CLI 프로젝트는 `agentbricks deploy`로 배포합니다. 명령은 [Agent Bricks CLI로 에이전트 개발하기](build-agent-with-cli.md)에 있습니다. 배포하는 사용자는 앱, 저장소, MLflow 실험을 만들거나 관리할 권한이 있어야 합니다. `agentbricks deploy`의 인수는 배포 이름이며 최대 17자입니다. 앱 이름은 `agent-bricks-<name>`이 되고, 첫 배포 때 이름이 `agent.toml`에 기록되므로 이후 배포에서는 생략할 수 있습니다.
+
+명령 시간 제한이 짧은 스크립트나 코딩 에이전트에서는 기다리지 않고 배포한 뒤 별도 명령으로 완료를 기다립니다.
+
+```bash
+agentbricks deploy my-agent --no-wait
+agentbricks deployments wait agent-bricks-my-agent
+```
+
+`agentbricks deployments wait`는 기본으로 최대 100초를 기다리며 `--timeout`으로 바꿀 수 있습니다. 종료 코드는 `0`(배포 완료, 요청 응답), `1`(배포 실패), `75`(아직 배포 중, 다시 실행)입니다.
 
 배포 후 상태를 확인하는 명령은 다음과 같습니다.
 
@@ -81,9 +90,11 @@ source = { kind = "mcp", service = "system.ai.web_search" }
 
 ### 3. Databricks Apps에서 사용자 토큰 읽기
 
-Databricks Apps에서 사용자 권한을 쓰려면 앱이 요청할 **사용자 API 범위**(scope)를 선언해야 합니다. 범위는 예를 들어 `sql`, `genie`, `files` 같은 값입니다. 범위에 없는 기능은 사용자 권한이 있어도 막힙니다.
+Databricks Apps에서 사용자 권한을 쓰려면 앱이 요청할 **사용자 API 범위**(scope)를 선언해야 합니다. 범위는 예를 들어 `sql`, `genie`, `files` 같은 값입니다. 범위에 없는 기능은 사용자 권한이 있어도 막힙니다. 읽기 전용 범위로 `sql:read`(SQL API 읽기 전용)와 `sql:restricted-query`(읽기 전용 SQL 쿼리 실행)도 있습니다.
 
-CLI로 범위를 지정하는 예시는 다음과 같습니다.
+UI에서는 범위를 앱을 만든 뒤에 추가합니다. 앱 상세 페이지에서 **Settings** 를 누르고 **User authorization** 아래 **Add scope** 로 범위를 고른 뒤 **Save** 를 누르며, 앱에 대한 CAN MANAGE 권한이 필요합니다. 범위를 요청하는 템플릿으로 앱을 만들 때는 생성 중에 범위를 검토할 수 있지만, 앱이 만들어지기 전까지는 바꿀 수 없습니다. App Space 안의 앱은 사용자 권한 설정을 스페이스에서 상속합니다.
+
+CLI에서는 앱을 만들거나 수정할 때 `user_api_scopes`를 넘깁니다. 예시는 다음과 같습니다.
 
 ```bash
 databricks apps create <app-name> \
@@ -122,21 +133,23 @@ MCP 서버로 들어오는 호출의 인증은 다음과 같습니다. 자세한
 
 | 방식 | 설명 |
 |---|---|
-| OAuth 사용자-머신 (U2M) | 사람이 코딩 에이전트나 비즈니스 클라이언트에서 로그인. 로그인한 사용자로 호출 |
+| OAuth 사용자-머신 (U2M) | 사람이 코딩 에이전트나 비즈니스 클라이언트에서 로그인. 로그인한 사용자로 호출. Claude, Claude Code, ChatGPT, Codex, Cursor는 Client ID Metadata Document(CIMD) URL인 기본 클라이언트 ID(default client IDs)를 쓸 수 있어 계정 관리자가 OAuth 앱을 만들 필요가 없습니다 |
 | OAuth 머신-머신 (M2M) | 무인 에이전트나 서비스. 서비스 프린시펄로 호출 |
 | OAuth 토큰 연합 | 외부 IdP 토큰을 Databricks OAuth 토큰으로 교환 |
 | 개인 액세스 토큰 (PAT) | 토큰 소유자로 호출. Databricks Apps의 MCP 서버에는 지원 안 됨 |
 
 Databricks Apps 위의 MCP 서버를 호출하려면 호출자에게 앱의 **CAN USE** 권한과 OAuth 토큰이 필요합니다.
 
-> **참고** 호출자의 권한은 두 종류입니다. MCP 호출에 필요한 **Consumer access** 엔타이틀먼트와, 워크스페이스 관리에 필요한 **Workspace access** 엔타이틀먼트입니다. 문서는 Consumer access로 MCP 도구를 쓸 수 있고, Unity Gateway UI에서 MCP를 관리하려면 Workspace access가 필요하다고 명시합니다.
+> **참고** 호출자의 권한은 두 종류입니다. MCP 호출에 필요한 **Consumer access** 엔타이틀먼트와, 워크스페이스 관리에 필요한 **Workspace access** 엔타이틀먼트입니다. 문서는 Consumer access로 MCP 도구를 쓸 수 있고, Unity Gateway UI에서 MCP를 관리하려면 Workspace access가 필요하다고 명시합니다. 사용자별 OAuth를 쓰는 MCP는 MCP 로그인 페이지(`https://<workspace-hostname>/mcp-service-login?name=<catalog>.<schema>.<service>`)에서 제공자 계정에 로그인하며, 이 페이지는 Consumer access로 동작합니다. 로그인이 필요한 도구 호출은 이 페이지 링크를 돌려줍니다.
+
+외부 MCP로 나가는 인증(outbound)은 Unity Catalog 연결의 자격 증명을 씁니다. 클라이언트의 Databricks 토큰은 외부 MCP에 전달되지 않습니다. 정적 토큰(API 키)을 `Authorization`이 아닌 헤더(예: `X-Api-Key`)로 받는 MCP라면 연결에 `auth_header_name`을 설정합니다.
 
 ## 트레이드오프
 
 | 선택 | 장점 | 제약 |
 |---|---|---|
 | Agent Runtime | 서버 운영 없이 인증 엔드포인트 제공 | 인스턴스 수 1~5, 서버 종류 변경 불가 |
-| Model Serving (레거시) | 기존 엔드포인트 유지 | 문서가 새 에이전트에 권장하지 않음 |
+| Model Serving | 기존 엔드포인트 유지 | 배포 문서는 새 에이전트에 Agent Runtime을 안내함 |
 | 앱 권한 | 설정이 단순, 공유 데이터에 적합 | 사용자별 접근 제어 불가 |
 | 사용자 권한 | UC 권한과 행·열 보안이 사용자 기준으로 적용 | 범위 설정과 동의 절차가 필요하고, 다른 워크스페이스 호출에는 제약이 있음 |
 
@@ -149,8 +162,10 @@ Databricks Apps 위의 MCP 서버를 호출하려면 호출자에게 앱의 **CA
 - **지원 중단된 범위 이름**: 예를 들어 `sql.warehouses`는 `sql`로 바뀌었습니다. 오래된 예제의 범위 이름을 그대로 쓰지 마십시오.
 - **감사**: 사용자 수준 작업은 감사 로그로 남기고, 범위를 최소로 유지하십시오. 문서가 권장합니다.
 - **PAT 금지**: MCP 서버 호출에 PAT를 쓰지 마십시오.
+- **앱 권한을 CLI로 바꿀 때**: `databricks apps update-permissions`는 기존 권한에 추가하고, `databricks apps set-permissions`는 전체를 교체합니다. `set-permissions`를 쓸 때는 자신을 포함해 접근이 필요한 사용자·그룹·서비스 프린시펄을 모두 넣지 않으면 CAN_MANAGE 권한을 잃습니다. 현재 권한은 `databricks apps get-permissions`로 확인합니다.
+- **호출 id 재사용 금지**: `DurableAgentServer` 에이전트를 호출할 때 요청마다 새 `id`를 씁니다. 같은 `id`를 다시 보내면 서버는 그 호출의 저장된 결과를 돌려주고, 그 호출이 실패했다면 500 오류를 돌려줍니다.
 - **문서 명칭 확인**: 문서 페이지에는 Agent Runtime의 기능 상태 라벨이 없습니다. 운영 적용 전에 해당 페이지에서 라벨과 지역 가용성을 확인하십시오.
-- **Model Serving 레거시**: 기존 Model Serving 에이전트를 옮기는 작업은 마이그레이션 가이드를 따르십시오. 문서 링크는 아래 참고 문서에 있습니다.
+- **Model Serving 배포 에이전트**: 배포 문서와 Query agents 문서는 Model Serving 배포 자체에 "legacy" 표기를 하지 않으며, "legacy"는 `ChatAgent`·`ChatModel` 인터페이스에 붙습니다. 새 에이전트는 Agent Runtime으로 배포하고, 기존 Model Serving 에이전트를 Databricks Apps로 옮기는 작업은 마이그레이션 가이드를 따르십시오. 문서 링크는 아래 참고 문서에 있습니다.
 
 ## 참고 문서
 

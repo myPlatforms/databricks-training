@@ -1,6 +1,6 @@
 # Apache Iceberg 지원
 
-> 기준일: 2026-11-17 · 근거: 공식 문서 · 수준: 300
+> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 300
 
 Apache Iceberg는 Delta Lake와 같은 오픈 테이블 포맷이지만, 여러 엔진이 같은 테이블을 읽고 쓰는 시나리오에 더 초점을 둔 포맷입니다. Databricks는 Unity Catalog 안에서 Iceberg 테이블을 **관리형(Managed)** 으로 만들 수 있고, Iceberg REST 카탈로그 API를 통해 외부 Iceberg 엔진이 접근하게 할 수 있습니다. 또한 Delta 테이블에 Iceberg 메타데이터를 덧붙여 Iceberg 클라이언트가 읽게 하는 방법도 있습니다. 이 페이지는 세 가지 경로를 구분하고, 외부 클라이언트가 할 수 있는 작업을 표로 정리합니다.
 
@@ -54,7 +54,8 @@ Iceberg를 Unity Catalog와 함께 쓰면 하나의 테이블을 여러 엔진�
 | 관리형 Iceberg 테이블 공유 (Sharing managed Iceberg tables) | GA (2026-08-14 릴리스 노트) | 릴리스 노트 |
 | Iceberg 클라이언트에 Delta 테이블 노출 (OpenSharing 수신자) | Public Preview (페이지 표기: "in Public Preview") | Delta와 Iceberg 클라이언트 접근 페이지 |
 | Iceberg v3 테이블 (관리형) | 기능 페이지에 상태 라벨 없음 (문서 명시 없음). 요구 조건: Databricks Runtime 18 LTS 이상 | Iceberg v3 페이지 |
-| 리퀴드 클러스터링 (Iceberg 테이블) | Public Preview, Databricks Runtime 16.4 LTS 이상 | 리퀴드 클러스터링 페이지 |
+| 리퀴드 클러스터링 (관리형 Iceberg 테이블) | GA, Databricks Runtime 16.4 LTS 이상 | 리퀴드 클러스터링 페이지 |
+| 파이프라인·단독 데이터셋으로 관리형 Iceberg 만들기 (`USING ICEBERG`, `format="iceberg"`) | Beta (2026-11-30 릴리즈 노트) | 릴리즈 노트 |
 | 관리형 Iceberg 트랜잭션 | 릴리스 노트 2026-10-14 "Transactions support both managed Delta Lake and Apache Iceberg tables"에 GA로 표기 (기능 페이지에는 라벨 없음) | 트랜잭션 페이지, 릴리스 노트 |
 
 > **참고** 관리형 Iceberg 테이블 자체의 GA 라벨은 기능 페이지에서 확인되지 않았습니다. 상태를 발표 자료에 쓰기 전에 릴리스 노트와 현재 제품 페이지를 함께 확인하십시오.
@@ -77,6 +78,16 @@ CREATE TABLE main.sales.orders_iceberg (
 관리형 Iceberg 테이블에서 `PARTITIONED BY`를 쓰면 Databricks는 그 컬럼을 리퀴드 클러스터링(Liquid clustering)의 클러스터링 키로 해석합니다. 관리형 Iceberg v2 테이블에서 `CLUSTER BY`를 쓰려면 삭제 벡터와 행 추적(row tracking)을 명시적으로 꺼야 합니다. 관리형 Iceberg v3 테이블은 두 기능을 모두 지원하므로 이 조건이 적용되지 않습니다.
 
 예측 최적화(Predictive optimization)가 관리형 Iceberg 테이블에 `OPTIMIZE`를 자동으로 실행합니다. 클러스터링 키를 바꾼 뒤 기존 데이터를 다시 클러스터링할 때처럼 `OPTIMIZE`를 수동으로 실행할 수도 있습니다.
+
+관리형 Iceberg 테이블을 만들고 운영할 때 공식 문서가 안내하는 조건은 다음과 같습니다.
+
+| 항목 | 내용 |
+|---|---|
+| 생성 요건 | 워크스페이스가 예측 최적화를 지원하는 리전에 있어야 합니다. 예측 최적화를 켜 둘 필요는 없습니다. |
+| 유지 관리 | 외부 Iceberg 클라이언트는 스냅샷 만료, 고아 파일 제거 같은 유지 관리 작업을 실행할 수 없고, 관리형 Iceberg 테이블은 예측 최적화가 자동으로 유지 관리합니다. |
+| 정렬 순서 | 정렬 순서(write ordering)는 지원하지 않습니다. 관련 데이터를 모으려면 리퀴드 클러스터링을 씁니다. |
+| 구체화 뷰 메타데이터 | 구체화 뷰를 만든 뒤 `REPAIR TABLE ... SYNC METADATA`를 실행하거나, 예측 최적화가 Iceberg 메타데이터를 자동으로 동기화할 때까지 기다립니다. |
+| Lakeflow pipelines | 파이프라인에서 관리형 테이블과 구체화 뷰를 관리형 Iceberg 테이블로 만들 수 있습니다. 2026-11-30 릴리즈 노트는 SQL `USING ICEBERG` 또는 Python `format="iceberg"`로 관리형 Iceberg 데이터셋을 만드는 기능을 Beta로 공지했습니다. |
 
 | 명령 | 동작 (문서 요약) |
 |---|---|
@@ -121,6 +132,8 @@ Iceberg v3 테이블의 주요 특징과 제한은 다음과 같습니다.
 ### 3.3 외부 Iceberg 클라이언트에서 쓰기 제약
 
 관리형 Iceberg 테이블에 외부 클라이언트가 쓸 때는 다음 제약을 지켜야 합니다.
+
+- 외부 클라이언트(예: Apache Spark)에서 관리형 Iceberg 테이블을 만들려면 주체에게 카탈로그의 `USE CATALOG`, 스키마의 `USE SCHEMA`와 `CREATE TABLE`을 부여합니다. `CREATE TABLE`에 `LOCATION`을 지정해도 Unity Catalog는 이를 무시하고 관리형 스토리지에 저장합니다. 새 테이블은 Iceberg format version 2이며, v3 테이블은 `TBLPROPERTIES ('format-version' = '3')`를 추가해 만듭니다.
 
 - 외부 클라이언트는 `UUID`, `Fixed(L)`, `TIME`, 필수 필드를 가진 중첩 `STRUCT` 타입으로 관리형 Iceberg 테이블을 만들 수 없습니다.
 - 외부 클라이언트는 스냅샷 만료(expire snapshots)나 고아 파일 제거(remove orphan files) 같은 테이블 유지보수를 실행할 수 없습니다.
@@ -216,3 +229,4 @@ ALTER TABLE main.sales.orders SET TBLPROPERTIES (
 - [Use liquid clustering for tables](https://docs.databricks.com/aws/en/delta/clustering)
 - [CREATE TABLE [USING]](https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-create-table-using)
 - [External access to views through the Iceberg REST catalog is in Beta (릴리즈 노트, 2026년 11월)](https://docs.databricks.com/aws/en/release-notes/product/2026/november#external-access-to-views-through-the-iceberg-rest-catalog-is-in-beta)
+- [Managed Iceberg tables are now in Beta](https://docs.databricks.com/aws/en/release-notes/product/2026/november#managed-iceberg-tables-are-now-in-beta)

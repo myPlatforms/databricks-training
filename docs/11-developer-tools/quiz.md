@@ -1,6 +1,6 @@
 # 퀴즈와 체크리스트
 
-> 기준일: 2026-10-29 · 근거: 이 장 본문 · 수준: 100~300
+> 기준일: 2026-12-14 · 근거: 이 장 본문 · 수준: 100~300
 
 이 장에서 다룬 내용을 확인하는 문제입니다. 정답을 펼치면 해설과 근거 페이지로 가는 링크가 있습니다.
 
@@ -9,14 +9,14 @@
 ### 1. Genie Code의 자동 승인(Auto-approve)을 설명한 내용으로 본문에 맞는 것은? (수준 100)
 
 - A. 자동 승인은 보안 경계이므로, 운영 환경에서 기본으로 켜 두는 것이 권장된다.
-- B. 자동 승인은 생산성 기능이며 보안 경계가 아니다. 운영, 민감 데이터, 공유 리소스에서는 끄는 것이 권장된다.
+- B. 자동 승인은 생산성 기능이며 보안 경계가 아니다. 잘못된 승인의 대가가 큰 운영, 민감 데이터, 공유 리소스에서는 Ask first로 바꿔 직접 승인할 수 있다.
 - C. 자동 승인이 켜지면 `DROP`에 `CASCADE`를 붙인 삭제도 요청 범위와 상관없이 허용된다.
 - D. Lakeflow Jobs의 Genie Code 태스크에서는 태스크마다 자동 승인을 끌 수 있다.
 
 <details markdown="1">
 <summary>정답과 해설</summary>
 
-**정답: B** — 본문은 자동 승인을 "a productivity feature, not a security boundary"라고 명시하고, 운영·민감·공유 리소스에서는 끄기를 권장합니다. C는 자동 승인이 차단하는 동작 목록에 `DROP`의 `CASCADE` 추가가 들어 있으므로 틀립니다. D는 본문이 Job 태스크에서는 자동 승인을 끌 수 없다고 명시하므로 틀립니다. A는 권장 방향이 반대입니다.
+**정답: B** — 본문은 자동 승인을 "a productivity feature, not a security boundary"라고 명시하고, 잘못된 승인의 대가가 큰 운영·민감·공유 리소스에서는 Ask first로 바꿔 도구를 직접 승인할 수 있다고 안내합니다. C는 자동 승인이 차단하는 동작 목록에 `DROP`의 `CASCADE` 추가가 들어 있으므로 틀립니다. D는 본문이 Job 태스크에서는 자동 승인을 끌 수 없다고 명시하므로 틀립니다. A는 자동 승인을 보안 경계라고 한 점이 틀립니다.
 
 근거: [모드·기능과 데이터 접근 권한 — 승인 (Approve tool actions)](genie-code/features-and-permissions.md#승인-approve-tool-actions)
 
@@ -144,7 +144,7 @@
 <details markdown="1">
 <summary>정답과 해설</summary>
 
-**정답: B** — 본문의 정확도 한계 절은 사용량 추적이 거의 실시간 추정이라 차단과 알림이 대략적으로 동작하며, 청구 금액의 상한으로 쓰면 안 된다고 경고합니다. C는 본문이 예산 설정으로 무료 사용량을 없앨 수 없다고 명시하므로 틀립니다. D는 본문이 태그 `databricks-product=genie` 하나만 쓰라고 하고 다른 태그를 붙이면 추적되지 않는다고 하므로 틀립니다.
+**정답: B** — 본문의 정확도 한계 절은 사용량 추적이 거의 실시간 추정이라 차단과 알림이 대략적으로 동작하며, 청구 금액의 상한으로 쓰면 안 된다고 경고합니다. C는 본문이 예산 설정으로 무료 사용량을 없앨 수 없다고 명시하므로 틀립니다. D는 본문이 태그 `databricks-product=genie` 를 쓰고, 다른 태그를 더 붙이면 Genie 사용량이 그 태그를 모두 가져야 추적된다고 하므로 틀립니다.
 
 근거: [거버넌스와 비용 — 정확도 한계](genie-code/governance-and-cost.md#정확도-한계), [거버넌스와 비용 — 과금 구조](genie-code/governance-and-cost.md#과금-구조)
 
@@ -170,7 +170,7 @@
 
 이 장의 내용을 실제 환경에 적용할 때 확인할 항목입니다.
 
-- [ ] Genie Code 패널의 승인 설정을 확인하고, 운영이나 민감 데이터가 있는 워크스페이스에서는 자동 승인을 끈다 — [모드·기능과 데이터 접근 권한](genie-code/features-and-permissions.md#승인-approve-tool-actions)
+- [ ] Genie Code 패널의 승인 설정을 확인하고, 운영이나 민감 데이터가 있는 워크스페이스에서는 Ask first로 바꿀지 정한다 — [모드·기능과 데이터 접근 권한](genie-code/features-and-permissions.md#승인-approve-tool-actions)
 - [ ] 파트너 AI 기능의 계정·워크스페이스 설정 상태와 설정 제거 예정 일정을 확인한다 — [거버넌스와 비용](genie-code/governance-and-cost.md#모델과-데이터-처리-범위)
 - [ ] 예산은 청구 상한이 아니므로, 실제 비용은 `system.billing.usage`로 확인하고 임계값에만 기대지 않는다 — [거버넌스와 비용](genie-code/governance-and-cost.md#정확도-한계)
 - [ ] 예약 작업의 실행 권한은 생성자의 Unity Catalog 권한이므로, 생성자가 바뀌기 전에 작업을 점검하는 절차를 둔다 — [예약 작업](genie-code/scheduled-tasks.md#주의사항)

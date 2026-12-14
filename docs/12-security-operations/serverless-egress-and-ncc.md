@@ -1,6 +1,6 @@
 # 서버리스 이그레스와 NCC
 
-> 기준일: 2026-10-30 · 근거: 공식 문서 · 수준: 300
+> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 300
 
 ## 한눈에 보기
 
@@ -20,7 +20,7 @@
 
 ### 서버리스 이그레스 제어
 
-문서 기준 Enterprise 요금제가 필요합니다. 적용 대상은 노트북, 워크플로(잡), SQL 웨어하우스, Lakeflow pipelines, Model Serving, Data Quality Monitoring, Databricks Apps(제한적 지원)입니다.
+문서 기준 Enterprise 요금제가 필요합니다. 적용 대상은 노트북, Lakeflow Jobs, SQL 웨어하우스, Lakehouse//RT (Beta), Lakeflow pipelines, Model Serving, Data Quality Monitoring, Databricks Apps(제한적 지원)입니다. 네트워크 정책 관리 문서는 네트워크 정책이 Databricks Apps의 이그레스 제한에도 적용된다고 설명합니다.
 
 네트워크 접근 모드는 두 가지입니다.
 
@@ -29,7 +29,7 @@
 | Full Access | 서버리스 워크로드의 아웃바운드 접근을 제한하지 않음 | 아웃바운드만 해당. 워크스페이스 간 접근은 별개 |
 | Restricted Access | 아웃바운드를 기본 거부. 허용된 목적지만 통과 | Unity Catalog 외부 위치와 명시한 목적지만 허용 |
 
-네트워크 정책은 계정 수준에서 만드는 설정 객체이며, 한 워크스페이스에는 한 번에 한 정책만 연결할 수 있습니다. 문서는 새 정책을 먼저 **dry-run 모드** 로 평가한 뒤 강제 적용하는 방법을 설명합니다.
+네트워크 정책은 계정 수준에서 만드는 설정 객체이며, 한 워크스페이스에는 한 번에 한 정책만 연결할 수 있습니다. 문서는 새 정책을 먼저 **dry-run 모드** 로 평가한 뒤 강제 적용하는 방법을 설명합니다. 네트워크 구성 변경은 보통 1시간 안에 서버리스 컴퓨트에 전파되지만 최대 24시간이 걸릴 수 있습니다. 인터넷 접근 모드 전환, dry-run 모드 변경, 강제 유형이 다른 정책 간 전환 후 갱신을 앞당기려면 연결된 노트북과 잡을 모두 끄라고 문서가 안내합니다.
 
 Restricted Access에서 허용되는 목적지는 다음과 같습니다.
 
@@ -61,7 +61,9 @@ Restricted Access에서 허용되는 목적지는 다음과 같습니다.
 
 ### 서버리스 방화벽 구성
 
-자원 쪽 방화벽에서 서버리스 접근을 허용하려면 "Serverless compute firewall configuration" 페이지를 따릅니다. 주의할 점은 자원 방화벽이 클래식 컴퓨트에도 영향을 준다는 것입니다. 서버리스 접근을 허용하더라도 클래식 연결용 네트워크는 따로 허용해야 합니다.
+자원 쪽 방화벽에서 서버리스 접근을 허용하려면 "Serverless compute firewall configuration" 페이지를 따릅니다. 서버리스 컴퓨트의 게시된 아웃바운드 IP 주소는 Public Preview에서 **GA** 로 바뀌었습니다(2026년 11월 릴리즈 노트). Databricks는 이 주소를 `ip-ranges.json`으로 게시하며, 주소가 시간이 지나며 바뀌므로 게시 목록에서 가져와 허용 목록을 자동으로 갱신하는 것이 지원되는 방법입니다. 레거시 고정 IP와 정적 허용 목록은 동작이 멈출 수 있고 `403 Forbidden` 오류를 낼 수 있습니다. 주의할 점은 자원 방화벽이 클래식 컴퓨트에도 영향을 준다는 것입니다. 서버리스 접근을 허용하더라도 클래식 연결용 네트워크는 따로 허용해야 합니다.
+
+> **참고** 방화벽 구성 문서는 Databricks 서버리스 VPC들을 담은 OrgPath(VPCE OrgPath)가 상용 AWS 리전에만 적용되며, 별도 AWS 파티션(`aws-us-gov`)에서 실행되는 Databricks on AWS GovCloud에는 적용되지 않는다고 설명합니다. AWS GovCloud에서 서버리스 컴퓨트의 S3 버킷 접근을 제한하려면 Databricks 담당 어카운트팀에 문의하도록 안내합니다.
 
 ### NCC (Network connectivity configuration)
 
@@ -74,7 +76,7 @@ NCC는 사설 엔드포인트 생성을 관리하는 계정 수준 객체입니�
 | 워크스페이스 연결 | 한 리전의 여러 워크스페이스에 연결 가능. 연결된 모든 워크스페이스에 그 NCC의 사설 엔드포인트 규칙이 적용 |
 | 메타스토어 연결 | OpenSharing SecureConnect를 위해 메타스토어에도 연결 가능 |
 
-사설 연결의 상태는 대상 자원에 따라 다릅니다. 릴리즈 노트(2026-10-12)는 서버리스 컴퓨트에서 **S3 버킷 같은 AWS 관리형 자원** 으로 가는 AWS Private Link가 Public Preview에서 **GA** 로 바뀌었다고 적습니다. 서버리스 네트워킹 페이지는 "Databricks private connectivity를 쓰는 기능"을 Private Preview로 표기하고 계정 팀에 문의하라고 하며, 대상 자원 유형은 나열하지 않습니다. 그 밖의 대상(예: 고객 VPC의 자원)은 적용 전에 상태를 확인하십시오.
+사설 연결의 상태는 대상 자원에 따라 다릅니다. 릴리즈 노트(2026-10-12)는 서버리스 컴퓨트에서 **S3 버킷 같은 AWS 관리형 자원** 으로 가는 AWS Private Link가 Public Preview에서 **GA** 로 바뀌었다고 적습니다. 서버리스 네트워킹 페이지는 "Databricks private connectivity를 쓰는 기능"을 Private Preview로 표기하고 담당 어카운트팀에 문의하라고 하며, 대상 자원 유형은 나열하지 않습니다. 그 밖의 대상(예: 고객 VPC의 자원)은 적용 전에 상태를 확인하십시오.
 
 > **참고** 사설 엔드포인트는 시간당 요금과 처리 데이터량(GB)당 요금이 부과된다고 문서가 설명합니다. 단가는 이 장에 쓰지 않습니다. 비용 구조는 [비용 관리](cost-management.md)를 참고하십시오.
 
@@ -82,7 +84,7 @@ NCC는 사설 엔드포인트 생성을 관리하는 계정 수준 객체입니�
 
 ### 아웃바운드 접근 기록 조회
 
-`system.access.outbound_network` 시스템 테이블에서 서버리스 아웃바운드 기록을 확인할 수 있습니다. 이 테이블은 Public Preview이며 보존 기간은 365일로 표기되어 있습니다.
+`system.access.outbound_network` 시스템 테이블에서 서버리스 아웃바운드 기록을 확인할 수 있습니다. 이 테이블은 Public Preview이며 무료 보존 기간은 395일로 표기되어 있습니다.
 
 ```sql
 SELECT *
@@ -112,6 +114,8 @@ LIMIT 100;
 
 ## 5. 주의사항
 
+> **주의** 워크스페이스의 네트워크 정책이 인터넷 접근을 제한하거나 목적지를 차단하거나, 확장 네트워크 트래픽 로그를 켰거나, 사설 엔드포인트 규칙 또는 사설 네트워크 게이트웨이를 쓰면, 서버리스 노트북의 Python·Scala 코드는 테이블·경로·볼륨의 Unity Catalog 임시 스토리지 자격 증명을 직접 가져올 수 없고 `UC_SERVERLESS_UNTRUSTED_DOMAIN_STORAGE_TOKEN_MINTING` 오류로 실패합니다. Unity Catalog를 통한 테이블 읽기 쿼리, 클래식 컴퓨트, Delta Sharing, `EXTERNAL USE SCHEMA`를 통한 접근에는 영향이 없다고 문서가 설명합니다.
+
 - **dry-run을 건너뛰지 마십시오.** 강제 적용 후 막힌 잡은 장애로 드러나므로, 먼저 기록으로 확인하는 것이 안전합니다.
 - **Model Serving 외부 제공자와 MCP 서버는 DNS 이름을 추가해야 합니다.** 빠뜨리면 서빙 호출이 실패합니다.
 - **NCC 연결 범위를 확인하십시오.** 한 NCC의 규칙은 연결된 모든 워크스페이스에 적용됩니다. 한 워크스페이스만 바꾸려는 의도라면 NCC를 나눠야 합니다.
@@ -127,3 +131,4 @@ LIMIT 100;
 - [Configure a firewall for serverless compute access](https://docs.databricks.com/aws/en/security/network/serverless-network-security/serverless-firewall-config)
 - [Understand data transfer and connectivity costs](https://docs.databricks.com/aws/en/security/network/serverless-network-security/cost-management)
 - [Release notes, October 2026](https://docs.databricks.com/aws/en/release-notes/product/2026/october)
+- [Outbound IP addresses for serverless compute are generally available (릴리즈 노트, 2026년 11월)](https://docs.databricks.com/aws/en/release-notes/product/2026/november#outbound-ip-addresses-for-serverless-compute-are-generally-available)

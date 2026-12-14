@@ -1,6 +1,6 @@
 # 인스턴스 풀과 컴퓨트 정책
 
-> 기준일: 2026-10-28 · 근거: 공식 문서 · 수준: 300
+> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 300
 
 클래식 컴퓨트를 운영 규모로 쓰려면 두 가지 기능이 필요합니다. 인스턴스 풀(Instance pool)은 클러스터 시작 시간을 줄이고, 컴퓨트 정책(Compute policy)은 사용자가 만들 수 있는 컴퓨트의 설정 범위를 제한합니다. 이 페이지는 두 기능의 동작과 과금 규칙, 권한, 제한 범위를 다룹니다. 두 기능은 서버리스 컴퓨트에서 지원하지 않습니다.
 
@@ -68,6 +68,8 @@ cluster_spec = {
 
 > **주의** 드라이버에 스팟 인스턴스를 쓰는 풀을 쓰지 마십시오. 문서가 드라이버에 대해 명시적으로 금지합니다.
 
+2026년 11월 릴리즈 노트에 따르면 인스턴스 풀은 모든 인스턴스 유형에서 auto-AZ와 spot with fallback을 지원하며, 기존 풀의 가용 영역(availability zone), 가용성(availability), 최대 스팟 가격(max spot price)을 바꿀 수 있습니다.
+
 오토스케일링과 풀을 함께 쓸 때는 요청 크기를 맞춰야 합니다. 문서 기준으로 요청한 최소 크기는 풀의 최소 유휴 인스턴스 수 이하이고, 최대 크기는 풀의 최대 용량 이하여야 합니다.
 
 #### 풀의 제한
@@ -98,6 +100,23 @@ cluster_spec = {
 정책 JSON의 속성 구문(고정, 제한, 허용 목록, 숨김 등 규칙 유형)은 이 장에서 원문으로 확인하지 못했습니다. 정책 작성 시에는 정책 레퍼런스 문서를 따로 확인하십시오. 정책 페이지의 **Compute policy reference** 링크가 그 문서를 가리킵니다.
 
 > **참고** 정책 페이지는 정책 준수 상태 라벨을 설명합니다. Auto-fixable, Manual edit required, Enforce scheduled, Enforce scheduled stale, Could not determine, 그리고 올-퍼포즈 컴퓨트 상세 화면의 "Out of compliance"입니다. 이 라벨은 기존 클러스터가 정책과 맞는지 보여 주는 용도입니다.
+
+공식 문서의 현재 제목은 클래식 컴퓨트용 정책(Classic compute policies)이며, 서버리스 컴퓨트 정책은 별도 문서(Manage serverless compute policies)에서 다룹니다.
+
+#### 정책 변경의 적용(정책 준수 강제)
+
+기본적으로 정책 정의를 고쳐도 그 정책으로 이미 만든 컴퓨트는 바뀌지 않습니다. 변경을 반영하려면 정책 준수를 수동으로 강제하거나 자동 강제(Automatic policy enforcement)를 설정합니다. 자동 강제는 **Beta** 이며, 워크스페이스 관리자가 Previews에서 **Cluster policy auto enforcement** 를 켜야 합니다.
+
+| 설정 | 선택지 |
+|---|---|
+| When to enforce on existing compute | Never(기본값), After a grace period(1, 3, 7, 14일 또는 Custom... 로 일·시간 입력, 초기 선택은 7일), Immediately |
+| If an all-purpose compute is running | Wait until it terminates(기본값, 다음 종료·재시작 때 반영), Restart(실행 중 워크로드가 중단됨) |
+
+- 자동 강제는 기존 클래식 올-퍼포즈 컴퓨트와 그 정책을 쓰는 Jobs의 저장된 컴퓨트 설정에 적용됩니다. Jobs는 실행 중인 run을 중단하지 않고 이후 run의 설정만 바뀝니다.
+- 정책 이름이나 설명만 바꾸면 강제가 시작되지 않습니다. 정책을 새로 만들 때는 강제 설정만 저장되고 작업은 시작되지 않습니다.
+- 결과는 정책의 Overview 탭 Enforcement 섹션에서 봅니다. 결과는 실시간 준수 상태가 아니라 마지막 작업 기준이며, 7일이 지난 결과에는 오래되었을 수 있다는 경고가 표시됩니다.
+
+> **주의** 자동 강제가 Declarative Automation Bundles로 관리하는 Job을 고치면 번들 소스의 Job 정의도 함께 고치십시오. 그렇지 않으면 다음 번들 배포가 실패할 수 있습니다.
 
 ### 2.3 서버리스와의 관계
 
@@ -130,7 +149,8 @@ cluster_spec = {
 - **드라이버에 스팟 인스턴스 풀을 쓰지 마십시오.** 문서의 명시 금지 사항입니다.
 - **정책으로 기본 클러스터 경로를 정하십시오.** 권한이 없는 사용자는 정책 없이 클러스터를 만들 수 없습니다. 개인 실습용은 Personal Compute 정책을 씁니다.
 - **풀을 지우기 전에 의존 클러스터를 확인하십시오.** 삭제된 풀에 붙은 종료 상태 클러스터는 재시작하지 못합니다.
-- **정책 준수 라벨을 주기적으로 보십시오.** Out of compliance 상태 클러스터는 정책 변경 후 맞춰야 합니다.
+- **정책 준수 라벨을 주기적으로 보십시오.** Out of compliance 상태 클러스터는 정책 변경 후 맞춰야 합니다. 자동 강제(Beta)에서 Restart를 고르면 실행 중 워크로드가 중단됩니다.
+- **정책으로 레거시 자격 증명 패스스루(credential passthrough)를 쓰지 마십시오.** Databricks Runtime 20부터 이 접근 모드를 쓰는 컴퓨트는 UI, Clusters API, Jobs, 파이프라인, 컴퓨트 정책 어디서도 만들거나 편집할 수 없습니다. Clusters API나 Terraform에서 `single_user_name`을 설정하면 `data_security_mode`도 함께 설정하십시오.
 
 ## 참고 문서
 
@@ -138,3 +158,5 @@ cluster_spec = {
 - [Compute 구성 (AWS)](https://docs.databricks.com/aws/en/compute/configure)
 - [Compute 정책 (AWS)](https://docs.databricks.com/aws/en/admin/clusters/policies)
 - [서버리스 컴퓨트 제약 (AWS)](https://docs.databricks.com/aws/en/compute/serverless/limitations)
+- [Credential passthrough isn't supported in Databricks Runtime 20](https://docs.databricks.com/aws/en/release-notes/whats-coming#credential-passthrough-isnt-supported-in-databricks-runtime-20)
+- [New configuration options for classic instance pools](https://docs.databricks.com/aws/en/release-notes/product/2026/november#new-configuration-options-for-classic-instance-pools)

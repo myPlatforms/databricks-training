@@ -1,6 +1,6 @@
 # 감사 로그와 시스템 테이블
 
-> 기준일: 2026-10-30 · 근거: 공식 문서 · 수준: 200
+> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 200
 
 ## 한눈에 보기
 
@@ -40,29 +40,29 @@ GRANT SELECT ON SCHEMA system.access TO `audit-team`;
 
 ### 시스템 스키마와 테이블
 
-아래 표는 문서의 시스템 테이블 목록을 요약한 것입니다. 상태 라벨이 없는 항목은 문서 본문에 라벨이 표기되지 않은 것입니다. 보존 기간은 문서 표의 "무료 보존" 값입니다.
+아래 표는 문서의 시스템 테이블 목록을 요약한 것입니다. 상태 라벨이 없는 항목은 문서 본문에 라벨이 표기되지 않은 것입니다. 보존 기간은 문서 표의 "무료 보존" 값이며, 계정 관리자가 보존 기간을 바꾸면 지원 테이블의 실제 보존 기간이 달라집니다(5절 참고).
 
 | 스키마 | 테이블 | 상태 (문서 기준) | 보존 기간 |
 |---|---|---|---|
-| `access` | `audit`, `clean_room_events`, `assistant_events`, `inbound_network`, `outbound_network`, `workspaces_latest` | 모두 Public Preview | `audit`, `clean_room_events`, `assistant_events`, `outbound_network`: 365일. `inbound_network`: 30일. `workspaces_latest`: 무기한 |
-| `access` | `column_lineage`, `table_lineage` | 라벨 없음 | 365일 (계보 페이지는 롤링 1년) |
-| `billing` | `usage`, `list_prices` | 라벨 없음 | `usage`: 365일. `list_prices`: 무기한 |
-| `compute` | `clusters`, `instance_events`, `instance_pools`, `node_timeline`, `node_types`, `warehouse_events`, `warehouses` | `instance_events`, `instance_pools`: Public Preview | 대부분 365일. `node_timeline`: 90일. `node_types`: 무기한 |
-| `query` | `history` | 라벨 없음 | 365일 |
-| `lakeflow` | `job_run_timeline`, `job_task_run_timeline`, `job_tasks`, `jobs`, `pipeline_update_timeline`, `pipelines`, `zerobus_stream`, `zerobus_ingest` | `zerobus_stream`, `zerobus_ingest`: Beta. 나머지는 라벨 없음 (`pipelines`, `pipeline_update_timeline`은 릴리즈 노트 2026-10-21 GA) | 365일 |
-| `lakeflow_pipeline_events_preview` | `pipeline_events` | Beta | 365일 |
-| `alert` | `alerts`, `alert_evaluation_history` | Public Preview | 365일 |
+| `access` | `audit`, `clean_room_events`, `assistant_events`, `inbound_network`, `outbound_network`, `workspaces_latest` | 모두 Public Preview | `workspaces_latest`: 무기한. 나머지: 395일 |
+| `access` | `column_lineage`, `table_lineage` | 라벨 없음 | 395일 (계보 페이지는 롤링 1년) |
+| `billing` | `usage`, `list_prices`, `cost`, `attributed_cost` | `cost`, `attributed_cost`: Beta. 나머지는 라벨 없음 | `usage`, `list_prices`, `cost`: 무기한. `attributed_cost`: 395일 |
+| `compute` | `clusters`, `instance_events`, `instance_pools`, `node_timeline`, `node_types`, `warehouse_events`, `warehouses` | `instance_events`, `instance_pools`: Public Preview | `clusters`, `node_types`: 무기한. 나머지: 395일 |
+| `query` | `history` | 라벨 없음 | 395일 |
+| `lakeflow` | `job_run_timeline`, `job_task_run_timeline`, `job_tasks`, `jobs`, `pipeline_update_timeline`, `pipelines`, `zerobus_stream`, `zerobus_ingest` | `zerobus_stream`, `zerobus_ingest`: Beta. 나머지는 라벨 없음 (`pipelines`, `pipeline_update_timeline`은 릴리즈 노트 2026-10-21 GA) | `pipelines`: 무기한. 나머지: 395일 |
+| `lakeflow_pipeline_events_preview` | `pipeline_events` | Beta | 395일 |
+| `alert` | `alerts`, `alert_evaluation_history` | 라벨 없음 | 395일 |
 | `lakebase` | `*` | Beta | 7일 |
-| `serving` | `served_entities`, `endpoint_usage` | Public Preview | `served_entities`: 365일. `endpoint_usage`: 90일 |
-| `ai_gateway` | `usage`, `external_model_spend` | `usage`: Public Preview. `external_model_spend`: Beta | 365일 |
-| `data_classification` | `results` | Public Preview | 13개월 |
-| `data_quality_monitoring` | `table_results` | Public Preview | 13개월 |
-| `tags` | `governed_tags` | Beta | 365일 |
-| `sharing` | `materialization_history` | 라벨 없음 | 365일 |
-| `replication` | `states` | 라벨 없음 | 365일 |
-| `storage` | `table_auto_upgrade_operations_history`, `predictive_optimization_operations_history` | Public Preview | 180일 |
-| `mlflow` | `experiments_latest`, `runs_latest`, `run_metrics_history` | Public Preview | 180일 |
-| `marketplace` | `listing_funnel_events`, `listing_access_events` | Public Preview | 365일 |
+| `serving` | `served_entities`, `endpoint_usage` | Public Preview | 395일 |
+| `ai_gateway` | `usage`, `external_model_spend` | `usage`: Public Preview. `external_model_spend`: Beta | 395일 |
+| `data_classification` | `results` | Public Preview | 395일 |
+| `data_quality_monitoring` | `table_results` | 라벨 없음 | 395일 |
+| `tags` | `governed_tags` | Beta | 무기한 |
+| `sharing` | `materialization_history` | 라벨 없음 | 395일 |
+| `replication` | `states` | 라벨 없음 | 395일 |
+| `storage` | `auto_upgrade_operations_history`, `predictive_optimization_operations_history`, `table_metrics_history` | `auto_upgrade_operations_history`, `predictive_optimization_operations_history`: Public Preview. `table_metrics_history`: 라벨 없음 | `table_metrics_history`: 13개월. 나머지: 395일 |
+| `mlflow` | `experiments_latest`, `runs_latest`, `run_metrics_history` | Public Preview | 395일 |
+| `marketplace` | `listing_funnel_events`, `listing_access_events` | Public Preview | 395일 |
 | `lineage` | (지원 중단) | 라벨 없음 | 빈 테이블 |
 
 > **참고** 위 표의 상태는 시스템 테이블 목록 페이지의 라벨을 옮긴 것입니다. 목록 페이지에 라벨이 없는 `lakeflow`의 `pipelines`와 `pipeline_update_timeline`은 릴리즈 노트(2026-10-21)에서 GA로 발표되었습니다.
@@ -85,7 +85,7 @@ GRANT SELECT ON SCHEMA system.access TO `audit-team`;
 | `response` | `statusCode`, `errorMessage`, `result` 구조체 |
 | `identity_metadata` | `run_by`(시작한 주체)와 `run_as`(권한 판단에 쓰인 주체) |
 
-문서는 워크스페이스가 삭제되면 그 워크스페이스의 14일 넘은 감사 이벤트를 `system.access.audit`에서 제거한다고 설명합니다. 일반 보존 기간은 시스템 테이블 목록에서는 365일로 표기되지만, 감사 로그 페이지에서는 일반 보존 기간을 명시하지 않았습니다. 규제 기준에 맞추려면 보존 기간을 원문과 실제 테이블에서 함께 확인하십시오.
+문서는 워크스페이스가 삭제되면 그 워크스페이스의 14일 넘은 감사 이벤트를 `system.access.audit`에서 제거한다고 설명합니다. 일반 보존 기간은 시스템 테이블 목록에서는 395일로 표기되지만, 감사 로그 페이지에서는 일반 보존 기간을 명시하지 않았습니다. 규제 기준에 맞추려면 보존 기간을 원문과 실제 테이블에서 함께 확인하십시오.
 
 ## 3. 어떻게 쓰는가
 
@@ -154,12 +154,12 @@ LIMIT 100;
 
 ## 5. 주의사항
 
-- **보존 기간을 기준으로 계획하십시오.** 시스템 테이블의 무료 보존 기간이 짧은 테이블(예: `node_timeline` 90일, Lakebase 7일)은 필요한 기간보다 먼저 사라질 수 있습니다. 필요한 기간이 365일보다 길다면 주기적으로 복사하거나 계정 수준 S3 전달을 설정하십시오.
-- **보존 기간 확장은 Beta입니다.** 계정 관리자가 계정 수준 Previews 페이지에서 "System Tables Configurable Retention"을 켜면 지원 스키마의 무료 보존 기간이 395일로 늘어난다고 문서가 설명합니다. 적용에 최대 24시간이 걸리며, `data_classification`, `data_quality_monitoring`, `lakebase`에는 적용되지 않습니다.
+- **보존 기간을 기준으로 계획하십시오.** 무료 보존 기간이 짧은 테이블(예: Lakebase 7일)은 필요한 기간보다 먼저 사라질 수 있습니다. 필요한 기간이 기본 무료 보존 기간보다 길다면 보존 기간 설정, 주기적 복사, 계정 수준 S3 전달 중 하나를 검토하십시오.
+- **보존 기간 설정은 GA입니다.** 지원 시스템 테이블의 무료 보존 기간은 기본 395일이며, 계정 관리자가 계정 전체 보존 기간을 30~3,650일로 설정할 수 있습니다. 처음 395일은 무료이고, 395일을 넘겨 보존하는 데이터는 DSU 단위 Databricks 저장 요금이 발생합니다. 395일 이하로 설정해도 저장 비용이 무료 기본값 아래로 줄지는 않습니다. 보존 기간이 무기한인 테이블과 `data_classification`, `data_quality_monitoring`, `lakebase` 스키마에는 적용되지 않습니다.
 - **`event_date`로 필터링하십시오.** `event_time`만 쓰면 조회가 느려질 수 있다고 문서가 권장합니다.
-- **비공개 프리뷰 테이블은 기본으로 비어 있습니다.** 문서는 다른 테이블이 계정에 보일 수 있으며 비어 있고, 쓰려면 Databricks 계정팀에 문의하라고 설명합니다.
+- **비공개 프리뷰 테이블은 기본으로 비어 있습니다.** 문서는 다른 테이블이 계정에 보일 수 있으며 비어 있고, 쓰려면 Databricks 담당 어카운트팀에 문의하라고 설명합니다.
 - **비용 테이블은 몇 시간 늦게 갱신됩니다.** `system.billing.usage`는 몇 시간마다 갱신되므로 알림 메일이나 상세 페이지와 수치가 다를 수 있습니다. 비용 페이지에서 자세히 다룹니다.
-- **인바운드·아웃바운드 네트워크 테이블은 정책 점검에 씁니다.** 각각 `inbound_network`(30일)와 `outbound_network`(365일)입니다. 자세한 쿼리는 [인바운드 네트워크 접근](network-inbound-access.md)과 [서버리스 이그레스와 NCC](serverless-egress-and-ncc.md)를 참고하십시오.
+- **인바운드·아웃바운드 네트워크 테이블은 정책 점검에 씁니다.** 각각 `inbound_network`와 `outbound_network`이며, 무료 보존 기간은 둘 다 395일입니다. 자세한 쿼리는 [인바운드 네트워크 접근](network-inbound-access.md)과 [서버리스 이그레스와 NCC](serverless-egress-and-ncc.md)를 참고하십시오.
 
 ## 참고 문서
 
@@ -169,3 +169,4 @@ LIMIT 100;
 - [Audit logs](https://docs.databricks.com/aws/en/admin/account-settings/audit-logs)
 - [Account-level audit log delivery](https://docs.databricks.com/aws/en/admin/account-settings/audit-log-delivery)
 - [Release notes, October 2026](https://docs.databricks.com/aws/en/release-notes/product/2026/october)
+- [Configurable retention for system tables is generally available (릴리즈 노트, 2026년 11월)](https://docs.databricks.com/aws/en/release-notes/product/2026/november#configurable-retention-for-system-tables-is-generally-available)
