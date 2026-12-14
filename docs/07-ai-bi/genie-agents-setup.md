@@ -1,6 +1,6 @@
 # Genie Agents 만들기
 
-> 기준일: 2026-11-17 · 근거: 공식 문서 · 수준: 200
+> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 200
 
 ## 한눈에 보기
 
@@ -50,9 +50,11 @@ Genie Agent는 데이터 분석가가 용어와 예제를 한 번 설정해 두�
 | Chat mode(기본) | 정형 데이터의 단순 질문. 비정형 파일, MCP 커넥터, 다단계 분석은 불가 | 문서에 명시 없음 |
 | Agent mode | 여러 쿼리가 필요한 복잡한 질문, 구조화된 보고서, 볼륨 파일, 외부 도구 | 문서에 상태 라벨 없음. 2026-10-15 릴리즈 노트는 모델 업그레이드만 기록 |
 
-문서는 Agent mode가 이전에 "Research Agent"로 불렸다고 명시합니다. Flash(Beta)는 단순한 질문에 속도를 우선하는 Agent mode 옵션이며, 워크스페이스 관리자가 "Genie Agents Flash Mode"를 켜야 합니다. Inspect(Public Preview)는 생성된 SQL을 검토해 필터, 날짜 범위, 조인을 점검하고 더 정확한 쿼리를 반환할 수 있습니다.
+문서는 Agent mode가 이전에 "Research Agent"로 불렸다고 명시합니다. Flash는 단순한 질문에 속도를 우선하는 Agent mode 옵션이며 GA입니다(AI/BI 릴리즈 노트, 2026-12-11). 미국·EU 워크스페이스에서는 Geo 안에서 처리되고, 그 밖의 워크스페이스에서는 교차 Geo 처리(cross-Geo processing)가 켜져 있어야 쓸 수 있습니다. Agent mode에서는 Genie가 모델을 고르게 두거나 특정 모델과 추론 노력 수준(reasoning effort)을 직접 고를 수 있습니다. 고를 수 있는 모델은 워크스페이스와 리전에 따라 다르며, 릴리즈 노트는 Auto를 계속 권장 설정으로 안내합니다. Inspect(Public Preview)는 생성된 SQL을 검토해 필터, 날짜 범위, 조인을 점검하고 더 정확한 쿼리를 반환할 수 있습니다.
 
-> **주의** 비정형 파일이나 MCP 커넥터가 필요하면 Chat mode가 아니라 Agent mode여야 합니다. Unity Catalog 볼륨 파일 분석은 Public Preview입니다. PDF, 슬라이드, 이미지 같은 비정형 파일을 분석하고 원본 페이지를 가리키는 인용과 함께 답하며, 워크스페이스 관리자가 Previews 페이지에서 접근을 제어합니다.
+> **주의** 비정형 파일이나 MCP 커넥터가 필요하면 Chat mode가 아니라 Agent mode여야 합니다. Unity Catalog 볼륨 파일 분석은 GA입니다(AI/BI 릴리즈 노트, 2026-12-04). 작성자가 PDF, Word 문서, 슬라이드, 이미지를 담은 볼륨을 붙이면, 사용자는 에이전트의 정형 데이터와 같은 대화 안에서 파일에 대해 질문할 수 있습니다. Databricks가 파일을 파싱하고 인덱싱하며, 파일이 바뀌면 인덱스를 갱신합니다.
+
+> **참고** Genie Agents의 MCP 도구는 GA입니다(AI/BI 릴리즈 노트, 2026-11-20). 작성자는 Databricks 제공 커넥터에 더해 Unity Gateway에 등록된 외부 MCP 서버를 붙일 수 있고, Agent mode API도 MCP 도구를 지원합니다.
 
 ## 3. 어떻게 쓰는가
 
@@ -66,7 +68,7 @@ Genie Agent는 데이터 분석가가 용어와 예제를 한 번 설정해 두�
 |---|---|
 | SQL 웨어하우스 | pro 또는 serverless SQL 웨어하우스. 최소 CAN USE 권한. 문서는 성능을 위해 serverless를 권장 |
 | 데이터 | UC에 등록되고 `SELECT` 권한이 부여된 데이터 |
-| 엔타이틀먼트 | Databricks SQL 워크스페이스 엔타이틀먼트. 계정 관리자가 파트너 기반 AI 기능을 켜야 함 |
+| 엔타이틀먼트 | Databricks SQL 워크스페이스 엔타이틀먼트. consumer access만 있는 사용자는 Genie Agent를 만들 수 없음. 계정 관리자가 파트너 기반 AI 기능을 켜야 함 |
 | 에이전트 권한 | 최소 CAN EDIT. 생성자는 자동으로 CAN MANAGE |
 
 > **참고** 데이터 권한과 웨어하우스 권한은 작성자에게 필요한 조건입니다. 최종 사용자는 웨어하우스 권한이 필요 없고, 데이터 접근은 사용자 자신의 UC 권한으로 검사된다고 문서가 설명합니다.
@@ -94,17 +96,17 @@ Genie Code가 자동으로 실행되어 테이블 설명과 예제 쿼리를 제
 ### 인스트럭션과 예제 질문
 
 - 인스트럭션 패널과 **SQL Queries** 맥락에서 인스트럭션과 예제 SQL을 관리합니다.
-- 예제 질문(Common questions)은 **Configure > Settings** 에서 설정합니다. 입력한 질문이 랜딩 페이지에 먼저 나오고, 남은 자리는 Genie가 만든 질문으로 채웁니다.
+- 예제 질문(Common questions)은 **Configure > About** 의 Common questions 섹션에서 설정합니다. 입력한 질문이 랜딩 페이지에 먼저 나오고, 남은 자리는 Genie가 만든 질문으로 채웁니다.
 
 인스트럭션과 예제 SQL의 설계 원칙은 6페이지에서 다룹니다.
 
 ### 설정 항목
 
-**Configure > Settings** 에서 다음 항목을 정합니다.
+**Configure > About** 에서 에이전트 설정을 보고 고칩니다.
 
 | 항목 | 설명 |
 |---|---|
-| Title | 에이전트 이름 |
+| Name | 에이전트 이름. 워크스페이스 브라우저에 다른 워크스페이스 객체와 함께 표시 |
 | Default warehouse | 기본 SQL 웨어하우스 |
 | Tags | 분류용 태그 |
 | Thumbnail | 대표 이미지 |
@@ -158,6 +160,20 @@ Genie Agent를 웹사이트나 앱에 넣는 방식(iframe 임베딩)은 [4페�
 
 2026-09-10 릴리즈 노트에 따르면 대화 한도는 10,000에서 200,000으로 올라갔습니다.
 
+### 서브에이전트 (Beta)
+
+다른 Genie Agent를 서브에이전트(subagent)로 붙여 한 에이전트가 여러 데이터 도메인의 질문에 답하게 할 수 있습니다. 워크스페이스 관리자가 Previews 페이지에서 **Subagents in Genie Agents** 를 켜야 합니다.
+
+| 항목 | 내용 |
+|---|---|
+| 붙이는 사람의 권한 | 부모 에이전트에 최소 CAN EDIT, 붙일 각 에이전트에 최소 CAN VIEW |
+| 대상 | 같은 워크스페이스의 Genie Agent. 대시보드와 함께 자동 생성된 Genie Agent는 붙일 수 없음 |
+| 붙이는 위치 | **Configure > Data** 에서 **Add** → **Genie Agent**. 생성 대화 상자의 Genie agents 탭에서도 고를 수 있으며, 테이블 없이 서브에이전트만 쓰는 에이전트도 만들 수 있음 |
+| 선택 기준 | 부모 에이전트가 서브에이전트의 제목·설명과 서브에이전트별 Guidance를 보고 물어볼 대상을 정함 |
+| 한도 | 부모당 최대 50개, 최대 5단계, 질문 하나당 전체 서브에이전트 실행 최대 20회 |
+| 모드 | Agent mode(Flash 포함)에서만 사용. Chat mode는 지원하지 않음 |
+| 사용자 권한 | 사용자가 볼 수 없는 서브에이전트는 건너뜀. 부모 에이전트는 서브에이전트의 테이블을 직접 조회하지 못함 |
+
 ## 4. 트레이드오프
 
 - **데이터 소스를 적게 붙일수록 답이 정확해지기 쉽습니다.** 50개 한도가 있지만, 질문 범위가 좁으면 소스를 더 줄이는 편이 낫습니다. 문서는 에이전트가 붙은 소스만 조회한다고 설명합니다.
@@ -168,16 +184,18 @@ Genie Agent를 웹사이트나 앱에 넣는 방식(iframe 임베딩)은 [4페�
 ### 언제 쓰지 않는가
 
 - 법적 효력이 있는 확정 수치를 생성형 답으로 내보내야 하는 경우
-- 데이터 소스가 UC 밖에 있어서 등록이 불가능한 경우(외부 도구 연결은 Beta)
+- 데이터 소스가 UC 밖에 있어서 등록이 불가능한 경우(MCP 도구는 GA이지만 Agent mode에서만 쓸 수 있음)
 
 ## 5. 주의사항
 
 - **공유 전에 설정을 채웁니다.** 공식 문서는 예제 SQL, 인스트럭션, 지식 저장소를 추가한 뒤 공유하라고 권장합니다.
 - **웨어하우스 권한을 확인합니다.** 작성자에게 CAN USE가 없으면 만들 수 없고, pro나 serverless가 아니면 조건에 맞지 않습니다.
-- **Databricks SQL 엔타이틀먼트를 확인합니다.** 엔타이틀먼트가 없는 사용자는 대화할 수 없습니다. Consumer access 사용자는 대화는 가능하지만 새 객체를 만들 수 없습니다.
+- **Databricks SQL 엔타이틀먼트를 확인합니다.** 엔타이틀먼트가 없는 사용자는 대화할 수 없습니다. Consumer access만 있는 사용자는 대화는 가능하지만 Genie Agent를 만들 수 없습니다. 이 사용자가 HTTP 연결을 쓰는 Unity Catalog 함수나 `vector_search()` 함수를 쓰려면 Workspace access 엔타이틀먼트도 필요합니다.
 - **계정 전체 공유는 신중하게 씁니다.** All account users는 계정의 모든 사용자에게 열립니다. 데이터 접근은 사용자별 UC 권한으로 검사된다고 문서가 설명하지만, 에이전트 설정이 어디까지 보이는지는 이 장에서 확인하지 않았습니다.
 - **인증서 표시를 운영 절차에 넣습니다.** Certified, Deprecated, None 표시를 누가 관리하는지 정해 두십시오.
-- **라벨을 확인합니다.** Genie Agents 전체에는 GA 또는 Public Preview 라벨이 붙어 있지 않습니다. Flash(Beta), Inspect(Public Preview), 볼륨 파일 분석(Public Preview), 외부 도구 연결(Beta)처럼 기능별로 라벨이 다릅니다.
+- **라벨을 확인합니다.** Genie Agents 전체에는 GA 또는 Public Preview 라벨이 붙어 있지 않습니다. Flash(GA), Inspect(Public Preview), 볼륨 파일 분석(GA), MCP 도구(GA), Configure 설정의 커넥터 섹션(Beta), 서브에이전트(Beta)처럼 기능별로 라벨이 다릅니다.
+- **모델 선택과 무료 허용량을 확인합니다.** 문서의 예정 변경 안내에 따르면 2026-12-15 이후에는 Auto, Cost optimized, Flash를 쓰는 요청만 무료 월간 Genie 허용량에 포함되고, 특정 모델을 고른 요청은 포함되지 않습니다. 현재 Genie 프로모션은 2027-01-31까지 모든 요청에 적용됩니다.
+- **파일 업로드 요건을 확인합니다.** Genie Agents의 PDF 업로드는 워크스페이스의 리전과 규정 준수 표준에서 `ai_parse_document`를 쓸 수 있어야 합니다.
 
 ## 참고 문서
 
@@ -190,3 +208,9 @@ Genie Agent를 웹사이트나 앱에 넣는 방식(iframe 임베딩)은 [4페�
 - [Databricks Genie app for Slack is now generally available (릴리즈 노트, 2026년 11월)](https://docs.databricks.com/aws/en/release-notes/product/2026/november#databricks-genie-app-for-slack-is-now-generally-available)
 - [Databricks Genie app in Microsoft Teams is now generally available (릴리즈 노트, 2026년 11월)](https://docs.databricks.com/aws/en/release-notes/product/2026/november#databricks-genie-app-in-microsoft-teams-is-now-generally-available)
 - [Genie in Slack is now generally available (Databricks 블로그)](https://www.databricks.com/blog/genie-slack-now-generally-available-governed-ai-cowork-right-where-work-happens)
+- [MCP tools in Genie Agents are generally available (AI/BI 릴리즈 노트)](https://docs.databricks.com/aws/en/ai-bi/release-notes/2026#mcp-tools-in-genie-agents-are-generally-available)
+- [Analyze files in volumes with Genie Agents is generally available (AI/BI 릴리즈 노트)](https://docs.databricks.com/aws/en/ai-bi/release-notes/2026#analyze-files-in-volumes-with-genie-agents-is-generally-available)
+- [Flash in Genie Agents is generally available (AI/BI 릴리즈 노트)](https://docs.databricks.com/aws/en/ai-bi/release-notes/2026#flash-in-genie-agents-is-generally-available)
+- [Genie Agents can now use other Genie Agents as subagents (Beta) (AI/BI 릴리즈 노트)](https://docs.databricks.com/aws/en/ai-bi/release-notes/2026#genie-agents-can-now-use-other-genie-agents-as-subagents-beta)
+- [Choose models and reasoning effort across Genie (릴리즈 노트, 2026년 12월)](https://docs.databricks.com/aws/en/release-notes/product/2026/december#choose-models-and-reasoning-effort-across-genie)
+- [Upcoming change for Genie model selection (What's coming)](https://docs.databricks.com/aws/en/release-notes/whats-coming#upcoming-change-for-genie-model-selection)
