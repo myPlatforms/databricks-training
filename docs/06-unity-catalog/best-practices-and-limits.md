@@ -155,7 +155,7 @@
 | 2026-10-27 | AI 함수 Unity Catalog 권한 (`system.ai` 스키마) | 명시 없음 |
 | 2026-10-23 | Files API 3.0 (볼륨) | Beta |
 
-> **참고** AI 함수의 Unity Catalog 권한 공지는 "Metastore admins can use Unity Catalog permissions on the `system.ai` schema"라고 설명하고, 기능을 켜려면 계정 팀에 문의하라고 안내합니다. 공지에 명시된 특정 권한 이름은 없습니다. 실제 설정은 원문과 계정 팀 안내를 따르십시오.
+> **참고** AI 함수의 Unity Catalog 권한 공지는 "Metastore admins can use Unity Catalog permissions on the `system.ai` schema"라고 설명하고, 기능을 켜려면 담당 어카운트팀에 문의하라고 안내합니다. 공지에 명시된 특정 권한 이름은 없습니다. 실제 설정은 원문과 담당 어카운트팀 안내를 따르십시오.
 
 ## 5. 권한 회수 전 점검
 

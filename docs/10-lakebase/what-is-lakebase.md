@@ -9,7 +9,7 @@ Lakebase는 Databricks 플랫폼에 통합된 **관리형 Postgres 데이터베�
 | 항목 | 내용 | 상태 |
 |---|---|---|
 | Lakebase Postgres 전체 | 관리형 Postgres, Unity Catalog 통합 | 문서에 상태 라벨 없음 (Lakebase Postgres 랜딩 페이지 기준) |
-| 재해 복구(Disaster recovery) | 다른 리전의 보조 워크스페이스로 주기적 복제 | 문서에 상태 라벨 없음. Databricks 계정 팀을 통해 접근을 신청하고, 승인되면 계정에서 켜짐. 다른 클라우드 간 복제(cross-cloud replication)는 Private Preview |
+| 재해 복구(Disaster recovery) | 다른 리전의 보조 워크스페이스로 주기적 복제 | 문서에 상태 라벨 없음. Databricks 담당 어카운트팀을 통해 접근을 신청하고, 승인되면 계정에서 켜짐. 다른 클라우드 간 복제(cross-cloud replication)는 Private Preview |
 | 동기화 테이블(Synced Table) | Unity Catalog 테이블 → Lakebase | 문서에 상태 라벨 없음 (LTAP Direct Writes는 릴리즈 노트에서 GA 발표) |
 | 변경 데이터 피드(Change Data Feed, CDF) | Lakebase 테이블 변경 → Unity Catalog Delta | Public Preview |
 | 논리 복제(Logical replication) | Lakebase ↔ 외부 Postgres | 문서에 상태 라벨 없음 |
@@ -177,7 +177,7 @@ Lakebase는 **애플리케이션의 트랜잭션 저장소** 와 **레이크하�
 
 > **주의** 문서는 쿼리를 Postgres 엔진이 실행한다는 점을 명시합니다. 따라서 대량 분석 쿼리를 Lakebase에 던지면 같은 컴퓨트에서 실행되는 애플리케이션 트래픽에 영향을 줄 수 있습니다.
 
-> **참고** Databricks 블로그(2026-12-07)는 Lakehouse//RT가 Lakebase Postgres 스토리지에서 분석 쿼리를 직접 실행할 수 있게 되었다고 발표했습니다(LTAP, Lake Transactional/Analytical Processing). 분석 엔진은 Postgres와 컴퓨트를 공유하지 않고, Postgres는 강한 일관성 읽기에 필요한 메타데이터를 제공하므로 별도 파이프라인이나 두 번째 사본이 필요 없습니다. 블로그에는 상태 라벨이 없고, 접근은 계정 팀을 통해 요청합니다.
+> **참고** Databricks 블로그(2026-12-07)는 Lakehouse//RT가 Lakebase Postgres 스토리지에서 분석 쿼리를 직접 실행할 수 있게 되었다고 발표했습니다(LTAP, Lake Transactional/Analytical Processing). 분석 엔진은 Postgres와 컴퓨트를 공유하지 않고, Postgres는 강한 일관성 읽기에 필요한 메타데이터를 제공하므로 별도 파이프라인이나 두 번째 사본이 필요 없습니다. 블로그에는 상태 라벨이 없고, 접근은 담당 어카운트팀을 통해 요청합니다.
 
 ### 재해 복구 (Disaster recovery)
 

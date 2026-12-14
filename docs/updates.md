@@ -4,6 +4,7 @@
 
 | 날짜 | 페이지 | 변경 | 근거 |
 |---|---|---|---|
+| 2026-12-14 | 04·06·08·10·12장 9개 페이지 | 문서의 account team 번역을 "계정 팀"에서 "담당 어카운트팀"으로 통일했습니다(내용 변경 없음). | - |
 | 2026-12-14 | 01-platform-overview/getting-started.md, glossary.md | 무료 체험 크레딧 유효 기간 14일→28일, 에이전트 퀵스타트 튜토리얼 경로, 체험 계정 삭제 시 AWS Marketplace 과금·리소스 주의 | [원문](https://docs.databricks.com/aws/en/getting-started/free-trial) |
 | 2026-12-14 | 01-platform-overview/workspace-ui.md | Get support 양식, Discover 설명, 홈 폴더 온디맨드 생성, Shared 폴더 민감 객체 주의 | [원문](https://docs.databricks.com/aws/en/workspace/workspace-browser) |
 | 2026-12-14 | 01-platform-overview/architecture.md | 고객 관리형 VPC의 노드별 호스트 방화벽 | [원문](https://docs.databricks.com/aws/en/security/network/classic/) |
@@ -69,7 +70,7 @@
 | 2026-12-14 | 10-lakebase/README.md | 페이지 안내 표의 커넥션 풀링 설명에서 '배타 관계' 정정 / 학습 목표의 '재해 복구(Private Preview)' 라벨 제거(PR 미포함, 본문 상태 변경에 맞춤) / 페이지 안내 표 브랜치와 복구 행의 '재해 복구(Private Preview)' 정정(PR 미포함) | [원문](https://docs.databricks.com/aws/en/oltp/projects/connection-pooling) |
 | 2026-12-14 | 10-lakebase/apps-integration.md | 기존 앱에 Lakebase 리소스를 추가하는 위치(Settings > Resources) 반영 | [원문](https://docs.databricks.com/aws/en/dev-tools/databricks-apps/lakebase) |
 | 2026-12-14 | 10-lakebase/synced-tables.md | LTAP Direct Writes GA 반영, 동작 설명 추가, 'generally available' 표기 정정 / 주의사항: LTAP Direct Writes 생성 시점 선택 제약, Lakebase 카탈로그 대상 시 storage_catalog·storage_schema 필수 / 참고 문서에 LTAP Direct Writes GA 릴리즈 노트 링크 추가 | [원문](https://docs.databricks.com/aws/en/release-notes/lakebase#ltap-direct-writes-for-synced-tables-is-now-generally-available) |
-| 2026-12-14 | 10-lakebase/branches-and-recovery.md | 개요: 재해 복구 Private Preview 표기를 계정 팀 신청 방식으로 교체 / 인스턴트 복구 절차에서 Preview data 단계 삭제 / 5절 재해 복구 참고 박스 교체(계정 팀 신청, cross-cloud Private Preview, 미지원 기능 목록) 외 4건 | [원문](https://docs.databricks.com/aws/en/oltp/projects/disaster-recovery) |
+| 2026-12-14 | 10-lakebase/branches-and-recovery.md | 개요: 재해 복구 Private Preview 표기를 담당 어카운트팀 신청 방식으로 교체 / 인스턴트 복구 절차에서 Preview data 단계 삭제 / 5절 재해 복구 참고 박스 교체(담당 어카운트팀 신청, cross-cloud Private Preview, 미지원 기능 목록) 외 4건 | [원문](https://docs.databricks.com/aws/en/oltp/projects/disaster-recovery) |
 | 2026-12-14 | 10-lakebase/what-is-lakebase.md | 상태 표 재해 복구 행 정정 / 상태 표 동기화 테이블 행: Sync tables 페이지 라벨 없음, LTAP Direct Writes GA(PR 25를 개요 페이지에도 적용) / 상태 표에 Postgres 데이터베이스 마이그레이션(Beta), Terraform 리소스 GA 행 추가 외 4건 | [원문](https://docs.databricks.com/aws/en/oltp/projects/disaster-recovery) |
 | 2026-12-14 | 12-security-operations/identity-and-access.md | 계정 ID 한도: 기본 10,000/5,000 + 2025-11-17 이후 계정 상향 한도·고정 아님 반영 / 브라우저 로그인 멤버십 새로 고침 기준: 5분 → 로그인할 때 / 그룹 멤버십 조회 API(Direct Group Member·Transitive Parent Group)와 외부 ID API의 Cache-Control 동기화 동작 추가 외 7건 | [원문](https://docs.databricks.com/aws/en/resources/limits) |
 | 2026-12-14 | 12-security-operations/network-inbound-access.md | 백엔드 PrivateLink: 워크스페이스가 Private Link 지원 리전에 있어야 함 / 컨텍스트 기반 인그레스 정의(아이덴티티·요청 유형·소스, 워크스페이스·계정 정책)와 파트너 플랫폼 허용(Power BI 등, ChatGPT·Claude) 추가 / 참고 박스: 계정 수준 리소스 사설 접근 Beta·'Context-Based Ingress: Account Policy' 추가, 낡은 Previews 문장 정정 외 2건 | [원문](https://docs.databricks.com/aws/en/security/network/classic/privatelink) |

@@ -37,7 +37,7 @@ Lakeflow 파이프라인(Lakeflow pipelines)은 **무엇을 만들지** 만 선�
 | AUTO CDC flow | 변경 데이터 캡처(CDC) 데이터를 반영. 이전 이름은 "apply changes". 하나의 스트리밍 테이블에 여러 AUTO CDC 흐름 가능 | 상세는 [Expectations와 AUTO CDC](pipelines-expectations-and-cdc.md) 참고 |
 | Update flow | 전역 비워터마크 스트리밍 집계를 싱크로 출력. 각 배치에서 바뀐 레코드만 출력 | **Public Preview**. Python에서만 사용 가능 |
 
-> **참고** 흐름은 Unity Catalog의 보안 개체(securable object)입니다(Beta). 개별 흐름에 조회, 새로 고침, 관리 권한을 부여할 수 있습니다. 릴리즈 노트는 흐름에 `READ FLOW`, `REFRESH FLOW`, `WRITE FLOW`, `APPLY TAG`, `MANAGE`를, 스키마에 `CREATE FLOW`를 부여할 수 있다고 설명합니다. Beta 참여는 Databricks 계정 팀에 문의합니다.
+> **참고** 흐름은 Unity Catalog의 보안 개체(securable object)입니다(Beta). 개별 흐름에 조회, 새로 고침, 관리 권한을 부여할 수 있습니다. 릴리즈 노트는 흐름에 `READ FLOW`, `REFRESH FLOW`, `WRITE FLOW`, `APPLY TAG`, `MANAGE`를, 스키마에 `CREATE FLOW`를 부여할 수 있다고 설명합니다. Beta 참여는 Databricks 담당 어카운트팀에 문의합니다.
 
 > **참고** 문서는 Backfill(과거 데이터 채우기)을 별도로 정의된 흐름의 사용 사례로 소개하고 "Backfilling historical data with pipelines" 항목으로 연결합니다. 세부 구문은 이 페이지에서 다루지 않습니다.
 

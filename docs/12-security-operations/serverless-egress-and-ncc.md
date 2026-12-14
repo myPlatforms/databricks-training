@@ -63,7 +63,7 @@ Restricted Access에서 허용되는 목적지는 다음과 같습니다.
 
 자원 쪽 방화벽에서 서버리스 접근을 허용하려면 "Serverless compute firewall configuration" 페이지를 따릅니다. 서버리스 컴퓨트의 게시된 아웃바운드 IP 주소는 Public Preview에서 **GA** 로 바뀌었습니다(2026년 11월 릴리즈 노트). Databricks는 이 주소를 `ip-ranges.json`으로 게시하며, 주소가 시간이 지나며 바뀌므로 게시 목록에서 가져와 허용 목록을 자동으로 갱신하는 것이 지원되는 방법입니다. 레거시 고정 IP와 정적 허용 목록은 동작이 멈출 수 있고 `403 Forbidden` 오류를 낼 수 있습니다. 주의할 점은 자원 방화벽이 클래식 컴퓨트에도 영향을 준다는 것입니다. 서버리스 접근을 허용하더라도 클래식 연결용 네트워크는 따로 허용해야 합니다.
 
-> **참고** 방화벽 구성 문서는 Databricks 서버리스 VPC들을 담은 OrgPath(VPCE OrgPath)가 상용 AWS 리전에만 적용되며, 별도 AWS 파티션(`aws-us-gov`)에서 실행되는 Databricks on AWS GovCloud에는 적용되지 않는다고 설명합니다. AWS GovCloud에서 서버리스 컴퓨트의 S3 버킷 접근을 제한하려면 Databricks 계정 팀에 문의하도록 안내합니다.
+> **참고** 방화벽 구성 문서는 Databricks 서버리스 VPC들을 담은 OrgPath(VPCE OrgPath)가 상용 AWS 리전에만 적용되며, 별도 AWS 파티션(`aws-us-gov`)에서 실행되는 Databricks on AWS GovCloud에는 적용되지 않는다고 설명합니다. AWS GovCloud에서 서버리스 컴퓨트의 S3 버킷 접근을 제한하려면 Databricks 담당 어카운트팀에 문의하도록 안내합니다.
 
 ### NCC (Network connectivity configuration)
 
@@ -76,7 +76,7 @@ NCC는 사설 엔드포인트 생성을 관리하는 계정 수준 객체입니�
 | 워크스페이스 연결 | 한 리전의 여러 워크스페이스에 연결 가능. 연결된 모든 워크스페이스에 그 NCC의 사설 엔드포인트 규칙이 적용 |
 | 메타스토어 연결 | OpenSharing SecureConnect를 위해 메타스토어에도 연결 가능 |
 
-사설 연결의 상태는 대상 자원에 따라 다릅니다. 릴리즈 노트(2026-10-12)는 서버리스 컴퓨트에서 **S3 버킷 같은 AWS 관리형 자원** 으로 가는 AWS Private Link가 Public Preview에서 **GA** 로 바뀌었다고 적습니다. 서버리스 네트워킹 페이지는 "Databricks private connectivity를 쓰는 기능"을 Private Preview로 표기하고 계정 팀에 문의하라고 하며, 대상 자원 유형은 나열하지 않습니다. 그 밖의 대상(예: 고객 VPC의 자원)은 적용 전에 상태를 확인하십시오.
+사설 연결의 상태는 대상 자원에 따라 다릅니다. 릴리즈 노트(2026-10-12)는 서버리스 컴퓨트에서 **S3 버킷 같은 AWS 관리형 자원** 으로 가는 AWS Private Link가 Public Preview에서 **GA** 로 바뀌었다고 적습니다. 서버리스 네트워킹 페이지는 "Databricks private connectivity를 쓰는 기능"을 Private Preview로 표기하고 담당 어카운트팀에 문의하라고 하며, 대상 자원 유형은 나열하지 않습니다. 그 밖의 대상(예: 고객 VPC의 자원)은 적용 전에 상태를 확인하십시오.
 
 > **참고** 사설 엔드포인트는 시간당 요금과 처리 데이터량(GB)당 요금이 부과된다고 문서가 설명합니다. 단가는 이 장에 쓰지 않습니다. 비용 구조는 [비용 관리](cost-management.md)를 참고하십시오.
 
