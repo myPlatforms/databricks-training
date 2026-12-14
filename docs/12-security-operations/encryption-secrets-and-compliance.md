@@ -54,6 +54,20 @@
 
 스코프 생성자는 기본으로 **MANAGE** 권한을 받습니다. 문서는 MANAGE가 시크릿 읽기, 시크릿 쓰기, 스코프 권한 부여를 허용한다고 설명합니다. UI에서 스코프를 만들 때 MANAGE 대상을 "Creator" 또는 "All workspace users"로 고를 수 있으며, "Creator" 선택은 Premium 플랜 이상이 필요합니다.
 
+### Unity Catalog 시크릿 (Secrets in Unity Catalog)
+
+워크스페이스 단위의 시크릿 스코프와 별도로, 시크릿을 Unity Catalog 보안 객체(`catalog.schema.secret`)로 관리할 수도 있습니다. 릴리즈 노트(2026-08-03)는 "Secrets in Unity Catalog is now generally available."이라고 발표했고, 2026년 12월 릴리즈 노트(2026-12-07)는 UC 연결(Lakehouse Federation, Lakeflow Connect 등)에서 UC 시크릿을 쓰는 기능과 AWS Secrets Manager 시크릿 참조를 GA로 발표했습니다. AWS Secrets Manager를 쓰면 Unity Catalog는 시크릿 이름과 메타데이터만 저장하고 실행 시점에 현재 값을 읽습니다.
+
+| 항목 | 문서 기준 내용 |
+|---|---|
+| 범위 | 메타스토어에 연결된 모든 워크스페이스에서 사용 |
+| 만들기 | Catalog Explorer에서 스키마 → **Create** → **Secret**, 또는 REST API `/api/2.1/unity-catalog/secrets` |
+| 권한 | `READ SECRET`(값 읽기), `WRITE SECRET`(값 갱신, 읽기 불가), `CREATE SECRET`, `READ METADATA`(찾기만), `MANAGE`. 상위 `USE CATALOG`·`USE SCHEMA` 필요 |
+| 노트북에서 읽기 | `dbutils.secrets.get(catalog=..., schema=..., key=...)`. 출력·로그에서 값을 가리므로 권장. REST API로 읽으면 가려지지 않음 |
+| 연결에서 쓰기 | 연결 옵션에 평문 대신 `{{secrets/catalog.schema.secret_name}}`. 연결 소유자는 `READ SECRET`, 호출자는 `USE CONNECTION`만 필요 |
+| 한도 | 스키마당 1,000개, 메타스토어당 10,000개 |
+| 제약 | 전역 검색·information schema에 나오지 않음. 전역·클러스터 범위 init 스크립트, Databricks Connect, 컴파일된 JAR 실행 모드에서는 읽을 수 없음 |
+
 ### 자격증명 편집 (Redaction)
 
 노트북 출력에서 시크릿 값은 `[REDACTED]`로 가려집니다. 대상은 `dbutils.secrets.get()`으로 읽은 literal 값과 Spark 설정 속성에서 참조한 시크릿입니다.
@@ -151,6 +165,8 @@ api_key = dbutils.secrets.get(scope="my-scope", key="api-key")
 
 ## 참고 문서
 
+- [Secrets in Unity Catalog](https://docs.databricks.com/aws/en/security/secrets/unity-catalog-secrets)
+- [AWS Secrets Manager secrets in Unity Catalog](https://docs.databricks.com/aws/en/security/secrets/external-secrets)
 - [Data security and encryption overview](https://docs.databricks.com/aws/en/security/keys/)
 - [Customer-managed keys for encryption](https://docs.databricks.com/aws/en/security/keys/customer-managed-keys)
 - [Secret management overview](https://docs.databricks.com/aws/en/security/secrets/)

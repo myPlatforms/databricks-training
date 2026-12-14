@@ -44,7 +44,7 @@ Databricks는 이 문제를 PrivateLink로 사설 경로를 만들고, 그 위�
 
 ### 백엔드 PrivateLink (Back-end PrivateLink)
 
-클래식 컴퓨트 플레인(고객 VPC의 클러스터)에서 컨트롤 플레인으로 가는 트래픽을 사설화합니다. 워크스페이스는 Private Link를 지원하는 AWS 리전에 있어야 하므로, 구성 전에 문서의 보안 기능 리전 가용성(Security features availability)을 확인하십시오. 범위는 클래식 컴퓨트입니다. 서버리스 컴퓨트에는 적용되지 않는다고 문서가 명시합니다.
+클래식 컴퓨트 플레인(고객 VPC의 클러스터)에서 컨트롤 플레인으로 가는 트래픽을 사설화합니다. 워크스페이스는 Private Link를 지원하는 AWS 리전에 있어야 하므로, 구성 전에 문서의 보안 기능 리전 가용성(Security features availability)을 확인하십시오. 범위는 클래식 컴퓨트입니다. 문서는 서버리스에 적용되지 않는다고 직접 쓰지는 않지만, 설정을 클래식 컴퓨트 리소스와 컨트롤 플레인 사이의 연결로만 설명하고 "Serverless-only workspaces and outbound (serverless compute plane) Private Link do not require a customer-managed VPC."라고 구분합니다. 서버리스 컴퓨트의 사설 연결은 이 설정이 아니라 NCC로 구성합니다(아래 참고).
 
 | 엔드포인트 | 용도 |
 |---|---|
@@ -126,7 +126,7 @@ LIMIT 100;
 | 수단 | 장점 | 제약 |
 |---|---|---|
 | 프런트엔드 PrivateLink | 공인 인터넷을 거치지 않음 | Enterprise 요금제, VPC 엔드포인트와 DNS 구성 필요 |
-| 백엔드 PrivateLink | 클래식 컴퓨트의 컨트롤 플레인 트래픽을 사설화 | 고객 관리 VPC 필요. 서버리스에는 적용 안 됨. 등록 수정 불가 |
+| 백엔드 PrivateLink | 클래식 컴퓨트의 컨트롤 플레인 트래픽을 사설화 | 고객 관리 VPC 필요. 클래식 컴퓨트만 대상(서버리스 사설 연결은 NCC). 등록 수정 불가 |
 | IP 액세스 목록 | 설정이 단순하고 즉시 효과 | 인터넷 트래픽에만 적용. 사설 IP는 못 막음. 목록 관리 부담 |
 | 컨텍스트 기반 인그레스 | 엔드포인트와 아이덴티티 단위로 정밀 제어 | 설정이 복잡. 계정 콘솔에서 기능을 켜야 함 |
 

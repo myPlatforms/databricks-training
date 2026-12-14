@@ -37,6 +37,7 @@ Unity Gateway는 Unity Catalog 위에서 모델, 모델 제공자 서비스, MCP
 | 외부 가드레일 (External guardrail, 구 파트너 가드레일·외부 서비스 정책) | 가드레일 | Beta (2026-10-07) |
 | 임베딩 입력 가드레일 | 가드레일 | Beta (2026-11-18) |
 | 스트리밍 응답 평가 | 가드레일 | Beta (2026-11-18) |
+| 카탈로그·스키마·메타스토어 범위 가드레일 (ABAC 정책) | 가드레일 | Beta (2026-12-04) |
 | Insights | 모니터링 | Beta (2026-11-17) |
 
 ## 접근 제어
@@ -164,7 +165,8 @@ Unity Gateway는 모델 서비스, 모델 제공자 서비스, MCP 서비스의 
 - 적용 대상은 MCP 서비스, 모델 서비스, 모델 제공자 서비스입니다.
 - 단건 또는 배치 임베딩 입력에도 서비스 정책을 적용해 민감 데이터를 마스킹하거나 해당 요청을 거부하고, 모델 실행 전에 안전하지 않은 내용을 거부할 수 있습니다(Beta). 임베딩 요청은 입력 단계만 지원하며, 결과 벡터는 어떤 정책도 평가하지 않습니다.
 - 내장 정책은 Unity Gateway UI에서 이름으로 붙입니다.
-- 정책을 서비스에 붙이려면 대상 서비스의 `MANAGE` 권한이 필요합니다.
+- 2026년 12월 릴리즈 노트(2026-12-04)에 따르면 가드레일은 Unity Catalog ABAC 정책(`POLICY_TYPE_SERVICE`)이며, 서비스 하나뿐 아니라 카탈로그·스키마·메타스토어(Beta)에도 붙일 수 있습니다. 카탈로그나 스키마에 붙인 가드레일은 나중에 만든 하위 서비스에도 적용되고 **Inherited** 태그로 보입니다. 범위마다 최대 16개, 메타스토어당 최대 10,000개입니다. 붙이는 권한은 범위별로 다릅니다(메타스토어: 메타스토어 관리자, 카탈로그: 소유자 또는 `MANAGE`, 스키마: 스키마 `MANAGE`와 `USE CATALOG`, 서비스: 서비스 `MANAGE`와 상위 `USE CATALOG`·`USE SCHEMA`). `CREATE POLICY` SQL로는 만들 수 없고 UI, REST API, CLI, SDK, Terraform을 씁니다.
+- 예전에 서비스 하나에 붙인 가드레일은 **Legacy** 로 표시되며 읽기 전용입니다. 계속 집행되지만 새로 만들거나 고칠 수 없고 자동 변환되지 않으므로 이전 가이드에 따라 직접(또는 Genie Code로) 옮깁니다.
 - 내장 정책의 평가 모델은 모델 서비스에 `EXECUTE`가 있어야 하며, 카탈로그와 스키마의 `USE CATALOG`, `USE SCHEMA`도 필요합니다. 붙일 때 검사합니다.
 - 관리자는 **Previews** 페이지에서 **Unity Gateway Service Policies** 프리뷰를 켜야 합니다. 정책은 Beta입니다. 규정 준수 보안 프로필(compliance security profile)을 쓰지 않는 워크스페이스에서는 Enhanced Unity Gateway에 등록된 계정이면 이 프리뷰가 기본으로 켜져 있고, 워크스페이스 관리자가 끌 수 있습니다.
 
@@ -240,6 +242,8 @@ Model Serving 엔드포인트 생성 화면의 **AI Gateway** 섹션은 문서�
 
 ## 참고 문서
 
+- [Manage guardrails](https://docs.databricks.com/aws/en/data-governance/unity-catalog/service-policies/manage-guardrails)
+- [Migrate legacy guardrails](https://docs.databricks.com/aws/en/data-governance/unity-catalog/service-policies/migrate-legacy-guardrails)
 - [AI governance with Unity Gateway (개요)](https://docs.databricks.com/aws/en/ai-gateway/)
 - [Apply rate limits](https://docs.databricks.com/aws/en/ai-gateway/rate-limits)
 - [Monitor usage](https://docs.databricks.com/aws/en/ai-gateway/usage-tracking)

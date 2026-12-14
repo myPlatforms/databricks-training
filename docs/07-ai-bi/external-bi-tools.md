@@ -123,6 +123,22 @@ Genie Code의 `/importBI` 기능은 Tableau나 Power BI 파일을 메트릭 뷰�
 | 2026-10-22 | Power BI·Tableau 파일 최대 100개 일괄 가져오기(Genie Code) | 라벨 없음 |
 | 2026-11-19 (블로그 게시일) | 볼륨 디렉터리 단위 대시보드 대량 마이그레이션(Databricks 블로그가 GA로 소개) | GA |
 
+### 3-6. Microsoft 365 앱에서 Genie 쓰기 (Azure Databricks)
+
+외부 BI 도구와 별개로, 현업 사용자가 매일 쓰는 Microsoft 앱 안에서 Genie에 질문하는 경로도 있습니다. Azure Databricks 문서의 Microsoft Genie integrations overview가 정리한 방식은 다음과 같습니다.
+
+| 연동 | 하는 일 | 상태·요건 (문서 기준) |
+|---|---|---|
+| Databricks Genie app in Microsoft Teams | DM·채널·그룹 채팅에서 Genie One 또는 고정(pin)한 Genie Agent에 질문 | GA(릴리즈 노트 2026-11-09). Microsoft 365 관리자가 Microsoft marketplace에서 설치 |
+| Azure Databricks Genie plugin (Microsoft 365 Copilot) | Copilot Chat에서 @-멘션 없이 관련 질문을 Genie One으로 보냄 | Public Preview. Microsoft 365 Copilot 라이선스 필요. 워크스페이스 수준 Genie One만, VNet 미지원, 사용자마다 연결 생성 |
+| Copilot Studio | Genie Agent를 Copilot Studio 에이전트의 도구로 추가하고 Teams·Microsoft 365에 게시 | 페이지에 라벨 없음. Power Platform 연결 생성, 워크스페이스에서 **Managed MCP Servers** 프리뷰 켜기 필요 |
+| Azure Databricks Excel Add-in | 추가 기능 창에서 Genie One에 질문하고 결과 표를 시트로 가져오기 | 페이지에 라벨 없음. Azure Government·Azure China 리전 미지원. 스프레드시트 데이터가 아니라 워크스페이스의 데이터에 답함 |
+
+- **문서 권장 조합**: Teams에서 쓰려면 Teams 앱, Copilot Chat에서 쓰려면 Genie plugin, Microsoft 365 Copilot에서 특정 Genie Agent를 쓰려면 Teams 앱 DM에 그 에이전트를 고정하는 방식(고정이 Microsoft 365 Copilot에도 적용)을 권장합니다.
+- **데이터 경로**: Teams 앱의 요청은 Azure Databricks 컨트롤 플레인의 중앙 서비스를 거치며, 이 서비스는 워크스페이스 리전과 관계없이 East US 2에서 실행됩니다. 문서는 중앙 서비스가 질문·답변 내용을 저장하거나 기록하지 않고, LLM 처리 위치는 워크스페이스의 Geo와 cross-Geo 처리 설정이 정한다고 설명합니다.
+- **Private Link 워크스페이스**: Teams는 아웃바운드 Private Link를 지원하지 않으므로, 계정 관리자가 Genie API에 **Partner Platforms > Databricks Teams App** 소스만 허용하는 컨텍스트 기반 인그레스 규칙을 먼저 만들고, 그다음 워크스페이스의 공용 네트워크 접근을 Enabled로 바꿉니다. IP 액세스 목록을 쓰면 East US 2 컨트롤 플레인 아웃바운드 IP를 추가합니다.
+- **감사**: Teams에서 온 요청은 `system.access.audit`의 `genieChat` 서비스 `createGenieChatResponse` 이벤트에 `request_params.source = 'teams'`로 남습니다.
+
 ## 4. 트레이드오프
 
 - **병행은 점진적 이전을 쉽게 하지만, 두 계층의 지표가 여전히 갈릴 수 있습니다.** 외부 도구의 DAX나 계산 필드가 메트릭 뷰와 같은 식을 쓰는지 검증하십시오.
@@ -157,4 +173,9 @@ Genie Code의 `/importBI` 기능은 Tableau나 Power BI 파일을 메트릭 뷰�
 - [Connect metric views to Power BI](https://docs.databricks.com/aws/en/partners/bi/power-bi/publish-metric-views)
 - [Publishing metric views to Power BI is generally available (릴리즈 노트, 2026년 12월)](https://docs.databricks.com/aws/en/release-notes/product/2026/december#publishing-metric-views-to-power-bi-is-generally-available)
 - [External knowledge sources are now generally available (릴리즈 노트, 2026년 12월)](https://docs.databricks.com/aws/en/release-notes/product/2026/december#external-knowledge-sources-are-now-generally-available)
+- [Microsoft Genie integrations overview (Azure)](https://learn.microsoft.com/azure/databricks/integrations/msft-genie)
+- [Databricks Genie app in Microsoft Teams (Azure)](https://learn.microsoft.com/azure/databricks/integrations/msft-teams)
+- [Databricks Genie on Microsoft 365 Copilot (Azure)](https://learn.microsoft.com/azure/databricks/integrations/msft-m365-copilot)
+- [Use Azure Databricks data in Microsoft Copilot Studio (Azure)](https://learn.microsoft.com/azure/databricks/integrations/msft-power-platform/copilot-studio)
+- [Use Genie One in Microsoft Excel (Azure)](https://learn.microsoft.com/azure/databricks/integrations/excel/genie)
 - [Bulk migrate your dashboards to AI/BI with Genie Code (Databricks 블로그)](https://www.databricks.com/blog/bulk-migrate-your-dashboards-aibi-genie-code)

@@ -4,6 +4,25 @@
 
 | 날짜 | 페이지 | 변경 | 근거 |
 |---|---|---|---|
+| 2026-12-14 | 10-lakebase/what-is-lakebase.md, synced-tables.md | 리전 가용성: 서울(ap-northeast-2)·파리·자카르타 추가(2026-11-20), '서울 없음' 문장 정정 / Lakebase Search GA·켜는 방법(되돌릴 수 없음)·한국어 토크나이저(tokenizer_korean) 절 추가 | [원문](https://docs.databricks.com/aws/en/release-notes/lakebase) |
+| 2026-12-14 | 03-compute/sql-warehouses.md | Lakehouse//RT 활성화 경로와 미지원 목록 표 / 웨어하우스 수준 statement timeout Beta→GA(2026-11-20), 적용 우선순위·범위 | [원문](https://docs.databricks.com/aws/en/compute/sql-warehouse/real-time) |
+| 2026-12-14 | 07-ai-bi/external-bi-tools.md | Microsoft 365 앱 연동 절 추가(Teams 앱 GA, Microsoft 365 Copilot Genie plugin Public Preview, Copilot Studio, Excel Add-in, East US 2 경유·Private Link 절차) | [원문](https://learn.microsoft.com/azure/databricks/integrations/msft-genie) |
+| 2026-12-14 | 07-ai-bi/what-is-ai-bi.md, 06-unity-catalog/metric-views-governance.md | 맥락 계층 절 추가: Genie Ontology·Genie Search GA(11-09), Pages GA(11-11), Genie Search 접근 제한(12-09), MANAGE PAGES | [원문](https://docs.databricks.com/aws/en/genie/genie-ontology/search-index) |
+| 2026-12-14 | 02-lakehouse-storage/managed-vs-external-tables.md | UNDROP CATALOG·UNDROP SCHEMA GA(12-03), 7일 복구 기간·복구 범위·권한 | [원문](https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-undrop-catalog) |
+| 2026-12-14 | 08-machine-learning/unity-gateway.md, 09-ai-agents/guardrails-governance-monitoring.md | 카탈로그·스키마·메타스토어 범위 가드레일(ABAC 정책, Beta 12-04), 범위별 권한, Legacy 가드레일 | [원문](https://docs.databricks.com/aws/en/data-governance/unity-catalog/service-policies/manage-guardrails) |
+| 2026-12-14 | 12-security-operations/cost-management.md | attributed_cost(Beta 12-08) 쿼리별 비용 귀속 절·예시 SQL, 거버넌스 허브 Data Storage(Beta 12-02) | [원문](https://docs.databricks.com/aws/en/admin/system-tables/attributed-cost) |
+| 2026-12-14 | 11-developer-tools/git-and-cicd/git-folders-and-cicd.md | Serverless Private Git GA(12-11), NCC 구성·기본 꺼짐·Git 프록시 우선순위 | [원문](https://docs.databricks.com/aws/en/repos/serverless-private-git) |
+| 2026-12-14 | 04-data-engineering/jobs-retries-notifications-repair.md | 실행 중인 잡 실행에서 끝난 태스크 복구(12-07) 규칙 | [원문](https://docs.databricks.com/aws/en/jobs/repair-job-failures#repair-run) |
+| 2026-12-14 | 04-data-engineering/structured-streaming-basics.md | streaming_batch_id() GA(12-07) 절과 SQL 예시·제약 | [원문](https://docs.databricks.com/aws/en/structured-streaming/streaming-batch-id) |
+| 2026-12-14 | 04-data-engineering/lakeflow-connect.md, choose-ingestion-method.md | Zerobus Ingest MQTT 엔드포인트 GA(12-07)·Kafka 호환 API GA(12-03) | [원문](https://docs.databricks.com/aws/en/ingestion/zerobus-mqtt) |
+| 2026-12-14 | 12-security-operations/encryption-secrets-and-compliance.md | Unity Catalog 시크릿 절 추가(GA 08-03, 연결에서 사용·AWS Secrets Manager GA 12-07), 권한·한도·제약 | [원문](https://docs.databricks.com/aws/en/security/secrets/unity-catalog-secrets) |
+| 2026-12-14 | 01-platform-overview/account-workspace-metastore.md | 계정 수준 URL(Public Preview 12-09), 새 사용자 지정 URL 발급 중단 | [원문](https://docs.databricks.com/aws/en/admin/account-settings/custom-url) |
+| 2026-12-14 | 08-machine-learning/model-training.md | Artifact Registry GA(11-23): UC 거버넌스 컨테이너 이미지, AI Runtime 커스텀 이미지, 권한 | [원문](https://docs.databricks.com/aws/en/artifact-registry/) |
+| 2026-12-14 | 11-developer-tools/genie-code/governance-and-cost.md, features-and-permissions.md | 특정 모델 선택 요청의 무료 사용량 제외 예정(2026-12-15 이후) 주의 / 파트너 AI 끈 경우 영향 표에서 근거 없는 'AI/BI 대시보드 AI 시각화' 삭제, Azure 문서의 agentic capabilities 차이 표기 | [원문](https://docs.databricks.com/aws/en/release-notes/whats-coming#genie-model-selection-free-usage) |
+| 2026-12-14 | 07-ai-bi/genie-agents-setup.md | 12-15 모델 선택 무료 허용량 문구를 예고(시행 전) 표현으로 보정 | [원문](https://docs.databricks.com/aws/en/release-notes/whats-coming#genie-model-selection-free-usage) |
+| 2026-12-14 | 06-unity-catalog/sharing-and-clean-rooms.md | Clean Room 서버리스 GPU: 11-26 예고 시점 경과, 현재 문서는 여전히 기본 꺼짐으로 적음을 반영 | [원문](https://docs.databricks.com/aws/en/clean-rooms/clean-room-notebook) |
+| 2026-12-14 | 08-machine-learning/model-serving.md | 업데이트 실패 시 이전 구성 계속 서빙 문장을 배포 실패 문서 원문으로 교체, 실패 원인 확인 위치 정정 | [원문](https://docs.databricks.com/aws/en/machine-learning/model-serving/model-serving-deployment-failures) |
+| 2026-12-14 | 12-security-operations/network-inbound-access.md | 백엔드 PrivateLink '서버리스 미적용을 문서가 명시' 문장을 원문 기준으로 정정 | [원문](https://docs.databricks.com/aws/en/security/network/classic/privatelink) |
 | 2026-12-14 | 04·06·08·10·12장 9개 페이지 | 문서의 account team 번역을 "계정 팀"에서 "담당 어카운트팀"으로 통일했습니다(내용 변경 없음). | - |
 | 2026-12-14 | 01-platform-overview/getting-started.md, glossary.md | 무료 체험 크레딧 유효 기간 14일→28일, 에이전트 퀵스타트 튜토리얼 경로, 체험 계정 삭제 시 AWS Marketplace 과금·리소스 주의 | [원문](https://docs.databricks.com/aws/en/getting-started/free-trial) |
 | 2026-12-14 | 01-platform-overview/workspace-ui.md | Get support 양식, Discover 설명, 홈 폴더 온디맨드 생성, Shared 폴더 민감 객체 주의 | [원문](https://docs.databricks.com/aws/en/workspace/workspace-browser) |

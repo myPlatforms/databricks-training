@@ -221,7 +221,7 @@ Continuous는 자동으로 스트리밍합니다. Snapshot과 Triggered는 파�
 
 ### 관련 AI 기능 (릴리즈 노트)
 
-2026년 9월 릴리즈 노트는 `ai_search`가 Lakebase 동기화 테이블을 검색할 수 있다고 적고, 상태를 **Beta** 로 표기합니다(2026-09-24). 이 기능은 Lakebase Search를 켜야 합니다.
+2026년 9월 릴리즈 노트는 `ai_search`가 Lakebase 동기화 테이블을 검색할 수 있다고 적고, 상태를 **Beta** 로 표기합니다(2026-09-24). 이 기능은 Lakebase Search를 켜야 합니다. Lakebase Search 자체는 GA입니다(Lakebase 릴리즈 노트 2026-09-18). 켜는 방법과 한국어 토크나이저는 [Lakebase 개요](what-is-lakebase.md#lakebase-search-벡터키워드-검색)를 참조하십시오.
 
 ## 참고 문서
 

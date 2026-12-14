@@ -87,6 +87,15 @@
 - 복구는 태스크의 **실행 상태** 를 기준으로 합니다. 비활성 상태는 기준이 아닙니다. 비활성 태스크를 강제로 돌리려면 복구 요청의 `rerun_tasks`에 포함해야 합니다.
 - 미성공 태스크는 **현재의 잡과 태스크 설정** 으로 처음부터 다시 실행됩니다. 복구 전에 바꾼 설정이 반영됩니다.
 
+**실행 중인 잡 실행에서 끝난 태스크 복구**
+
+2026년 12월 릴리즈 노트(2026-12-07)에 따르면 다른 태스크가 아직 실행 중이어도 이미 끝난 태스크를 복구할 수 있습니다("without waiting for the entire run to finish."). 문서 기준 규칙은 다음과 같습니다.
+
+- 실행 중인 실행의 **Job run details** 페이지에서 끝난 태스크에 **Repair run** 을 씁니다. 실패, 취소, 건너뜀, 성공한 태스크 모두 대상이 됩니다.
+- 아직 끝나지 않은 태스크는 고를 수 없습니다. 의존 태스크로 포함되는 경우를 포함해, 끝나지 않은 태스크가 들어간 복구 요청은 거부됩니다. 실행 중인 태스크는 끝나거나 취소가 완료된 뒤에 복구합니다.
+- 복구 전에 태스크를 추가·삭제하거나 의존 관계를 바꾸지 마십시오. 태스크 그래프가 원래 실행과 같아야 합니다.
+- 복구마다 복구 ID가 따로 붙고, 겹친 복구는 `repair_history`에 `RUNNING` 항목이 여러 개 남을 수 있습니다. 이력은 `include_history`를 `true`로 두고 실행 조회 API로 봅니다.
+
 **API**
 
 복구 엔드포인트는 `POST /api/2.2/jobs/runs/repair`입니다. 요청 본문에서 `run_id`와 `rerun_tasks`를 쓰며, 문서는 `rerun_tasks`로 비활성 태스크를 지정할 수 있다고 설명합니다. 나머지 요청 필드는 이 페이지에서 확인하지 못했으므로 [Jobs API 레퍼런스의 repair 항목](https://docs.databricks.com/api/workspace/jobs/repairrun)에서 확인하십시오.
@@ -137,6 +146,7 @@
 - [Configure tasks](https://docs.databricks.com/aws/en/jobs/configure-task)
 - [Job notifications](https://docs.databricks.com/aws/en/jobs/notifications)
 - [Repair job failures](https://docs.databricks.com/aws/en/jobs/repair-job-failures)
+- [Repair finished tasks in running job runs (릴리즈 노트, 2026년 12월)](https://docs.databricks.com/aws/en/release-notes/product/2026/december#repair-finished-tasks-in-running-job-runs)
 - [Jobs API: Repair a job run](https://docs.databricks.com/api/workspace/jobs/repairrun)
 - [Control flow in jobs](https://docs.databricks.com/aws/en/jobs/control-flow)
 - [Disabled tasks](https://docs.databricks.com/aws/en/jobs/disabled-tasks)

@@ -1,6 +1,6 @@
 # Git 폴더와 CI/CD 패턴
 
-> 기준일: 2026-10-28 · 근거: 공식 문서 · 수준: 300
+> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 300
 
 Databricks Git folders(구 Repos)는 워크스페이스 안에서 Git 저장소를 연결하는 시각적 Git 클라이언트이자 API입니다. 노트북과 파일에 버전 관리, 협업, CI/CD를 적용할 때 씁니다. 이 페이지는 Git 폴더의 역할, 협업 흐름, 그리고 운영 폴더를 자동화로 갱신하는 CI/CD 패턴을 다룹니다.
 
@@ -50,6 +50,8 @@ Git 폴더 개념 페이지의 요약에 따르면 다음을 할 수 있습니�
 | Serverless Private Git | 서버리스 사설 Git |
 | Limitations and FAQ | 제한과 FAQ |
 | Errors and troubleshooting | 오류와 문제 해결 |
+
+> **참고** 2026년 12월 릴리즈 노트(2026-12-11)는 Serverless Private Git이 GA라고 발표했습니다. 서버리스 컴퓨트와 사설 연결로 Git 폴더를 사설 Git 서버에 연결하므로 Git 프록시 클러스터를 띄워 둘 필요가 없습니다. AWS 문서 기준으로 관리자는 Git 서버용 VPC 엔드포인트 서비스를 만들고 네트워크 연결 구성(NCC)에 사설 엔드포인트 규칙을 추가합니다(워크스페이스당 private Git용 NCC 1개). 기본값은 꺼짐이며 워크스페이스 관리자가 **Previews** 페이지에서 켭니다. 프리뷰 기간에 켠 워크스페이스는 그 선택이 유지됩니다. 구성되면 클래식 Git 프록시보다 우선하므로 실행 중인 Git 프록시 클러스터는 멈추라고 문서가 권장합니다. 서버리스 컴퓨트·네트워킹 비용이 발생하고, 서버리스 프록시 로그는 볼 수 없습니다.
 
 ## 4. 세 가지 흐름
 
@@ -146,4 +148,5 @@ w.repos.update(
 
 - [Databricks Git folders](https://docs.databricks.com/aws/en/repos/)
 - [CI/CD with Databricks Git folders](https://docs.databricks.com/aws/en/repos/ci-cd)
+- [Serverless Private Git](https://docs.databricks.com/aws/en/repos/serverless-private-git)
 - [Declarative Automation Bundles 개요](https://docs.databricks.com/aws/en/dev-tools/bundles/)

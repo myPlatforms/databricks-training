@@ -50,7 +50,7 @@ UI에 표시되는 엔드포인트 상태는 Ready, Ready (Updating), Ready (Upd
 
 > **참고** Serving UI에서 커스텀 모델 엔드포인트의 상세 페이지는 열려 있는 동안 상태를 갱신하지만, 엔드포인트 목록은 갱신되지 않으므로 다시 불러와야 변경이 보입니다.
 
-> **주의** 업데이트가 실패하면 기존 구성이 계속 활성 상태로 남는다고 문서가 설명합니다. 실패 원인은 `deployment_state_message`에서 확인하십시오.
+> **주의** 배포 실패 문서는 업데이트 중 빌드나 모델 로드가 실패하면 "the endpoint keeps serving its previous configuration"이라고 설명합니다. 실패 원인은 **Overview** 탭의 "Endpoint update failed" 알림(`Failed to deploy <names>: <message>` 형식), State 열의 서빙 엔터티 상태에 마우스를 올렸을 때 나오는 메시지, **Logs** 탭의 빌드·서비스 로그, **Deployments** 탭의 컨테이너 빌드 진행에서 확인합니다. API 응답의 서빙 엔터티 상태에도 `deployment_state_message` 필드가 있지만, 엔드포인트 관리 문서는 이 필드의 내용을 설명하지 않습니다.
 
 ## 어떻게 쓰는가
 
@@ -172,6 +172,7 @@ databricks permissions get serving-endpoints <endpoint-id>
 
 ## 참고 문서
 
+- [Deployment failures in Model Serving](https://docs.databricks.com/aws/en/machine-learning/model-serving/model-serving-deployment-failures)
 - [Deploy models using Model Serving](https://docs.databricks.com/aws/en/machine-learning/model-serving/)
 - [Create and manage serving endpoints](https://docs.databricks.com/aws/en/machine-learning/model-serving/create-manage-serving-endpoints/)
 - [Manage serving endpoints](https://docs.databricks.com/aws/en/machine-learning/model-serving/manage-serving-endpoints/)
