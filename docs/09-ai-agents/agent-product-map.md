@@ -52,7 +52,7 @@ Agent Bricks FAQ는 두 방식 사이의 선택 기준을 한 줄로 정리합�
 |---|---|
 | 무엇 | 데이터셋(UC 테이블, 뷰, 메트릭 뷰, 구체화 뷰), 지식 저장소, 지침, 예시 SQL, SQL 함수, 신뢰 자산, 벤치마크로 구성되는 도메인 채팅 에이전트 |
 | 언제 | 정형 데이터에 대해 한 번의 SQL로 답할 수 있는 질문. 복잡한 탐색형 질문은 Agent 모드. 파일과 외부 도구는 Agent 모드 필요 |
-| 상태 | 제품 라벨 없음. 기능별로 Inspect는 Public Preview, Flash는 Beta, 볼륨 접근은 상태 라벨 없음(이전 Public Preview 표기가 빠짐), 하위 에이전트(Subagents)는 Beta, Agent 모드는 리전 가용성이 다름 |
+| 상태 | 제품 라벨 없음. 기능별로 Inspect는 Public Preview, Flash는 GA(2026-12-11), 볼륨 파일 분석은 GA(2026-12-04), 하위 에이전트(Subagents)는 Beta, Agent 모드는 리전 가용성이 다름 |
 | 대체 경로 | Knowledge Assistant의 대체(문서 권장). 코드가 필요하면 Agent Bricks CLI |
 | 제약 | Chat 모드는 정형 데이터만 다룸. 사용자가 권한이 없는 데이터를 물으면 빈 응답. 생성 쿼리는 항상 읽기 전용 |
 
