@@ -5544,7 +5544,7 @@
 <p><strong>주의</strong> 공개 접근 설정(<strong>Public access enabled</strong>)은 True 또는 False입니다. 문서는 DNS 테스트 중에는 True로 두고, 테스트가 끝나면 False로 바꾸라고 권장합니다. False로 바꾸기 전에 사설 경로가 정상인지 확인하지 않으면 사용자가 접속할 수 없게 됩니다.</p>
 </blockquote>
 <h3 id="백엔드-privatelink-back-end-privatelink">백엔드 PrivateLink (Back-end PrivateLink)<a class="headerlink" href="#백엔드-privatelink-back-end-privatelink" title="Permanent link">&para;</a></h3>
-<p>클래식 컴퓨트 플레인(고객 VPC의 클러스터)에서 컨트롤 플레인으로 가는 트래픽을 사설화합니다. 워크스페이스는 Private Link를 지원하는 AWS 리전에 있어야 하므로, 구성 전에 문서의 보안 기능 리전 가용성(Security features availability)을 확인하십시오. 범위는 클래식 컴퓨트입니다. 서버리스 컴퓨트에는 적용되지 않는다고 문서가 명시합니다.</p>
+<p>클래식 컴퓨트 플레인(고객 VPC의 클러스터)에서 컨트롤 플레인으로 가는 트래픽을 사설화합니다. 워크스페이스는 Private Link를 지원하는 AWS 리전에 있어야 하므로, 구성 전에 문서의 보안 기능 리전 가용성(Security features availability)을 확인하십시오. 범위는 클래식 컴퓨트입니다. 문서는 서버리스에 적용되지 않는다고 직접 쓰지는 않지만, 설정을 클래식 컴퓨트 리소스와 컨트롤 플레인 사이의 연결로만 설명하고 "Serverless-only workspaces and outbound (serverless compute plane) Private Link do not require a customer-managed VPC."라고 구분합니다. 서버리스 컴퓨트의 사설 연결은 이 설정이 아니라 NCC로 구성합니다(아래 참고).</p>
 <table>
 <thead>
 <tr>
@@ -5668,7 +5668,7 @@
 <tr>
 <td>백엔드 PrivateLink</td>
 <td>클래식 컴퓨트의 컨트롤 플레인 트래픽을 사설화</td>
-<td>고객 관리 VPC 필요. 서버리스에는 적용 안 됨. 등록 수정 불가</td>
+<td>고객 관리 VPC 필요. 클래식 컴퓨트만 대상(서버리스 사설 연결은 NCC). 등록 수정 불가</td>
 </tr>
 <tr>
 <td>IP 액세스 목록</td>

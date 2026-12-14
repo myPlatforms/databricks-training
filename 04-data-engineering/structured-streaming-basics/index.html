@@ -1854,6 +1854,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#마이크로-배치-단위-연산-streaming_batch_id" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        마이크로 배치 단위 연산: streaming_batch_id()
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -5372,6 +5383,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#마이크로-배치-단위-연산-streaming_batch_id" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        마이크로 배치 단위 연산: streaming_batch_id()
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -5603,6 +5625,23 @@
 <blockquote>
 <p><strong>참고</strong> Structured Streaming의 네이티브 Lakebase 싱크는 GA이며, 마이크로 배치와 실시간 모드에서 같은 커넥터로 동작한다고 Databricks 블로그가 발표했습니다. Lakebase로 쓸 때 병합 전략(merge strategies)으로 upsert가 개별 컬럼을 갱신하는 방식을 정할 수 있습니다. 첫 값 또는 마지막 값 유지, null 무시, 정렬 컬럼 기준 값 선택이 가능하며 Databricks Runtime 19 이상이 필요합니다.</p>
 </blockquote>
+<h3 id="마이크로-배치-단위-연산-streaming_batch_id">마이크로 배치 단위 연산: <code>streaming_batch_id()</code><a class="headerlink" href="#마이크로-배치-단위-연산-streaming_batch_id" title="Permanent link">&para;</a></h3>
+<p>2026년 12월 릴리즈 노트(2026-12-07)는 <code>streaming_batch_id()</code>가 GA라고 발표했습니다. 상태(state) 없이 마이크로 배치마다 집계·중복 제거·정렬·윈도 함수를 실행할 수 있어 <code>foreachBatch</code>를 쓰지 않아도 됩니다. 함수는 <code>0</code>부터 마이크로 배치마다 1씩 늘어나는 <code>BIGINT</code>를 돌려주고, 재시도한 배치는 같은 ID를 유지합니다.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1">-- Count events by status within each micro-batch (counts do not carry over)</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="k">SELECT</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span><span class="n">streaming_batch_id</span><span class="p">()</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">batch_id</span><span class="p">,</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span><span class="n">status</span><span class="p">,</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span><span class="k">count</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">event_count</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="k">FROM</span><span class="w"> </span><span class="n">STREAM</span><span class="p">(</span><span class="n">events</span><span class="p">)</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">streaming_batch_id</span><span class="p">(),</span><span class="w"> </span><span class="n">status</span><span class="p">;</span>
+</code></pre></div>
+<ul>
+<li>Databricks Runtime 19 이상이 필요합니다. 파이프라인의 스트리밍 테이블에서는 파이프라인 채널을 PREVIEW로 두어야 한다고 문서가 적습니다.</li>
+<li>서버리스 컴퓨트에서는 Python·Scala 함수가 없고 SQL 함수만 씁니다.</li>
+<li>기본 트리거, <code>Trigger.ProcessingTime</code>, <code>Trigger.AvailableNow</code>를 지원하고 실시간 모드는 지원하지 않습니다.</li>
+<li>상태 저장 연산자(<code>transformWithState</code>, <code>flatMapGroupsWithState</code>, <code>dropDuplicatesWithinWatermark</code>)의 키나 롤링 윈도의 파티션 키로는 쓸 수 없습니다.</li>
+<li>정렬은 <code>streaming_batch_id()</code>를 첫 오름차순 키로 둘 때 동작하며, 전체가 아니라 배치 안에서만 정렬됩니다.</li>
+</ul>
 <h2 id="트레이드오프">트레이드오프<a class="headerlink" href="#트레이드오프" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -5645,6 +5684,7 @@
 </ul>
 <h2 id="참고-문서">참고 문서<a class="headerlink" href="#참고-문서" title="Permanent link">&para;</a></h2>
 <ul>
+<li><a href="https://docs.databricks.com/aws/en/structured-streaming/streaming-batch-id">streaming_batch_id</a></li>
 <li><a href="https://docs.databricks.com/aws/en/structured-streaming/concepts">Structured Streaming concepts</a></li>
 <li><a href="https://docs.databricks.com/aws/en/structured-streaming/triggers">Triggers</a></li>
 <li><a href="https://docs.databricks.com/aws/en/structured-streaming/checkpoints">Checkpoints</a></li>

@@ -2989,6 +2989,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#3-6-microsoft-365-앱에서-genie-쓰기-azure-databricks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3-6. Microsoft 365 앱에서 Genie 쓰기 (Azure Databricks)
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -5445,6 +5456,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#3-6-microsoft-365-앱에서-genie-쓰기-azure-databricks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3-6. Microsoft 365 앱에서 Genie 쓰기 (Azure Databricks)
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -5763,6 +5785,45 @@
 </tr>
 </tbody>
 </table>
+<h3 id="3-6-microsoft-365-앱에서-genie-쓰기-azure-databricks">3-6. Microsoft 365 앱에서 Genie 쓰기 (Azure Databricks)<a class="headerlink" href="#3-6-microsoft-365-앱에서-genie-쓰기-azure-databricks" title="Permanent link">&para;</a></h3>
+<p>외부 BI 도구와 별개로, 현업 사용자가 매일 쓰는 Microsoft 앱 안에서 Genie에 질문하는 경로도 있습니다. Azure Databricks 문서의 Microsoft Genie integrations overview가 정리한 방식은 다음과 같습니다.</p>
+<table>
+<thead>
+<tr>
+<th>연동</th>
+<th>하는 일</th>
+<th>상태·요건 (문서 기준)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Databricks Genie app in Microsoft Teams</td>
+<td>DM·채널·그룹 채팅에서 Genie One 또는 고정(pin)한 Genie Agent에 질문</td>
+<td>GA(릴리즈 노트 2026-11-09). Microsoft 365 관리자가 Microsoft marketplace에서 설치</td>
+</tr>
+<tr>
+<td>Azure Databricks Genie plugin (Microsoft 365 Copilot)</td>
+<td>Copilot Chat에서 @-멘션 없이 관련 질문을 Genie One으로 보냄</td>
+<td>Public Preview. Microsoft 365 Copilot 라이선스 필요. 워크스페이스 수준 Genie One만, VNet 미지원, 사용자마다 연결 생성</td>
+</tr>
+<tr>
+<td>Copilot Studio</td>
+<td>Genie Agent를 Copilot Studio 에이전트의 도구로 추가하고 Teams·Microsoft 365에 게시</td>
+<td>페이지에 라벨 없음. Power Platform 연결 생성, 워크스페이스에서 <strong>Managed MCP Servers</strong> 프리뷰 켜기 필요</td>
+</tr>
+<tr>
+<td>Azure Databricks Excel Add-in</td>
+<td>추가 기능 창에서 Genie One에 질문하고 결과 표를 시트로 가져오기</td>
+<td>페이지에 라벨 없음. Azure Government·Azure China 리전 미지원. 스프레드시트 데이터가 아니라 워크스페이스의 데이터에 답함</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>문서 권장 조합</strong>: Teams에서 쓰려면 Teams 앱, Copilot Chat에서 쓰려면 Genie plugin, Microsoft 365 Copilot에서 특정 Genie Agent를 쓰려면 Teams 앱 DM에 그 에이전트를 고정하는 방식(고정이 Microsoft 365 Copilot에도 적용)을 권장합니다.</li>
+<li><strong>데이터 경로</strong>: Teams 앱의 요청은 Azure Databricks 컨트롤 플레인의 중앙 서비스를 거치며, 이 서비스는 워크스페이스 리전과 관계없이 East US 2에서 실행됩니다. 문서는 중앙 서비스가 질문·답변 내용을 저장하거나 기록하지 않고, LLM 처리 위치는 워크스페이스의 Geo와 cross-Geo 처리 설정이 정한다고 설명합니다.</li>
+<li><strong>Private Link 워크스페이스</strong>: Teams는 아웃바운드 Private Link를 지원하지 않으므로, 계정 관리자가 Genie API에 <strong>Partner Platforms &gt; Databricks Teams App</strong> 소스만 허용하는 컨텍스트 기반 인그레스 규칙을 먼저 만들고, 그다음 워크스페이스의 공용 네트워크 접근을 Enabled로 바꿉니다. IP 액세스 목록을 쓰면 East US 2 컨트롤 플레인 아웃바운드 IP를 추가합니다.</li>
+<li><strong>감사</strong>: Teams에서 온 요청은 <code>system.access.audit</code>의 <code>genieChat</code> 서비스 <code>createGenieChatResponse</code> 이벤트에 <code>request_params.source = 'teams'</code>로 남습니다.</li>
+</ul>
 <h2 id="4-트레이드오프">4. 트레이드오프<a class="headerlink" href="#4-트레이드오프" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>병행은 점진적 이전을 쉽게 하지만, 두 계층의 지표가 여전히 갈릴 수 있습니다.</strong> 외부 도구의 DAX나 계산 필드가 메트릭 뷰와 같은 식을 쓰는지 검증하십시오.</li>
@@ -5797,6 +5858,11 @@
 <li><a href="https://docs.databricks.com/aws/en/partners/bi/power-bi/publish-metric-views">Connect metric views to Power BI</a></li>
 <li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/december#publishing-metric-views-to-power-bi-is-generally-available">Publishing metric views to Power BI is generally available (릴리즈 노트, 2026년 12월)</a></li>
 <li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/december#external-knowledge-sources-are-now-generally-available">External knowledge sources are now generally available (릴리즈 노트, 2026년 12월)</a></li>
+<li><a href="https://learn.microsoft.com/azure/databricks/integrations/msft-genie">Microsoft Genie integrations overview (Azure)</a></li>
+<li><a href="https://learn.microsoft.com/azure/databricks/integrations/msft-teams">Databricks Genie app in Microsoft Teams (Azure)</a></li>
+<li><a href="https://learn.microsoft.com/azure/databricks/integrations/msft-m365-copilot">Databricks Genie on Microsoft 365 Copilot (Azure)</a></li>
+<li><a href="https://learn.microsoft.com/azure/databricks/integrations/msft-power-platform/copilot-studio">Use Azure Databricks data in Microsoft Copilot Studio (Azure)</a></li>
+<li><a href="https://learn.microsoft.com/azure/databricks/integrations/excel/genie">Use Genie One in Microsoft Excel (Azure)</a></li>
 <li><a href="https://www.databricks.com/blog/bulk-migrate-your-dashboards-aibi-genie-code">Bulk migrate your dashboards to AI/BI with Genie Code (Databricks 블로그)</a></li>
 </ul>
 

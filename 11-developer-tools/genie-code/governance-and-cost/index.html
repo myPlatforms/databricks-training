@@ -5637,6 +5637,9 @@
 <p><strong>참고</strong> 무료 할당량의 금액은 이 문서의 본문에 명시되어 있지 않습니다. 문서는 요금 페이지를 참고하도록 안내합니다. 2026-07-08 릴리즈 노트에는 Genie 제품의 월 무료 LLM 사용량 수치가 적혀 있으나, 이 장 작성 시점에 수치를 교차 확인하지 못했으므로 여기에 적지 않습니다. 실제 금액은 요금 페이지와 계정 콘솔에서 확인합니다.</p>
 </blockquote>
 <p>Genie One과 Genie Agents의 무료 사용은 2027-01-31까지 연장되었다고 릴리즈 노트에 나옵니다. 문서상 Genie Code는 이 무료 프로모션에 포함되지 않습니다. 2026-08-03 릴리즈 노트가 이를 명시합니다.</p>
+<blockquote>
+<p><strong>주의</strong> 2026년 12월 릴리즈 노트(2026-12-04)에 따르면 Genie Code, Genie One, Genie Agents에서 특정 모델과 추론 노력(reasoning effort)을 직접 고를 수 있고, 문서는 계속 Auto를 권장합니다. What's coming 문서는 "On or after December 15, 2026, only requests that use Auto, Cost optimized, or Flash will be covered by the free monthly Genie allowance."라고 예고합니다. 즉 2026-12-15 또는 그 이후부터 특정 모델을 고른 요청은 사용자별 월 무료 사용량에서 빠지고 처음부터 종량제로 청구됩니다. 무료 사용량을 소진하지 않으려면 팀 기본값을 Auto로 두고, 특정 모델 선택은 필요한 작업에만 쓰도록 안내하십시오.</p>
+</blockquote>
 <h2 id="예산-설정">예산 설정<a class="headerlink" href="#예산-설정" title="Permanent link">&para;</a></h2>
 <p>Genie Code 사용량은 Genie 예산(Budgets)으로 제한할 수 있습니다.</p>
 <h3 id="설정-경로와-권한">설정 경로와 권한<a class="headerlink" href="#설정-경로와-권한" title="Permanent link">&para;</a></h3>
@@ -5832,14 +5835,14 @@
 <tbody>
 <tr>
 <td>Genie Code 에이전트 기능</td>
-<td>비CSP 워크스페이스는 Databricks 호스팅 모델로 계속 쓸 수 있습니다(단계적 롤아웃). CSP 워크스페이스에서는 사용할 수 없습니다.</td>
+<td>AWS 문서: 비CSP 워크스페이스는 Databricks 호스팅 모델로 계속 쓸 수 있습니다(단계적 롤아웃). CSP 워크스페이스에서는 사용할 수 없습니다. Azure 문서(2026-12-08 갱신): "Feature is not available".</td>
 </tr>
 <tr>
 <td>Genie Code 비에이전트 기능</td>
 <td>비CSP 워크스페이스는 Databricks 호스팅 모델로 계속 쓸 수 있습니다. CSP는 컴플라이언스 기준에 따릅니다.</td>
 </tr>
 <tr>
-<td>Genie Agents (Chat, Agent 모드), AI/BI 대시보드 AI 시각화, Genie App Builder, 합성 데이터 생성</td>
+<td>Genie Agents (Chat, Agent 모드), Genie App Builder, 합성 데이터 생성</td>
 <td>사용할 수 없습니다.</td>
 </tr>
 <tr>
@@ -6000,7 +6003,10 @@
 <h2 id="참고-문서">참고 문서<a class="headerlink" href="#참고-문서" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="https://docs.databricks.com/aws/en/genie/budgets">Manage budgets and cost controls for Genie</a></li>
+<li><a href="https://docs.databricks.com/aws/en/release-notes/whats-coming#genie-model-selection-free-usage">What's coming — Upcoming change for Genie model selection</a></li>
+<li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/december#choose-models-and-reasoning-effort-across-genie">Choose models and reasoning effort across Genie (릴리즈 노트, 2026년 12월)</a></li>
 <li><a href="https://docs.databricks.com/aws/en/databricks-ai/partner-powered">Partner-powered AI features</a></li>
+<li><a href="https://learn.microsoft.com/azure/databricks/databricks-ai/partner-powered">Partner-powered AI features (Azure)</a></li>
 <li><a href="https://docs.databricks.com/aws/en/resources/designated-services">Designated Services</a></li>
 <li><a href="https://docs.databricks.com/aws/en/genie-code/impact">Measure Genie Code impact</a></li>
 <li><a href="https://docs.databricks.com/aws/en/genie-code/">Genie Code 개요</a></li>

@@ -5565,7 +5565,7 @@
 <p>UI에 표시되는 엔드포인트 상태는 Ready, Ready (Updating), Ready (Update failed), Ready (Update canceled), Not ready, Not ready (Updating), Not ready (Update failed), Not ready (Update canceled), Not ready (Stopped) 중 하나입니다. Updating은 구성 업데이트가 진행 중, Update failed는 마지막 변경 실패, Update canceled는 마지막 변경 취소, Stopped는 중지되어 시작 전까지 쿼리가 실패하는 상태입니다.</p>
 <blockquote>
 <p><strong>참고</strong> Serving UI에서 커스텀 모델 엔드포인트의 상세 페이지는 열려 있는 동안 상태를 갱신하지만, 엔드포인트 목록은 갱신되지 않으므로 다시 불러와야 변경이 보입니다.</p>
-<p><strong>주의</strong> 업데이트가 실패하면 기존 구성이 계속 활성 상태로 남는다고 문서가 설명합니다. 실패 원인은 <code>deployment_state_message</code>에서 확인하십시오.</p>
+<p><strong>주의</strong> 배포 실패 문서는 업데이트 중 빌드나 모델 로드가 실패하면 "the endpoint keeps serving its previous configuration"이라고 설명합니다. 실패 원인은 <strong>Overview</strong> 탭의 "Endpoint update failed" 알림(<code>Failed to deploy &lt;names&gt;: &lt;message&gt;</code> 형식), State 열의 서빙 엔터티 상태에 마우스를 올렸을 때 나오는 메시지, <strong>Logs</strong> 탭의 빌드·서비스 로그, <strong>Deployments</strong> 탭의 컨테이너 빌드 진행에서 확인합니다. API 응답의 서빙 엔터티 상태에도 <code>deployment_state_message</code> 필드가 있지만, 엔드포인트 관리 문서는 이 필드의 내용을 설명하지 않습니다.</p>
 </blockquote>
 <h2 id="어떻게-쓰는가">어떻게 쓰는가<a class="headerlink" href="#어떻게-쓰는가" title="Permanent link">&para;</a></h2>
 <h3 id="rest-api로-생성">REST API로 생성<a class="headerlink" href="#rest-api로-생성" title="Permanent link">&para;</a></h3>
@@ -5754,6 +5754,7 @@
 </ul>
 <h2 id="참고-문서">참고 문서<a class="headerlink" href="#참고-문서" title="Permanent link">&para;</a></h2>
 <ul>
+<li><a href="https://docs.databricks.com/aws/en/machine-learning/model-serving/model-serving-deployment-failures">Deployment failures in Model Serving</a></li>
 <li><a href="https://docs.databricks.com/aws/en/machine-learning/model-serving/">Deploy models using Model Serving</a></li>
 <li><a href="https://docs.databricks.com/aws/en/machine-learning/model-serving/create-manage-serving-endpoints/">Create and manage serving endpoints</a></li>
 <li><a href="https://docs.databricks.com/aws/en/machine-learning/model-serving/manage-serving-endpoints/">Manage serving endpoints</a></li>

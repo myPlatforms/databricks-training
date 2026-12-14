@@ -3855,6 +3855,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#lakebase-search-벡터키워드-검색" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Lakebase Search (벡터·키워드 검색)
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -5500,6 +5511,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#lakebase-search-벡터키워드-검색" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Lakebase Search (벡터·키워드 검색)
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -5667,6 +5689,11 @@
 <td>Terraform 리소스</td>
 <td><code>databricks_postgres_project</code> 등 Lakebase 리소스</td>
 <td>Databricks Terraform provider v1.145.0부터 GA. 리소스별 상태는 Terraform Registry 배지에서 확인</td>
+</tr>
+<tr>
+<td>Lakebase Search</td>
+<td>프로젝트에 벡터·키워드(BM25)·하이브리드 검색 추가 (<code>lakebase_vector</code>, <code>lakebase_text</code>, <code>lakebase_tokenizer</code>)</td>
+<td>GA (Lakebase 릴리즈 노트 2026-09-18). 한국어·중국어·일본어 키워드 검색 지원은 2026-10-15 추가</td>
 </tr>
 </tbody>
 </table>
@@ -5927,6 +5954,57 @@
 </tr>
 </tbody>
 </table>
+<h3 id="lakebase-search-벡터키워드-검색">Lakebase Search (벡터·키워드 검색)<a class="headerlink" href="#lakebase-search-벡터키워드-검색" title="Permanent link">&para;</a></h3>
+<p>Lakebase 릴리즈 노트(2026-09-18)는 "Lakebase Search is now generally available."이라고 발표했습니다. 프로젝트 설정에서 켜면 Postgres 확장 세 개를 설치할 수 있습니다.</p>
+<table>
+<thead>
+<tr>
+<th>확장</th>
+<th>용도</th>
+<th>인덱스 유형</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lakebase_vector</code></td>
+<td>근사 최근접 이웃(ANN) 벡터 검색. pgvector와 같은 타입·연산자 사용</td>
+<td><code>lakebase_ann</code></td>
+</tr>
+<tr>
+<td><code>lakebase_text</code></td>
+<td>BM25 키워드(전문) 검색. 표준 <code>tsvector</code>와 호환</td>
+<td><code>lakebase_bm25</code></td>
+</tr>
+<tr>
+<td><code>lakebase_tokenizer</code></td>
+<td>토큰화 설정, 한국어·중국어·일본어 형태소 분석 (선택)</td>
+<td>해당 없음</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>켜는 위치</strong>: 프로젝트 <strong>Settings</strong> → <strong>Lakebase Search</strong> → <strong>Enable Lakebase Search</strong>. 요구 사항은 Postgres 16 이상입니다.</li>
+<li><strong>켜면 되돌릴 수 없습니다.</strong> 문서는 켤 때 프로젝트의 모든 컴퓨트가 재시작되어 활성 연결이 끊기고, "Cannot be turned off once enabled"라고 적습니다. 운영 프로젝트라면 점검 시간에 켜십시오.</li>
+<li><strong>한국어 키워드 검색</strong>: 릴리즈 노트(2026-10-15)에 따르면 <code>lakebase_tokenizer</code>가 한국어·중국어·일본어(CJK) 키워드 검색을 지원합니다. 확장을 설치하면 <code>tokenizer_korean</code> 설정이 만들어지고, <code>to_tsvector</code>에 바로 쓸 수 있습니다. 문서는 한국어 사전으로 MeCab KoDic을 쓴다고 설명합니다. 이미 확장을 쓰고 있었다면 <code>ALTER EXTENSION lakebase_tokenizer UPDATE</code>를 실행합니다.</li>
+<li><strong>BM25 인덱스는 데이터를 넣은 뒤 만듭니다.</strong> 문서 원문은 "BM25 computes corpus statistics at build time, not incrementally"입니다.</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1">-- After enabling Lakebase Search on the project</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="k">CREATE</span><span class="w"> </span><span class="k">SCHEMA</span><span class="w"> </span><span class="k">IF</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">EXISTS</span><span class="w"> </span><span class="n">tokenizer_ext</span><span class="p">;</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="k">CREATE</span><span class="w"> </span><span class="n">EXTENSION</span><span class="w"> </span><span class="k">IF</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">EXISTS</span><span class="w"> </span><span class="n">lakebase_tokenizer</span><span class="w"> </span><span class="k">WITH</span><span class="w"> </span><span class="k">SCHEMA</span><span class="w"> </span><span class="n">tokenizer_ext</span><span class="p">;</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">korean_documents</span><span class="w"> </span><span class="p">(</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span><span class="n">id</span><span class="w">            </span><span class="n">BIGSERIAL</span><span class="w"> </span><span class="k">PRIMARY</span><span class="w"> </span><span class="k">KEY</span><span class="p">,</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span><span class="n">body</span><span class="w">          </span><span class="nb">TEXT</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">  </span><span class="n">search_vector</span><span class="w"> </span><span class="n">TSVECTOR</span><span class="w"> </span><span class="k">GENERATED</span><span class="w"> </span><span class="n">ALWAYS</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="p">(</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">    </span><span class="n">to_tsvector</span><span class="p">(</span><span class="s1">'tokenizer_ext.tokenizer_korean'</span><span class="p">,</span><span class="w"> </span><span class="n">body</span><span class="p">)</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">  </span><span class="p">)</span><span class="w"> </span><span class="n">STORED</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="p">);</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="k">CREATE</span><span class="w"> </span><span class="k">INDEX</span><span class="w"> </span><span class="n">korean_idx</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">korean_documents</span><span class="w"> </span><span class="k">USING</span><span class="w"> </span><span class="n">gin</span><span class="w"> </span><span class="p">(</span><span class="n">search_vector</span><span class="p">);</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">body</span>
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="k">FROM</span><span class="w"> </span><span class="n">korean_documents</span>
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="k">WHERE</span><span class="w"> </span><span class="n">search_vector</span><span class="w"> </span><span class="o">@@</span><span class="w"> </span><span class="n">to_tsquery</span><span class="p">(</span><span class="s1">'tokenizer_ext.tokenizer_korean'</span><span class="p">,</span><span class="w"> </span><span class="s1">'선생님께서'</span><span class="p">);</span>
+</code></pre></div>
 <h2 id="4-트레이드오프">4. 트레이드오프<a class="headerlink" href="#4-트레이드오프" title="Permanent link">&para;</a></h2>
 <h3 id="언제-lakebase가-맞는가">언제 Lakebase가 맞는가<a class="headerlink" href="#언제-lakebase가-맞는가" title="Permanent link">&para;</a></h3>
 <p>Lakebase는 <strong>애플리케이션의 트랜잭션 저장소</strong> 와 <strong>레이크하우스 데이터의 서빙 계층</strong> 이 필요할 때 적합합니다. 예를 들어 다음 경우입니다.</p>
@@ -5973,7 +6051,7 @@
 <p>문서가 지원하지 않는다고 밝힌 기능은 리전 간 읽기 복제본(보조 쪽 컴퓨트는 장애 조치 전까지 유휴 상태), 스위치오버(RPO=0 제어형 장애 조치), 글로벌 엔드포인트, 같은 리전 내 워크스페이스 간 복제입니다.</p>
 <p>랜딩 페이지 설명에 따르면 재해 복구는 <strong>보조 워크스페이스(Secondary Workspace)</strong> 를 다른 리전에 두고 주기적으로 복제합니다. 장애 조치는 <strong>수동(Failover is always manual)</strong> 입니다. 상세 동작과 복구 브랜치는 <a href="../branches-and-recovery/">브랜치와 복구</a>를 참조하십시오.</p>
 <h3 id="리전-가용성-region-availability">리전 가용성 (Region availability)<a class="headerlink" href="#리전-가용성-region-availability" title="Permanent link">&para;</a></h3>
-<p>AWS 문서의 Region availability 절(Manage projects 페이지 내 <code>#availability</code>)이 나열한 리전은 다음 12개입니다.</p>
+<p>AWS 문서의 Region availability 절(Manage projects 페이지 내 <code>#availability</code>)이 나열한 리전은 다음 15개입니다.</p>
 <table>
 <thead>
 <tr>
@@ -5984,13 +6062,13 @@
 <tbody>
 <tr>
 <td>AWS</td>
-<td>us-east-1(N. Virginia), us-east-2(Ohio), us-west-2(Oregon), ca-central-1, sa-east-1, eu-central-1, eu-west-1, eu-west-2, ap-south-1, ap-southeast-1, ap-southeast-2, ap-northeast-1(Tokyo)</td>
+<td>us-east-1(N. Virginia), us-east-2(Ohio), us-west-2(Oregon), ca-central-1, sa-east-1, eu-central-1, eu-west-1, eu-west-2, eu-west-3(Paris), ap-south-1, ap-southeast-1, ap-southeast-2, ap-southeast-3(Jakarta), ap-northeast-1(Tokyo), ap-northeast-2(Seoul)</td>
 </tr>
 </tbody>
 </table>
 <ul>
 <li>문서 원문: "Your Lakebase project is created in your Databricks workspace region."</li>
-<li>서울 리전(ap-northeast-2)은 이 목록에 없습니다.</li>
+<li>서울 리전(ap-northeast-2)이 이 목록에 포함되어 있습니다(원문 "<code>ap-northeast-2</code> (Asia Pacific - Seoul)"). Lakebase 릴리즈 노트(2026-11-20, "Lakebase now available in three additional regions")에 따르면 서울·파리(eu-west-3)·자카르타(ap-southeast-3)가 이때 추가되었습니다.</li>
 <li>이 목록은 AWS 문서 기준입니다. Azure 목록(24개, <code>koreacentral</code> 포함)은 Azure 문서를 따르며, 이 장에서 Azure 리전 가용성 절을 다시 확인하지 않았습니다.</li>
 <li>리전별 기능 지원(예: CDF, 논리 복제)은 목록과 별개입니다. 각 기능 페이지의 클라우드·리전 표기를 따르십시오.</li>
 </ul>
@@ -6016,6 +6094,9 @@
 <li><a href="https://docs.databricks.com/aws/en/oltp/projects/sync-tables">Synced tables</a></li>
 <li><a href="https://docs.databricks.com/aws/en/oltp/projects/logical-replication">Logical replication</a></li>
 <li><a href="https://docs.databricks.com/aws/en/release-notes/lakebase#migrate-a-postgres-database-to-lakebase-beta">Lakebase release notes — Migrate a Postgres database to Lakebase (Beta)</a></li>
+<li><a href="https://docs.databricks.com/aws/en/oltp/projects/lakebase-search">Lakebase Search</a></li>
+<li><a href="https://docs.databricks.com/aws/en/oltp/projects/lakebase-tokenizer">lakebase_tokenizer</a></li>
+<li><a href="https://docs.databricks.com/aws/en/release-notes/lakebase">Lakebase release notes</a></li>
 <li><a href="https://docs.databricks.com/aws/en/release-notes/lakebase#lakebase-terraform-resources-are-generally-available">Lakebase release notes — Terraform resources GA</a></li>
 <li><a href="https://www.databricks.com/blog/ltap-action-lakebase-postgres-now-supports-real-time-analytics-live-operational-data">LTAP in action: Lakebase Postgres now supports real-time analytics on live operational data (Databricks 블로그)</a></li>
 </ul>
