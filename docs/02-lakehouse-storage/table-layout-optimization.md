@@ -1,6 +1,6 @@
 # 테이블 레이아웃 최적화
 
-> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 200
+> 기준일: 2026-12-21 · 근거: 공식 문서 · 수준: 200
 
 레이크하우스 테이블은 쓰기가 반복되면서 작은 파일이 많이 쌓이고, 데이터가 쿼리 조건과 무관하게 흩어집니다. 그러면 같은 쿼리도 읽는 파일 수가 늘어나 느려집니다. 이 페이지는 파일 레이아웃을 정리하는 네 가지 도구를 다룹니다. 데이터를 쿼리 조건에 맞춰 묶는 **리퀴드 클러스터링(Liquid clustering)**, 최적화 작업을 Databricks가 대신 실행하는 **예측 최적화(Predictive optimization)**, 파일을 실제로 다시 쓰는 **`OPTIMIZE`**, 오래된 파일을 지우는 **`VACUUM`** 입니다.
 
@@ -56,7 +56,7 @@
 
 ### 2.3 예측 최적화 (Predictive optimization)
 
-예측 최적화는 Unity Catalog 관리형 테이블에 대해 `OPTIMIZE`, `VACUUM`, `ANALYZE`를 자동으로 실행합니다. 전문 텍스트 검색 인덱스를 최신으로 유지하는 `REFRESH INDEX`도 함께 실행합니다.
+예측 최적화는 Unity Catalog 관리형 테이블에 대해 `OPTIMIZE`, `VACUUM`, `ANALYZE`를 자동으로 실행합니다. 2026-12-16 갱신된 문서는 이 테이블들의 인덱스도 갱신한다고 설명합니다. 2026-12-17 릴리즈 노트에 따르면 Search optimization이 GA가 되었고, `CREATE SEARCH INDEX`와 `search`, `isearch` 함수는 deprecated입니다.
 
 | 항목 | 내용 |
 |---|---|
@@ -66,6 +66,7 @@
 | 상태 라벨 | 기능 페이지에 상태 라벨 없음 (문서 명시 없음) |
 | 적용 시작 조건 | 예측 최적화를 켠 뒤 테이블에 Databricks 컴퓨트의 커밋이 한 번 있어야 적용됨. 그전에도 카탈로그·스키마에는 활성화로 표시됨. 새 커밋이 없는 테이블은 `VACUUM`을 한 번 실행하면 이후 매일 평가됨 |
 | 구체화된 뷰·스트리밍 테이블 보존 | `delta.deletedFileRetentionDuration`을 7일 미만으로 설정해도 데이터 파일을 최소 7일 보존 |
+| 외부 엔진이 쓰는 테이블 | Unity Catalog 오픈 API로 외부 엔진이 쓰는 관리형 테이블에도 실행되며, 실행할 작업을 정할 때 외부 엔진 커밋을 고려함. 관리형 Iceberg 테이블(Iceberg REST catalog)과 catalog commits를 쓰는 관리형 Delta 테이블이 외부 쓰기를 받음 |
 | 실행 기록 | Catalog Explorer의 History 탭에 `Auto`(실행됨) 또는 `Not applied`(건너뜀, 사유 확인 가능)로 표시 |
 
 ## 3. 어떻게 쓰는가
@@ -107,6 +108,8 @@ ALTER TABLE main.sales.orders CLUSTER BY (customer, order_ts);
 -- 클러스터링 해제 (기존 데이터는 다시 쓰지 않음)
 ALTER TABLE main.sales.orders CLUSTER BY NONE;
 ```
+
+파티션 테이블을 리퀴드 클러스터링으로 바꾸는 `ALTER TABLE ... REPLACE PARTITIONED BY WITH CLUSTER BY`는 Databricks Runtime 19 이상에서 `DRY RUN`을 지원합니다. 테이블을 바꾸지 않고 다시 쓸 데이터 파일 수를 보고합니다.
 
 `CLUSTER BY NONE`은 클러스터링 키만 제거합니다. 이미 클러스터링된 데이터를 다시 쓰지 않으며, 이후 `OPTIMIZE`가 그 키를 쓰지 않습니다.
 
@@ -209,3 +212,5 @@ VACUUM main.sales.orders;
 - [Work with table history](https://docs.databricks.com/aws/en/tables/history)
 - [CREATE TABLE [USING]](https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-create-table-using)
 - [Choose clustering keys on demand with OPTIMIZE EXTENDED (Beta)](https://docs.databricks.com/aws/en/release-notes/product/2026/december#choose-clustering-keys-on-demand-with-optimize-extended-beta)
+- [Search optimization is now generally available (릴리즈 노트, 2026년 12월)](https://docs.databricks.com/aws/en/release-notes/product/2026/december#search-optimization-is-now-generally-available)
+- [Preview a conversion to liquid clustering with a dry run (릴리즈 노트, 2026년 12월)](https://docs.databricks.com/aws/en/release-notes/product/2026/december#preview-a-conversion-to-liquid-clustering-with-a-dry-run)

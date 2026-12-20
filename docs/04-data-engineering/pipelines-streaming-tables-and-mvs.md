@@ -1,6 +1,6 @@
 # 스트리밍 테이블과 구체화된 뷰
 
-> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 200
+> 기준일: 2026-12-21 · 근거: 공식 문서 · 수준: 200
 
 ## 한눈에 보기
 
@@ -35,6 +35,7 @@ Lakeflow 파이프라인(Lakeflow pipelines)은 **무엇을 만들지** 만 선�
 | Append flow | 가장 흔한 유형. 업데이트마다 새 원천 레코드를 대상에 추가. Structured Streaming의 append 모드를 씀. 단, 워터마크 없는 스트리밍 집계처럼 append 모드로 돌 수 없는 쿼리가 스트리밍 테이블에 쓰는 유일한 흐름이면 complete 모드로 실행. 하나의 대상에 여러 append flow 가능하며, 이때는 각 흐름이 append 모드를 지원해야 함 | 문서에 상태 라벨 없음 |
 | ONCE 플래그 | append flow에 붙여 "데이터를 한 번만 넣는" 배치 쿼리로 표시. 전체 새로 고침 전까지 다시 넣지 않음 | 문서에 상태 라벨 없음 |
 | AUTO CDC flow | 변경 데이터 캡처(CDC) 데이터를 반영. 이전 이름은 "apply changes". 하나의 스트리밍 테이블에 여러 AUTO CDC 흐름 가능 | 상세는 [Expectations와 AUTO CDC](pipelines-expectations-and-cdc.md) 참고 |
+| MERGE flow | 스트리밍 원천을 사용자가 쓴 병합 조건과 WHEN 절로 스트리밍 테이블에 병합. 대상은 스트리밍 테이블만 가능하고 원천은 스트리밍 원천이어야 함. 한 스트리밍 테이블에 여러 MERGE 흐름 가능하며, MERGE 흐름의 대상 테이블은 다른 MERGE 흐름만 대상으로 삼을 수 있음 | 이 장이 확인한 원문 발췌에는 상태 라벨 없음 |
 | Update flow | 전역 비워터마크 스트리밍 집계를 싱크로 출력. 각 배치에서 바뀐 레코드만 출력 | **Public Preview**. Python에서만 사용 가능 |
 
 > **참고** 흐름은 Unity Catalog의 보안 개체(securable object)입니다(Beta). 개별 흐름에 조회, 새로 고침, 관리 권한을 부여할 수 있습니다. 릴리즈 노트는 흐름에 `READ FLOW`, `REFRESH FLOW`, `WRITE FLOW`, `APPLY TAG`, `MANAGE`를, 스키마에 `CREATE FLOW`를 부여할 수 있다고 설명합니다. Beta 참여는 Databricks 담당 어카운트팀에 문의합니다.
@@ -75,6 +76,7 @@ SELECT * FROM STREAM read_files("/databricks-datasets/retail-org/customers/*", f
 
 - 컬럼 목록(`table_specification`): 컬럼 이름과 타입, `COMMENT`, `GENERATED ALWAYS AS (expr)`
 - 테이블 절: `PARTITIONED BY`, `CLUSTER BY`, `TBLPROPERTIES`, `LOCATION`(Hive 메타스토어에 게시할 때만 사용. Unity Catalog에서는 위치가 자동으로 관리됨)
+- 테이블 형식: `USING DELTA` 또는 `USING ICEBERG`. 생략하면 새 테이블은 `DELTA`이며, 만든 뒤에는 형식을 바꿀 수 없습니다. `ICEBERG`(Beta)는 Unity Catalog 관리형 Iceberg 테이블을 만들며, `PARTITIONED BY`를 지원하지 않으므로 `CLUSTER BY`를 씁니다.
 - 원천: `AS query`. 문서는 "This query must be a streaming query."라고 명시
 
 ### 스트리밍 테이블 (Python)

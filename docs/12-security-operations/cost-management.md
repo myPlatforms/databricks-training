@@ -1,6 +1,6 @@
 # 비용 관리
 
-> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 200
+> 기준일: 2026-12-21 · 근거: 공식 문서 · 수준: 200
 
 ## 한눈에 보기
 
@@ -33,6 +33,8 @@ Databricks는 청구 기록을 시스템 테이블로 제공하고, 태그와 �
 | `identity_metadata` | `run_as`, `owned_by` 같은 신원 관련 메타데이터 구조체 |
 
 갱신 지연은 일반적으로 12시간 이내입니다. 이는 `ORIGINAL` 레코드에 적용되며, 새 워크스페이스는 더 오래 걸릴 수 있다고 문서가 설명합니다. 시스템 테이블 목록에서 이 테이블의 무료 보존 기간은 무기한으로 표기되어 있습니다. 문서 원문은 이 테이블이 리전과 무관하게 전 리전으로 집계된다고 설명합니다.
+
+> **참고** 청구 시스템 테이블 문서(2026-12-18 갱신)에 따르면 계정 관리자는 시스템 테이블의 모든 행을 봅니다. 모든 계정 사용자는 시스템 뷰(예: `system.billing_by_principal.usage`)를 조회할 수 있으며, 이 뷰는 본인이 볼 권한이 있는 행만 돌려줍니다. 시스템 뷰를 조회하려면 ABAC 컴퓨트 요건을 만족하는 Databricks Runtime 19 이상이 필요합니다.
 
 `system.billing.list_prices` 테이블도 있으며 보존 기간은 무기한으로 표기되어 있습니다. 이 페이지에서는 컬럼과 값을 확인하지 못했으므로 쓰지 않습니다.
 
@@ -72,7 +74,7 @@ Databricks는 청구 기록을 시스템 테이블로 제공하고, 태그와 �
 
 Unity Gateway 예산에는 추가 기능이 있습니다. 사용자별 임계값(per-user threshold)으로 각 사용자의 Unity Gateway 지출을 추적합니다. 기본 일별 임계값과 기본 월별 임계값을 하나씩 둘 수 있으며, 일별은 UTC 기준 매일 00:00에, 월별은 매월 1일에 초기화됩니다. 문서는 일별 임계값을 월별보다 낮게 잡으라고 안내합니다. 사용자나 그룹별 재정의는 같은 기간의 기본값보다 높아야 하고, 그 기간의 기본 임계값이 있어야 추가할 수 있습니다. 여러 그룹에 속한 사용자는 기간별로 가장 높은 임계값이 적용됩니다.
 
-**차단**(Block usage)은 Unity Gateway 예산에서만 쓸 수 있습니다. 사용자별 임계값의 차단은 사용자가 임계값에 도달하면 기간이 초기화될 때까지 Unity Gateway 요청을 막습니다. 공유 임계값 중 하나에서만 차단할 수 있고, 반드시 가장 높은 임계값이어야 합니다. 문서는 차단이 근사치로 동작하며, 사용자가 한도에 도달하기 전에 막히거나 차단 적용 전에 지출이 한도를 넘을 수 있다고 설명합니다. 진행 중인 요청은 중단되지 않으며, 절대적 지출 상한을 보장하지 않습니다.
+**차단**(Block usage)은 Unity Gateway 예산에서만 쓸 수 있습니다. 리소스 유형이 **All**이면 차단을 쓸 수 없으며, Genie 사용 차단은 별도 문서(Manage budgets and cost controls for Genie)를 따릅니다. 사용자별 임계값의 차단은 사용자가 임계값에 도달하면 기간이 초기화될 때까지 Unity Gateway 요청을 막습니다. 공유 임계값 중 하나에서만 차단할 수 있고, 반드시 가장 높은 임계값이어야 합니다. 문서는 차단이 근사치로 동작하며, 사용자가 한도에 도달하기 전에 막히거나 차단 적용 전에 지출이 한도를 넘을 수 있다고 설명합니다. 진행 중인 요청은 중단되지 않으며, 절대적 지출 상한을 보장하지 않습니다.
 
 예산 알림 메일은 사용량보다 최대 24시간 늦을 수 있습니다. Unity Gateway 알림은 거의 실시간입니다. `system.billing.usage`는 몇 시간마다 갱신되므로, 같은 시점의 수치가 메일이나 상세 페이지와 다를 수 있습니다.
 
@@ -107,6 +109,12 @@ Unity Gateway 예산에는 추가 기능이 있습니다. 사용자별 임계값
 거버넌스 허브(Governance Hub)에 비용 페이지가 있으며 상태는 **Beta** 입니다. 문서 목록에서는 "Drill-down into costs with Governance Hub"로 소개됩니다.
 
 2026년 12월 릴리즈 노트(2026-12-02)에 따르면 거버넌스 허브에 **Data Storage**(Beta)가 추가되었습니다. 계정 전체에서 Unity Catalog 테이블이 쓰는 스토리지를 메타스토어 → 카탈로그 → 스키마 → 테이블 순으로 내려가며 봅니다. 문서의 테이블 목록에는 활성 크기(Active size), 지난 30일 증감(Growth), 지난 30일 쿼리 수(Popularity), 보존 기간, 소유자, 유형이 나옵니다. 활성 크기는 시간 여행에만 쓰이는 파일과 `VACUUM`이 지울 수 있는 파일을 뺀 값입니다. 문서는 크고 조회가 적은 테이블을 검토·보관·삭제 후보로 보라고 안내합니다. 거버넌스 허브는 계정 관리자가 Previews 페이지에서 켭니다.
+
+### 사전 계산 비용: `system.billing.cost` (Beta)
+
+2026년 12월 릴리즈 노트(2026-12-04)에 따르면 비용 시스템 테이블(`system.billing.cost`)은 계정 사용량의 사전 계산 비용을 미국 달러로 보여 주며, 부가 기능(add-on) 요금을 포함합니다. 사용량에 적용되는 할인과 할인 후 실효 비용도 보여 줍니다. 가격 테이블을 조인하지 않고 비용과 실제 add-on 요금을 조회할 때 씁니다. 시스템 테이블 목록에는 보존 기간 무기한(Indefinite), 전역(Global)으로 표기되어 있습니다.
+
+> **참고** Unity Gateway를 거친 요청 단위 지출은 `system.ai_gateway.cost`(Beta)로 분석합니다. Databricks 호스팅 모델 요금과 외부 모델 추정 지출을 포함하며, 사용량 기록·트레이스와 조인해 모델, 사용자, 코딩 에이전트 세션별로 볼 수 있습니다.
 
 ### 쿼리별 비용 귀속: `system.billing.attributed_cost` (Beta)
 
@@ -183,6 +191,7 @@ ORDER BY usage_month DESC, total_usage DESC;
 - **정책과 태그 변경은 과거 사용량에 소급되지 않습니다.** 변경 시점 이후의 사용량부터 반영됩니다.
 - **잡이 실행하는 파이프라인은 잡의 정책을 상속하지 않습니다.** 파이프라인 자체에 정책을 붙이거나, 파이프라인 사용량 귀속을 따로 설계하십시오.
 - **차단은 최후의 수단으로 쓰십시오.** 문서가 근사치 동작과 상한 미보장을 명시하므로, 예산 차단만으로 지출 상한을 가정하면 안 됩니다.
+- **Unity Gateway 트레이스 쓰기 과금 예정.** 2027년 1월 5일 이후부터 Unity Gateway 트레이스 쓰기가 `UNIFIED_TRACING` 기능 유형의 Unity Gateway 사용량으로 과금됩니다. 그 전 쓰기는 과금되지 않고 소급 과금도 없습니다.
 - **단가는 가격 페이지에서 확인하십시오.** 이 장과 비용 구조 페이지는 단가를 다루지 않습니다.
 
 ## 참고 문서
@@ -198,3 +207,6 @@ ORDER BY usage_month DESC, total_usage DESC;
 - [Billing system table](https://docs.databricks.com/aws/en/admin/system-tables/billing)
 - [Release notes, October 2026](https://docs.databricks.com/aws/en/release-notes/product/2026/october)
 - [Budget alerts can now trigger webhooks (Beta) (릴리즈 노트, 2026년 11월)](https://docs.databricks.com/aws/en/release-notes/product/2026/november#budget-alerts-can-now-trigger-webhooks-beta)
+- [Query the cost of your usage with the cost system table (Beta) (릴리즈 노트)](https://docs.databricks.com/aws/en/release-notes/product/2026/december#query-the-cost-of-your-usage-with-the-cost-system-table-beta)
+- [Request-level cost tracking (Beta) (릴리즈 노트)](https://docs.databricks.com/aws/en/release-notes/product/2026/december#request-level-cost-tracking-beta)
+- [Upcoming charges for Unity Gateway trace writes](https://docs.databricks.com/aws/en/release-notes/whats-coming#upcoming-charges-for-unity-gateway-trace-writes)

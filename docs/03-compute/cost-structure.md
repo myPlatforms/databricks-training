@@ -1,6 +1,6 @@
 # 비용 구조 비교
 
-> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 300
+> 기준일: 2026-12-21 · 근거: 공식 문서 · 수준: 300
 
 이 페이지는 컴퓨트 유형별로 비용이 어떤 구성 요소로 나뉘어 청구되는지, 그리고 그 사용량을 `system.billing.usage` 로 어떻게 조회하는지를 다룹니다. 단가 숫자는 다루지 않습니다. 단가는 리전, 플랜, 계약에 따라 달라지므로 [Databricks 공식 가격 페이지](https://www.databricks.com/product/pricing)에서 확인하십시오. 이 페이지의 목적은 "같은 워크로드라도 어떤 항목이 청구되는가"를 이해하고, 청구 데이터를 직접 집계하는 것입니다. 계정 단위의 예산·태그·알림 운영은 [비용 관리](../12-security-operations/cost-management.md)에서, 청구 개념의 기초는 [청구 기초](../01-platform-overview/billing-basics.md)에서 다룹니다.
 
@@ -68,7 +68,7 @@ Unity Catalog의 `system.billing.usage` 에 계정의 청구 가능 사용량이
 | `usage_type` | 청구 목적의 사용 유형. `COMPUTE_TIME`, `STORAGE_SPACE`, `NETWORK_BYTE`, `TOKEN`, `GPU_TIME` 등 |
 | `record_type` | `ORIGINAL`, `RETRACTION`, `RESTATEMENT` |
 | `usage_metadata` | `cluster_id`, `job_id`, `warehouse_id`, `notebook_id`, `dlt_pipeline_id` 등 리소스 ID를 담은 구조체 |
-| `identity_metadata` | `run_as`, `owned_by`(SQL 웨어하우스 전용), `created_by`(Apps·에이전트) 등 책임 주체 |
+| `identity_metadata` | `run_as`, `owned_by`(SQL 웨어하우스와 클래식 범용 컴퓨트 사용량), `created_by`(Apps·에이전트) 등 책임 주체 |
 | `custom_tags` | 사용량에 붙은 사용자 정의 태그 (맵). 서버리스 사용 정책이 부여한 태그 포함 |
 | `product_features` | `is_serverless`, `is_photon`, `performance_target`, `jobs_tier`, `sql_tier` 등 기능 세부 정보 |
 
@@ -128,6 +128,8 @@ WHERE usage.custom_tags [:key] = :value
   AND (list_prices.price_end_time IS NULL OR usage.usage_end_time < list_prices.price_end_time)
   AND usage.usage_date BETWEEN "2025-05-01" AND "2025-05-31"
 ```
+
+> **참고** 사용 관리 문서는 가격을 조인하지 않고 add-on 요금을 포함한 사전 계산 비용을 조회하려면 비용 시스템 테이블(Beta)을 쓰라고 안내합니다. 실제 add-on 요금도 이 테이블로 조회합니다.
 
 > **주의** 서버리스 모니터링 문서의 알림 쿼리는 `list_prices.pricing.default` 를, 사용 관리 문서의 위 예제는 `pricing.effective_list.default` 를 씁니다. 프로모션 가격이 있으면 두 값이 다를 수 있으므로, `list_prices` 레퍼런스의 정의대로 비용 계산에는 `effective_list` 를 쓰는 편이 안전합니다. 서버리스 모니터링 문서는 `cloud` 열도 조인 키로 사용합니다.
 

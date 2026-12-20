@@ -1,6 +1,6 @@
 # ID와 접근
 
-> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 200
+> 기준일: 2026-12-21 · 근거: 공식 문서 · 수준: 200
 
 ## 한눈에 보기
 
@@ -41,7 +41,7 @@ ID 연동(Identity federation)이 켜진 워크스페이스에서는 관리자�
 | 자동 ID 관리 (Automatic identity management) | 문서가 권장하는 동기화 방식. Microsoft Entra ID와 Okta를 지원하며 IdP가 원본(source of record) |
 | SCIM 프로비저닝 | 자동 ID 관리를 쓸 수 없는 IdP에서 사용하는 대체 방식. 계정 수준 커넥터로 사용자와 그룹을 동기화 |
 | SSO (Single sign-on) | 제3자 IdP로 사용자를 인증 |
-| JIT 프로비저닝 (Just-in-time) | 사용자가 SSO로 처음 로그인할 때 계정을 자동 생성 |
+| JIT 프로비저닝 (Just-in-time) | 사용자가 SSO로 처음 로그인할 때 계정을 자동 생성. 자동 ID 관리를 쓰면 첫 OAuth 토큰 교환 때도 프로비저닝(아래 참고) |
 
 #### 자동 ID 관리 (AIM)
 
@@ -70,6 +70,18 @@ ID 연동(Identity federation)이 켜진 워크스페이스에서는 관리자�
 | `Cache-Control: max-age=<n>, max-stale=0` | 마지막 동기화가 `<n>`초보다 오래되었으면 호출이 끝나기 전에 동기화 |
 
 `max-stale=0` 없이 `max-age`만 보내면 마지막 동기화 데이터를 돌려주고 백그라운드에서 동기화할 수 있습니다. 강제 동기화는 IdP에 부하를 주고 속도 제한에 걸릴 수 있으므로 IdP의 최근 변경이 꼭 필요할 때만 쓰십시오.
+
+##### 첫 토큰 교환 시 프로비저닝
+
+사용자는 계정 전체 토큰 페더레이션(account-wide token federation)으로 IdP 토큰을 교환해 Databricks OAuth 토큰을 받을 수 있습니다. 2026-12-08 릴리즈 노트에 따르면 자동 ID 관리가 켜져 있으면, IdP 그룹을 통해서만 접근 권한이 있는 사용자도 브라우저로 먼저 로그인하지 않고 첫 OAuth 토큰 교환 때 JIT로 프로비저닝됩니다. 문서가 안내하는 준비 사항은 다음과 같습니다.
+
+| 단계 | 내용 (문서 기준) |
+|---|---|
+| 그룹 추가 | 사용자가 속한 IdP 그룹을 Databricks에 추가하고, 사용자가 접근할 워크스페이스에 그룹을 배정 |
+| 페더레이션 정책 | 발급자(issuer)가 자동 ID 관리가 쓰는 IdP·테넌트인 계정 페더레이션 정책을 만들고, subject 클레임을 사용자의 Databricks 사용자 이름이 담긴 클레임으로 설정 |
+| 사용자 ID 클레임 | 교환하는 토큰에 IdP 사용자 ID가 있어야 함. Entra ID는 `oid` 클레임, Okta는 액세스 토큰의 `uid`·ID 토큰의 `sub` 클레임 |
+
+교환 중 동기화가 실패하면 Databricks는 이미 있는 ID로 접근을 검사하므로, 아직 프로비저닝되지 않은 사용자의 교환은 실패합니다. 동기화는 일시적으로 실패할 수 있으므로 먼저 재시도하고, 계속 실패하면 발급자와 사용자 ID 클레임 설정을 점검하십시오.
 
 IdP에서 삭제된 사용자는 **Active: Removed From [IdP]** 상태가 됩니다(예: "Active: Removed From EntraID"). 이 상태에서는 로그인하거나 API로 인증할 수 없으며, 다음 동기화에서 Databricks가 비활성화합니다. 문서는 해당 사용자의 개인 액세스 토큰도 폐기하라고 권장합니다.
 자동 ID 관리를 끄면 사용자와 서비스 프린시펄은 남지만, 그룹 멤버가 제거되고 IdP 변경 동기화는 멈춥니다.
@@ -127,6 +139,8 @@ SCIM이 할 수 있는 것과 없는 것은 다음과 같습니다.
 3. **Service principals** 탭에서 **Add service principal** 을 누르고 이름을 입력한 뒤 **Add** 를 누릅니다.
 
 워크스페이스 관리자는 워크스페이스의 **Settings** → **Identity and access** 탭에서 **Service principals** 옆 **Manage** → **Add service principal** → **Add new** 순서로 만들 수 있습니다. 이때 계정에도 추가됩니다.
+
+> **참고** 계정 관리자는 서비스 프린시펄을 AI 에이전트를 나타내는 **에이전트(agent)** 로 표시할 수 있습니다(2026-11-24 릴리즈 노트). 계정 콘솔 **User management** → **Service principals** 탭에서 서비스 프린시펄을 고르고 **Principal information** 탭의 **Mark as agent** 를 켭니다. 이 표시는 라벨일 뿐 권한을 부여하거나 제거하지 않으며, IdP에서 동기화되지 않은 서비스 프린시펄만 표시할 수 있습니다. 기능은 점진적으로 배포되므로 스위치가 보이지 않으면 계정에서 아직 쓸 수 없는 것입니다.
 
 > **참고** 새 서비스 프린시펄은 워크스페이스 관리자의 Service principals 페이지 검색 결과에 바로 나타나지 않을 수 있습니다. 검색창을 비우면 필터 없는 목록에서 볼 수 있으며, 이 지연은 서비스 프린시펄의 접근에 영향을 주지 않습니다.
 
@@ -224,3 +238,5 @@ GRANT SELECT ON SCHEMA main.sales TO `analysts`;
 - [Identity attributes (Beta)](https://docs.databricks.com/aws/en/admin/users-groups/identity-attributes/)
 - [Resource limits](https://docs.databricks.com/aws/en/resources/limits)
 - [Account-only user access to Genie One (What's coming)](https://docs.databricks.com/aws/en/release-notes/whats-coming#account-only-user-access-to-genie-one-will-soon-be-generally-available-and-enabled-by-default)
+- [Automatic identity management provisions users on their first token exchange (릴리즈 노트, 2026년 12월)](https://docs.databricks.com/aws/en/release-notes/product/2026/december#automatic-identity-management-provisions-users-on-their-first-token-exchange)
+- [Mark service principals as agents in the account console (릴리즈 노트, 2026년 11월)](https://docs.databricks.com/aws/en/release-notes/product/2026/november#mark-service-principals-as-agents-in-the-account-console)

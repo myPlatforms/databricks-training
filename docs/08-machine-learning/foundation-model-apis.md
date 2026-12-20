@@ -1,6 +1,6 @@
 # Foundation Model APIs
 
-> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 300
+> 기준일: 2026-12-21 · 근거: 공식 문서 · 수준: 300
 
 Foundation Model APIs는 Databricks가 호스팅하는 파운데이션 모델(foundation model)을 엔드포인트로 호출하는 기능입니다. 모델을 직접 배포하지 않고 쓸 수 있으며, 과금 방식은 **pay-per-token**, **우선순위 pay-per-token**, **provisioned throughput** 세 가지입니다. 문서는 Foundation Model APIs를 Databricks 지정 서비스(Databricks Designated Service)로 분류하며, 데이터 거주를 위해 Databricks Geo를 사용한다고 설명합니다.
 
@@ -41,7 +41,7 @@ Foundation Model APIs는 Databricks가 호스팅하는 파운데이션 모델(fo
 | OpenAI GPT-6.1 Sol (`databricks-gpt-6-1-sol`) | pay-per-token | AI Playground 미지원. Responses API 사용 |
 | OpenAI GPT-6 Sol (`databricks-gpt-6-sol`) | pay-per-token | 문서에 명시 없음 |
 | Google Gemini 4 Argon (`databricks-gemini-4-argon`) | pay-per-token | 글로벌 엔드포인트, 교차 지역 라우팅 필요 |
-| DeepSeek V4.1 Flash (`databricks-deepseek-v4-1-flash`) | pay-per-token, 우선순위, 예약 provisioned throughput | **2026-11-19 종료 예정** |
+| DeepSeek V4.1 Flash (`databricks-deepseek-v4-1-flash`) | pay-per-token, 우선순위, 예약 provisioned throughput | **2026-11-19 종료됨.** 더 이상 사용할 수 없음. 권장 대체: DeepSeek V4.1 Flash (1017) |
 | DeepSeek V4.1 Flash (1017) (`databricks-deepseek-v4-1-flash-1017`) | pay-per-token | 문서에 명시 없음 |
 | Google Gemini 3.1 Flash Image, Gemini 3 Pro Image | pay-per-token만 | provisioned throughput, AI Functions 배치 추론, `ai_query`, AI Playground 미지원 |
 | TypeSafe AI Jev 1.14.0 | pay-per-token | 제공자 호스팅. 계정 관리자가 TypeSafe AI Models 프리뷰를 켜야 함. System One API 사용 |
@@ -60,8 +60,8 @@ Foundation Model APIs는 Databricks가 호스팅하는 파운데이션 모델(fo
 | Moonshot AI Kimi K2.7 | 2026-10-30 종료. 권장 대체: Kimi K3 |
 | DeepSeek V4 Flash (0731) | 2026-11-05 종료. 권장 대체: DeepSeek V4.1 Flash (1017) |
 | Google Gemini 3.6 Flash | 2026-11-19 종료. 이날부터 API 호출이 같은 가격의 Gemini 3.8 Flash로 자동 리디렉션 |
-| DeepSeek V4.1 Flash | 2026-11-19 종료 |
-| OpenAI GPT-5, GPT-5 mini | 2026-12-11 종료. 권장 대체: GPT-5는 OpenAI GPT-6.1 Sol, GPT-5 mini는 OpenAI GPT-6.1 Terra |
+| DeepSeek V4.1 Flash | 2026-11-19 종료. 권장 대체: DeepSeek V4.1 Flash (1017) |
+| OpenAI GPT-5, GPT-5 mini | 2026-12-11 종료. 권장 대체: GPT-5는 OpenAI GPT-6.1 Sol, GPT-5 mini는 OpenAI GPT-6.1 Terra. 종료 후 API 호출이 리디렉션되지 않음 |
 | OpenAI GPT-5 nano | 2026-12-11 종료. 권장 대체: OpenAI GPT-6 Luna. 종료 후 API 호출이 리디렉션되지 않음 |
 | Google Gemini 3.7 Flash | 2027-01-14 종료 예정. 권장 대체: Google Gemini 4 Hydrogen |
 | Anthropic Claude Sonnet 4.5 | 2027-03-15 종료 예정. 권장 대체: Anthropic Claude Sonnet 5.5 |
@@ -184,3 +184,6 @@ REST 호출은 엔드포인트 호출 경로 `POST /serving-endpoints/{name}/inv
 - [GPT-5 nano will be retired on December 11, 2026](https://docs.databricks.com/aws/en/release-notes/product/2026/november#gpt-5-nano-will-be-retired-on-december-11-2026)
 - [Gemini 3.7 Flash will be retired on January 14, 2027](https://docs.databricks.com/aws/en/release-notes/product/2026/november#gemini-37-flash-will-be-retired-on-january-14-2027)
 - [Claude Sonnet 4.5 will be retired on March 15, 2027](https://docs.databricks.com/aws/en/release-notes/product/2026/november#claude-sonnet-45-will-be-retired-on-march-15-2027)
+- [GPT-5 is retired (릴리즈 노트, 2026년 12월)](https://docs.databricks.com/aws/en/release-notes/product/2026/december#gpt-5-is-retired)
+- [GPT-5 mini is retired (릴리즈 노트, 2026년 12월)](https://docs.databricks.com/aws/en/release-notes/product/2026/december#gpt-5-mini-is-retired)
+- [DeepSeek V4.1 Flash is retired (릴리즈 노트, 2026년 11월)](https://docs.databricks.com/aws/en/release-notes/product/2026/november#deepseek-v41-flash-is-retired)

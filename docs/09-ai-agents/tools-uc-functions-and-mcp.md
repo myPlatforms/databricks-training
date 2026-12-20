@@ -1,6 +1,6 @@
 # 도구: UC 함수와 MCP 서버
 
-> 기준일: 2026-11-17 · 근거: 공식 문서 · 수준: 300
+> 기준일: 2026-12-21 · 근거: 공식 문서 · 수준: 300
 
 ## 왜 필요한가
 
@@ -34,13 +34,13 @@ Unity Gateway에 등록된 시스템 MCP 서비스는 URL 패턴 `https://<works
 
 Unity Gateway 자체는 generally available입니다. Beta인 것은 위 세 MCP입니다.
 
-외부 서비스 MCP(`system.ai.slack`, `system.ai.github`, `system.ai.atlassian`, `system.ai.asana`, `system.ai.google_drive`, `system.ai.google_calendar`, `system.ai.gmail`, `system.ai.microsoft_365`)는 페이지에 상태 라벨이 없습니다. GitHub는 기본으로 공개 저장소만 읽고, 비공개 저장소나 쓰기 작업에는 GitHub 커넥터 앱 설치가 필요하다고 문서가 설명합니다.
+외부 서비스 MCP(`system.ai.slack`, `system.ai.github`, `system.ai.atlassian`, `system.ai.asana`, `system.ai.google_drive`, `system.ai.google_calendar`, `system.ai.gmail`, `system.ai.microsoft_365`, `system.ai.powerbi`, `system.ai.tableau`)는 페이지에 상태 라벨이 없습니다. GitHub는 기본으로 공개 저장소만 읽고, 비공개 저장소나 쓰기 작업에는 GitHub 커넥터 앱 설치가 필요하다고 문서가 설명합니다.
 
 워크스페이스 MCP 엔드포인트는 Public Preview이며, 워크스페이스 관리자가 Previews 페이지에서 **Managed MCP Servers** 를 켜야 합니다.
 
 | 서버 | URL 패턴 | OAuth 범위 |
 |---|---|---|
-| Genie Agent | `https://<workspace-hostname>/api/2.0/mcp/genie/{genie_space_id}` | `genie` |
+| Genie Agent | `https://<workspace-hostname>/api/2.0/mcp/genie/{genie_agent_id}` | `genie` |
 | AI Search | `https://<workspace-hostname>/api/2.0/mcp/ai-search/{catalog}/{schema}/{index_name}` | `ai-search` |
 | Databricks SQL (legacy) | `https://<workspace-hostname>/api/2.0/mcp/sql` | `sql` |
 | Unity Catalog 함수 | `https://<workspace-hostname>/api/2.0/mcp/functions/{catalog}/{schema}/{function_name}` | `unity-catalog` |
@@ -60,6 +60,8 @@ Unity Gateway 자체는 generally available입니다. Beta인 것은 위 세 MCP
 5. **Create & load tools** 로 연결을 저장하고 도구 목록을 가져옵니다.
 6. 필요하면 **Login** 으로 제공자 계정에 로그인하고, 노출할 도구를 고릅니다.
 7. **Create MCP Service** 를 클릭합니다.
+
+외부 MCP 서버는 Streamable HTTP를 지원해야 합니다. HTTP with server-sent events(SSE) 전송이나 stdio만 지원하는 서버는 동작하지 않습니다. 연결의 클라이언트 시크릿 같은 비밀 값은 Unity Catalog 시크릿 참조로 넣을 수 있습니다.
 
 등록하려면 다음 권한이 필요합니다. 문서는 등록에 **Workspace access** 엔타이틀먼트가 필요하며 **Consumer access** 사용자는 등록할 수 없다고 명시합니다.
 

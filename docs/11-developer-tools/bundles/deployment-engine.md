@@ -1,6 +1,6 @@
 # 배포 엔진: Terraform에서 직접 배포 엔진으로
 
-> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 300
+> 기준일: 2026-12-21 · 근거: 공식 문서 · 수준: 300
 
 Declarative Automation Bundles는 배포할 때 리소스 상태를 계산하고 워크스페이스에 반영하는 **배포 엔진** 을 씁니다. 이 페이지는 엔진이 어떻게 바뀌었는지, 지금 어떤 엔진이 기본인지, 기존 번들을 옮기려면 무엇을 해야 하는지 정리합니다. 엔진 변경 이력은 릴리즈 노트에 있으므로, 이 페이지의 날짜와 버전은 모두 릴리즈 노트 원문을 기준으로 합니다.
 
@@ -74,6 +74,8 @@ DATABRICKS_BUNDLE_ENGINE=direct databricks bundle deploy -t my_target
 | 명령 또는 옵션 | 동작 (문서 원문 요지) |
 |---|---|
 | `bundle deploy --plan <파일>` | 계획 JSON 파일을 적용. 문서는 "(direct engine only)"로 표시. 파일은 `bundle plan -o json`으로 만듦 |
+| `bundle plan --select` | 지정한 리소스만 계획. 2026-12-14 갱신된 명령 레퍼런스가 "(direct engine only)"로 표시. 반복하거나 쉼표로 구분해 여러 리소스 지정 |
+| `bundle deploy`의 지정 리소스 배포 옵션 | 지정한 리소스와 필요한 상위 의존성만 배포. 같은 갱신에서 "(direct engine only)"로 표시. 문서는 개발 워크스페이스 배포에만 쓰라고 권장 |
 | `bundle deployment bind` | 명령 주석: "some resources are only available using the direct engine" (일부 리소스는 직접 엔진 전용) |
 
 `bundle deploy --force-lock`은 배포 잠금을 강제로 얻는 옵션이며, 명령 레퍼런스에서 직접 엔진 전용으로 표시되지 않습니다.
