@@ -80,3 +80,4 @@ Genie Code 태스크가 영향받는 페이지의 수정안을 만든 뒤, PR을
 인용 문서 변경과 주제어에 걸린 릴리즈 노트·블로그를 `ai_query`에 주고 **찾을 문장 → 바꿀 문장 + 영어 근거 인용** 목록만 받는다.
 근거가 원문에 없거나, 찾을 문장이 페이지에 정확히 한 번 있지 않거나, svg·script·style 안이거나, 페이지 구조가 바뀌는 수정은 버리고, 나머지만 그 페이지 리포에 PR로 연다(확인 필요 항목은 Issue).
 테이블은 `ext_*`만 쓰므로 교육 자료 태스크와 섞이지 않는다. 로컬 점검: `uv run --frozen --with httpx python pipeline/ext_pages.py --selftest`.
+`ext_pages.json`에 리포를 추가하면 시크릿 `training/github_pat`(fine-grained PAT)의 Repository access에도 그 리포를 넣고 Contents·Pull requests·Issues를 Read and write로 준다. 빠뜨리면 `ext_publish`가 `403 on git/blobs`로 실패한다(2026-12-21). 권한만 바꾸면 토큰 값은 그대로라 시크릿 재등록은 필요 없다.
