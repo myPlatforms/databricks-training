@@ -5481,7 +5481,7 @@
 
 <h1 id="쿼리-성능-최적화">쿼리 성능 최적화<a class="headerlink" href="#쿼리-성능-최적화" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 300</p>
+<p>기준일: 2026-12-21 · 근거: 공식 문서 · 수준: 300</p>
 </blockquote>
 <p>이 페이지는 <strong>쿼리 측면</strong> 의 성능 점검을 다룹니다. 성능 인사이트(Performance insights)를 해석하고, 통계 수집·조인 힌트·캐시 같은 쿼리와 테이블 쪽 수단을 고르는 방법입니다. SQL 웨어하우스의 유형과 크기를 고르는 기준은 <a href="../../03-compute/sql-warehouses/">SQL 웨어하우스</a>에서 다룹니다. 지표 화면 읽는 법은 <a href="../query-profile/">쿼리 프로필 읽기</a>를 참고하십시오.</p>
 <h2 id="왜-필요한가">왜 필요한가<a class="headerlink" href="#왜-필요한가" title="Permanent link">&para;</a></h2>
@@ -5805,6 +5805,7 @@
 </tbody>
 </table>
 <ul>
+<li>Python, Scala, Java로 작성된 Unity Catalog UDF를 호출하는 쿼리는 그 함수를 모두 <code>DETERMINISTIC</code>으로 선언한 Unity Catalog 함수일 때만 결과 캐시 대상이 됩니다. Unity Catalog Python UDTF를 호출하는 쿼리는 대상이 아닙니다. 캐시 적중 시 함수는 실행되지 않으며, 캐시된 결과는 같은 사용자의 이후 실행만 재사용합니다. 결과가 바뀌는 외부 상태에 의존하는 함수는 <code>DETERMINISTIC</code>으로 선언하지 마십시오.</li>
 <li>결과 캐시는 기반 테이블이 바뀌면 무효화됩니다. AI/BI 대시보드는 UI 캐시 대상이 아니며 자체 캐시 동작이 있습니다.</li>
 <li>캐시에서 실행된 쿼리는 프로필이 없고 실행 시간도 짧게 보입니다. 공식 문서는 <code>LIMIT</code>을 바꾸거나 제거해 우회하라고 안내합니다.</li>
 <li>테스트·벤치마크에서는 세션 파라미터로 결과 캐시를 끌 수 있습니다. 공식 문서는 테스트나 벤치마크에만 쓰라고 권장합니다.</li>
@@ -5833,7 +5834,7 @@
 </table>
 <ul>
 <li>읽기: 딥러닝으로 효율적인 접근 패턴을 골라 필요한 데이터만 스캔합니다.</li>
-<li>업데이트: 파일 전체를 다시 쓰는 대신 삭제 벡터로 제거 행을 표시합니다. 업데이트 가속에는 테이블에 삭제 벡터를 켜야 합니다 (<a href="../../02-lakehouse-storage/deletion-vectors/">삭제 벡터</a> 참고).</li>
+<li>업데이트: 파일 전체를 다시 쓰는 대신 삭제 벡터로 제거 행을 표시합니다. 업데이트 가속에는 테이블에 삭제 벡터를 켜야 합니다 (<a href="../../02-lakehouse-storage/deletion-vectors/">삭제 벡터</a> 참고). 파티션 테이블에서는 <code>MERGE</code>가 삭제 벡터를 쓰는 대신 건드린 파일을 다시 쓸 수 있습니다.</li>
 </ul>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">ALTER</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">main</span><span class="p">.</span><span class="n">sales</span><span class="p">.</span><span class="n">orders</span><span class="w"> </span><span class="k">SET</span><span class="w"> </span><span class="n">TBLPROPERTIES</span><span class="w"> </span><span class="p">(</span><span class="s1">'delta.enableDeletionVectors'</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">true</span><span class="p">);</span>
 </code></pre></div>

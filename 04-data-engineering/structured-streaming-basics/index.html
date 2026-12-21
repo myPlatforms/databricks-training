@@ -5459,7 +5459,7 @@
 
 <h1 id="structured-streaming-기초">Structured Streaming 기초<a class="headerlink" href="#structured-streaming-기초" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 300</p>
+<p>기준일: 2026-12-21 · 근거: 공식 문서 · 수준: 300</p>
 </blockquote>
 <h2 id="한눈에-보기">한눈에 보기<a class="headerlink" href="#한눈에-보기" title="Permanent link">&para;</a></h2>
 <p>Structured Streaming은 Apache Spark의 스트리밍 엔진입니다. 공식 문서는 배치 처리에 쓰는 것과 <strong>같은 Spark API</strong> 로 스트리밍 애플리케이션과 파이프라인을 만들 수 있다고 설명합니다. 이 장의 Auto Loader와 Lakeflow 파이프라인도 내부적으로 Structured Streaming 위에서 동작합니다. 이 페이지는 직접 스트리밍 쿼리를 작성할 때 알아야 할 네 가지, 즉 <strong>처리 모드와 트리거, 체크포인트, 워터마크, 출력 모드</strong> 를 다룹니다.</p>
@@ -5482,7 +5482,7 @@
 <tbody>
 <tr>
 <td>실시간 모드 (real-time mode)</td>
-<td>서브 초 단위 워크로드용. 엔드투엔드 지연이 최소 5밀리초 수준. 트리거와 컴퓨트 설정으로 활성화. update 출력 모드만 지원. 소스는 Kafka·Event Hubs(Kafka 커넥터)·Kinesis·AWS MSK, 싱크는 Kafka·Event Hubs·<code>forEachWriter</code> 임의 싱크이며 Delta는 소스·싱크 모두 미지원 (reference 문서). 상태 저장 연산자(스트리밍 집계, <code>dropDuplicates</code>, <code>transformWithState</code>)도 Databricks에서 GA로 지원 (블로그)</td>
+<td>서브 초 단위 워크로드용. 엔드투엔드 지연이 최소 5밀리초 수준. 트리거와 컴퓨트 설정으로 활성화. update 출력 모드만 지원. 소스는 Kafka·Event Hubs(Kafka 커넥터)·Kinesis·AWS MSK, 싱크는 Kafka·Event Hubs·Lakebase와 PostgreSQL(Databricks Runtime 18 LTS 이상)·<code>ForeachWriter</code> 임의 싱크이며 Delta는 소스·싱크 모두 미지원 (reference 문서). 상태 저장 연산자(스트리밍 집계, <code>dropDuplicates</code>, <code>transformWithState</code>)도 Databricks에서 GA로 지원 (블로그)</td>
 </tr>
 <tr>
 <td>마이크로 배치 모드 (micro-batch, 기본)</td>
@@ -5607,7 +5607,7 @@
 </tbody>
 </table>
 <ul>
-<li>스트림-스트림 조인은 <strong>append 모드만</strong> 지원합니다. 내부 조인은 워터마크를 권장하고, 외부 조인은 필수라고 문서가 설명합니다. 매칭되지 않은 레코드는 임계값이 지나야 써지기 때문입니다.</li>
+<li>마이크로 배치 모드에서 스트림-스트림 조인은 <strong>append 모드만</strong> 지원합니다. 실시간 모드의 스트림-스트림 조인은 문서의 "Stream to stream join" 항목을 따릅니다. 내부 조인은 워터마크를 권장하고, 외부 조인은 필수라고 문서가 설명합니다. 매칭되지 않은 레코드는 임계값이 지나야 써지기 때문입니다.</li>
 <li>모든 출력 모드가 모든 상태 저장 연산에 지원되는 것은 아닙니다.</li>
 </ul>
 <h2 id="어떻게-쓰는가">어떻게 쓰는가<a class="headerlink" href="#어떻게-쓰는가" title="Permanent link">&para;</a></h2>

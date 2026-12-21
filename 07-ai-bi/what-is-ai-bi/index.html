@@ -2694,10 +2694,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#맥락-계층-genie-ontology-genie-search-pages" class="md-nav__link">
+  <a href="#맥락-계층-unity-ontology구-genie-ontology-unity-search구-genie-search-pages" class="md-nav__link">
     <span class="md-ellipsis">
       
-        맥락 계층: Genie Ontology, Genie Search, Pages
+        맥락 계층: Unity Ontology(구 Genie Ontology), Unity Search(구 Genie Search), Pages
       
     </span>
   </a>
@@ -5374,10 +5374,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#맥락-계층-genie-ontology-genie-search-pages" class="md-nav__link">
+  <a href="#맥락-계층-unity-ontology구-genie-ontology-unity-search구-genie-search-pages" class="md-nav__link">
     <span class="md-ellipsis">
       
-        맥락 계층: Genie Ontology, Genie Search, Pages
+        맥락 계층: Unity Ontology(구 Genie Ontology), Unity Search(구 Genie Search), Pages
       
     </span>
   </a>
@@ -5527,7 +5527,7 @@
 
 <h1 id="aibi-개요와-제품-구분">AI/BI 개요와 제품 구분<a class="headerlink" href="#aibi-개요와-제품-구분" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 100</p>
+<p>기준일: 2026-12-21 · 근거: 공식 문서 · 수준: 100</p>
 </blockquote>
 <h2 id="한눈에-보기">한눈에 보기<a class="headerlink" href="#한눈에-보기" title="Permanent link">&para;</a></h2>
 <p>Databricks AI/BI는 데이터 소비(분석과 질의응답)를 위한 제품군입니다. 공식 개념 문서는 AI/BI를 ETL 파이프라인, 계보, 다른 쿼리 등 플랫폼 전체의 데이터 수명 주기를 활용하는 <strong>복합 AI 시스템</strong>(compound AI system) 기반의 BI 제품으로 설명합니다. 같은 Unity Catalog(UC) 데이터 위에서 세 가지 소비 방식을 함께 제공합니다.</p>
@@ -5657,7 +5657,7 @@
 <blockquote>
 <p><strong>주의</strong> "동반 Genie Agent가 자동 생성된다"는 설명은 개념 문서의 서술입니다. 실제 생성 범위와 조건은 대상 워크스페이스에서 확인하십시오. 이 장에서는 개념 설명 수준으로만 씁니다.</p>
 </blockquote>
-<h3 id="맥락-계층-genie-ontology-genie-search-pages">맥락 계층: Genie Ontology, Genie Search, Pages<a class="headerlink" href="#맥락-계층-genie-ontology-genie-search-pages" title="Permanent link">&para;</a></h3>
+<h3 id="맥락-계층-unity-ontology구-genie-ontology-unity-search구-genie-search-pages">맥락 계층: Unity Ontology(구 Genie Ontology), Unity Search(구 Genie Search), Pages<a class="headerlink" href="#맥락-계층-unity-ontology구-genie-ontology-unity-search구-genie-search-pages" title="Permanent link">&para;</a></h3>
 <p>2026년 11월 릴리즈 노트는 Genie가 답할 때 쓰는 맥락 계층의 구성 요소를 GA로 발표했습니다.</p>
 <table>
 <thead>
@@ -5669,12 +5669,12 @@
 </thead>
 <tbody>
 <tr>
-<td>Genie Ontology</td>
+<td>Unity Ontology</td>
 <td>Genie One, Genie Code 등 AI 에이전트에 조직의 비즈니스 맥락 지도를 주는 계층. Unity Catalog semantics로 정의한 모델링 지식과 Genie가 자산·사용 기록에서 추출한 학습 지식을 합침</td>
 <td>GA (2026-11-09)</td>
 </tr>
 <tr>
-<td>Genie Search</td>
+<td>Unity Search</td>
 <td>Google Drive, Jira Cloud, Confluence Cloud, Workday 등의 문서를 색인해 Genie One(채팅, Discover)에서 검색. Genie Code는 쓰지 않음</td>
 <td>GA (2026-11-09). SharePoint Online 색인은 Beta (2026-11-23)</td>
 </tr>
@@ -5686,7 +5686,7 @@
 </tbody>
 </table>
 <ul>
-<li><strong>Genie Search 권한</strong>: 각 문서의 원천 권한을 함께 색인하므로 사용자는 원천에서 이미 열 수 있는 문서만 봅니다. 계정 관리자가 계정 콘솔에서 소스를 연결하며, 기본적으로 모든 계정 사용자가 쓸 수 있고 2026-12-09부터는 <strong>Access control</strong> 에서 특정 사용자·그룹으로 좁힐 수 있습니다. 계정의 색인 데이터는 첫 소스를 연결할 때 고른 Geo 하나에 저장되고, 다른 Geo의 워크스페이스에서 오는 질의는 차단됩니다.</li>
+<li><strong>Unity Search 권한</strong>: 각 문서의 원천 권한을 함께 색인하므로 사용자는 원천에서 이미 열 수 있는 문서만 봅니다. 계정 관리자가 계정 콘솔에서 소스를 연결하며, 기본적으로 모든 계정 사용자가 쓸 수 있고 2026-12-09부터는 <strong>Access control</strong> 에서 특정 사용자·그룹으로 좁힐 수 있습니다. 계정의 색인 데이터는 첫 소스를 연결할 때 고른 Geo 하나에 저장되고, 다른 Geo의 워크스페이스에서 오는 질의는 차단됩니다.</li>
 <li><strong>Pages 관리</strong>: Page는 도메인이나 하위 도메인에 속하므로 도메인이 먼저 있어야 합니다. 초안은 누구나 만들 수 있지만 게시는 <code>MANAGE PAGES</code> 보유자나 큐레이터가 합니다. 문서 기준으로 모든 계정 사용자가 모든 도메인에서 <code>MANAGE PAGES</code>를 기본으로 가지므로, 게시를 제한하려면 회수 후 특정 주체에 부여합니다. Genie One은 학습 지식보다 게시된 Page 정의를 우선하고 답에 인용합니다. Pages는 고객 관리 키(CMK) 암호화를 지원하지 않습니다.</li>
 </ul>
 <h3 id="제품-이름-변경">제품 이름 변경<a class="headerlink" href="#제품-이름-변경" title="Permanent link">&para;</a></h3>
@@ -5826,9 +5826,9 @@
 <li><a href="https://docs.databricks.com/aws/en/ai-bi/admin/">AI/BI 관리 가이드</a></li>
 <li><a href="https://docs.databricks.com/aws/en/ai-bi/consumers/">Consumer access</a></li>
 <li><a href="https://docs.databricks.com/aws/en/ai-bi/release-notes/2026">AI/BI 릴리즈 노트 (2026)</a></li>
-<li><a href="https://docs.databricks.com/aws/en/genie/genie-ontology/search-index">Genie Search</a></li>
+<li><a href="https://docs.databricks.com/aws/en/unity-ontology/search-index">Unity Search</a></li>
 <li><a href="https://docs.databricks.com/aws/en/uc-semantics/pages">Pages</a></li>
-<li><a href="https://docs.databricks.com/aws/en/genie/genie-ontology/">Genie Ontology</a></li>
+<li><a href="https://docs.databricks.com/aws/en/unity-ontology/">Unity Ontology</a></li>
 <li><a href="https://docs.databricks.com/aws/en/ai-bi/release-notes/2026#account-only-user-access-to-genie-one-is-generally-available">Account-only user access to Genie One is generally available (AI/BI 릴리즈 노트)</a></li>
 </ul>
 

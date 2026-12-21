@@ -5625,7 +5625,7 @@
 
 <h1 id="unity-gateway">Unity Gateway<a class="headerlink" href="#unity-gateway" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 300</p>
+<p>기준일: 2026-12-21 · 근거: 공식 문서 · 수준: 300</p>
 </blockquote>
 <p>Unity Gateway는 Unity Catalog 위에서 모델, 모델 제공자 서비스, MCP 서버, 에이전트 도구의 <strong>런타임 호출</strong> 을 관리하는 엔터프라이즈 AI 거버넌스 계층입니다. 접근 제어, 트래픽 한도, 가드레일(서비스 정책), 사용량 추적을 한 체계로 묶습니다. 문서는 Unity Gateway를 "엔터프라이즈 AI 거버넌스 솔루션"이라고 소개하며, 2026-08-04에 일반 공개(GA)되었다고 릴리즈 노트가 밝힙니다.</p>
 <blockquote>
@@ -5740,6 +5740,26 @@
 <td>모니터링</td>
 <td>Beta (2026-11-17)</td>
 </tr>
+<tr>
+<td>통합 트레이스에서 가드레일 결정 확인</td>
+<td>모니터링</td>
+<td>Beta (2026-12-07)</td>
+</tr>
+<tr>
+<td>사용량 테이블의 신원·예산·트레이스·코딩 에이전트 모드 필드</td>
+<td>모니터링</td>
+<td>Public Preview (2026-12-12)</td>
+</tr>
+<tr>
+<td>요청 단위 비용 추적 (<code>system.ai_gateway.cost</code>)</td>
+<td>모니터링</td>
+<td>Beta (2026-12-17)</td>
+</tr>
+<tr>
+<td>서비스 일시 중지·재개 (Suspend and resume)</td>
+<td>서비스 관리</td>
+<td>표기 없음 (2026-12-18)</td>
+</tr>
 </tbody>
 </table>
 <h2 id="접근-제어">접근 제어<a class="headerlink" href="#접근-제어" title="Permanent link">&para;</a></h2>
@@ -5770,6 +5790,9 @@
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><strong>참고</strong> 2026-12-18 릴리즈 노트에 따르면 MCP 서비스, 모델 서비스, 모델 제공자 서비스를 일시 중지(suspend)해 장애 대응 중 새 요청을 막고, 권한이나 구성을 바꾸지 않은 채 다시 재개(resume)할 수 있습니다. 메타스토어 관리자, 소유권, 또는 서비스의 <code>MANAGE</code>가 필요합니다.</p>
+</blockquote>
 <h2 id="트래픽-관리-속도-제한-rate-limits">트래픽 관리: 속도 제한 (Rate limits)<a class="headerlink" href="#트래픽-관리-속도-제한-rate-limits" title="Permanent link">&para;</a></h2>
 <h3 id="무엇을-제한하는가">무엇을 제한하는가<a class="headerlink" href="#무엇을-제한하는가" title="Permanent link">&para;</a></h3>
 <table>
@@ -5860,7 +5883,7 @@
 <p><strong>주의</strong> 한도는 "정확한 상한"이 아니라 평균 수렴 방식입니다. 비용이나 계약상 상한이 필요하면 예산 기능(Manage budgets, 문서 목차에 있음)과 사용량 대시보드를 함께 확인하십시오. 2026-11-01부터 예산에는 <code>ai_parse_document</code>, <code>ai_extract</code>, <code>ai_classify</code> 같은 작업별 AI Functions 지출도 포함됩니다. Spend Status API로 예산 대비 사용량을 조회할 수 있고, 지출 임계값 소진 시 웹훅을 호출하는 예산 알림은 Beta입니다. Unity Gateway 범위 예산(Genie 예산 포함)은 월별 사용자별 임계값에 더해 일별 사용자별 임계값도 지원하며, 기간마다 알림·웹훅·사용 차단 조치를 따로 설정할 수 있습니다. 일별 임계값은 00:00 UTC에 초기화됩니다.</p>
 </blockquote>
 <h2 id="사용량-추적-usage-tracking">사용량 추적 (Usage tracking)<a class="headerlink" href="#사용량-추적-usage-tracking" title="Permanent link">&para;</a></h2>
-<p>Unity Gateway는 모델 서비스, 모델 제공자 서비스, MCP 서비스의 요청을 기록합니다. 기록 출처는 AI Query, 코딩 에이전트, Databricks Apps, AI Playground 등입니다. 각 레코드는 요청자와 서비스 정보, 응답 상태, 토큰 사용량과 지연 시간, MCP 호출 메타데이터, 코딩 에이전트 세션 메타데이터를 담습니다.</p>
+<p>Unity Gateway는 모델 서비스, 모델 제공자 서비스, MCP 서비스의 요청을 기록합니다. 기록 출처는 AI Functions, 코딩 에이전트, Databricks Apps, AI Playground 등입니다. 각 레코드는 요청자와 서비스 정보, 응답 상태, 토큰 사용량과 지연 시간, MCP 호출 메타데이터, 코딩 에이전트 세션 메타데이터를 담습니다.</p>
 <h3 id="시스템-테이블-systemai_gatewayusage의-주요-컬럼">시스템 테이블 <code>system.ai_gateway.usage</code>의 주요 컬럼<a class="headerlink" href="#시스템-테이블-systemai_gatewayusage의-주요-컬럼" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -5900,6 +5923,7 @@
 </tr>
 </tbody>
 </table>
+<p>2026-12-12 릴리즈 노트(Public Preview)에 따르면 테이블에 요청 신원(<code>run_by</code>, <code>run_as</code>), 예산 결정, 트레이스·스팬 ID, MCP 서비스 정책 결과, 코딩 에이전트 상호작용 모드와 기본 모델이 추가되었습니다.</p>
 <p>테이블 이름과 컬럼은 위 표 기준입니다. 조회 쿼리 예제는 문서에 없으므로 이 장에서 쓰지 않았습니다. 집계는 <code>system.ai_gateway.usage</code>의 컬럼으로 직접 작성하십시오.</p>
 <blockquote>
 <p><strong>참고</strong> <code>session_metadata</code>의 <code>coding_agent</code>, <code>agent_version</code>, <code>surface</code>는 클라이언트가 요청 헤더로 보고하는 값이며, Unity Gateway는 이 값을 검증하지 않습니다. <code>coding_agent</code>는 <code>Databricks-Custom-Coding-Agent</code> 요청 헤더에 값이 있으면 그 값을 쓰고, 없으면 User-Agent 헤더에서 추론합니다.</p>
@@ -5931,11 +5955,11 @@
 </tr>
 <tr>
 <td>AI Functions</td>
-<td><code>ai_parse_document</code>, <code>ai_extract</code> 같은 작업별 AI Functions 사용량은 Unity Gateway 예산에 포함되지만 <code>system.ai_gateway.usage</code>에는 기록되지 않음</td>
+<td>2026-12-15 릴리즈 노트부터 <code>system.ai_gateway.usage</code>가 AI Functions 사용량(실행한 사람, 요청 지연 시간, 실패)을 기록. <code>ai_parse_document</code>는 성공·실패 페이지 수도 기록</td>
 </tr>
 <tr>
 <td>반영 시간</td>
-<td>보통 1시간 이내. 새 워크스페이스는 더 걸릴 수 있다</td>
+<td>거의 실시간(near real time). 보통 요청 후 몇 분 이내(이전에는 1시간 이내). 새 워크스페이스는 더 걸릴 수 있다</td>
 </tr>
 <tr>
 <td>대시보드 갱신</td>
@@ -5953,13 +5977,17 @@
 </table>
 <h3 id="권한과-대시보드-설정">권한과 대시보드 설정<a class="headerlink" href="#권한과-대시보드-설정" title="Permanent link">&para;</a></h3>
 <ul>
-<li>기본적으로 테이블을 보거나 조회하려면 <strong>계정 관리자와 메타스토어 관리자</strong> 역할이 모두 필요합니다. 시스템 테이블 권한을 부여해 다른 사용자에게 열 수 있습니다.</li>
+<li>기본적으로 시스템 테이블의 모든 행은 <strong>계정 관리자</strong> 가 조회할 수 있습니다. 계정 관리자이면서 메타스토어 관리자인 사용자가 다른 사용자에게 접근 권한을 줄 수 있습니다. 시스템 테이블 권한을 부여해 다른 사용자에게 열 수 있습니다.</li>
+<li>모든 계정 사용자는 시스템 뷰(system view) <code>system.ai_gateway_by_principal.usage</code>를 조회할 수 있으며, 이 뷰는 본인에게 권한이 있는 행만 돌려줍니다. 그룹을 통해 가진 권한도 포함됩니다. 시스템 뷰를 조회하려면 Databricks Runtime 19 이상을 씁니다.</li>
 <li>대시보드는 계정 관리자가 <strong>Govern &gt; Create Usage Dashboard</strong> 에서 만듭니다. 범위는 계정 또는 워크스페이스를 고르고, 데이터 권한을 설정하고, 자동 업데이트와 예약 갱신을 켤 수 있습니다.</li>
 <li>대시보드 조회 주체에도 기반 시스템 테이블 접근 권한이 있어야 합니다.</li>
 </ul>
 <blockquote>
 <p><strong>참고</strong> Unity Gateway Insights(Beta)는 사람들이 에이전트를 어떻게 쓰는지, 토큰이 어디서 낭비되는지 보여 주는 보고서를 만듭니다. Genie Code가 통합 트레이스 테이블(unified trace table)의 세션 샘플로 각 보고서를 작성합니다.</p>
 <p><strong>참고</strong> 사용량 추적은 과금되는 Unity Gateway 기능입니다. 단가는 Unity Gateway 가격 페이지에서 확인하십시오. 이 장은 단가를 쓰지 않았습니다.</p>
+<p><strong>참고</strong> 요청 단위 비용 추적(Beta)은 <code>system.ai_gateway.cost</code>로 Unity Gateway를 거친 요청별 지출을 분석합니다. Databricks 호스팅 모델 요금과 외부 모델의 추정 지출을 포함하며, 사용량 레코드·트레이스와 조인해 모델·사용자·코딩 에이전트 세션별 지출을 볼 수 있습니다.</p>
+<p><strong>주의</strong> What's coming 공지에 따르면 2027-01-05 이후 Unity Gateway 트레이스 쓰기(trace writes)가 과금됩니다. 기능 유형 <code>UNIFIED_TRACING</code>의 Unity Gateway 사용량으로, 추론 테이블과 같은 SKU로 청구됩니다. 모델 서비스 호출, MCP 호출, OTLP로 수집한 스팬, 피드백 트레이스가 대상이며, 그 이전의 쓰기는 소급 과금되지 않습니다.</p>
+<p><strong>참고</strong> 통합 트레이스(unified traces)는 가드레일 평가와 평가기 호출을 보여 줍니다(Beta). 어느 가드레일이 요청을 차단하거나 바꿨는지 찾고, 평가기 지연 시간을 재고, Log 모드 판정과 실제 집행 결과를 비교할 수 있습니다.</p>
 </blockquote>
 <h2 id="가드레일과-서비스-정책-service-policies-beta">가드레일과 서비스 정책 (Service policies, Beta)<a class="headerlink" href="#가드레일과-서비스-정책-service-policies-beta" title="Permanent link">&para;</a></h2>
 <blockquote>
@@ -6064,7 +6092,7 @@
 </tr>
 <tr>
 <td>외부 정책</td>
-<td>Enforce 모드에서 벤더 엔드포인트에 닿지 않거나 쓸 수 없는 응답이 와도 DENY. 벤더 장애 시 통과시키도록 설정할 수 없음. 호출자의 인증된 신원은 보내지 않지만, 호출자가 붙인 요청 태그(request tags)는 Log 모드에서도 보냄. 스트리밍 평가에서는 출력 단계가 응답 하나당 벤더를 여러 번 호출할 수 있음</td>
+<td>Enforce 모드에서 벤더 엔드포인트에 닿지 않거나 쓸 수 없는 응답이 와도 DENY. 벤더 장애 시 통과시키도록 설정할 수 없음. 호출자의 인증된 신원은 보내지 않지만, 호출자가 붙인 요청 태그(request tags)는 Log 모드에서도 보냄. 스트리밍 평가에서는 출력 단계가 응답 하나당 벤더를 여러 번 호출할 수 있음. 벤더 대기 시간(Timeout in seconds)은 0.001~10초, 기본 5초이며 시간 안에 답이 없으면 평가가 실패해 Enforce 모드 정책은 호출을 거부. Provider configuration JSON은 정책 평가 시 요청의 <code>config</code> 필드로 벤더에 전달됨</td>
 </tr>
 </tbody>
 </table>
@@ -6116,7 +6144,7 @@
 <tr>
 <td>사용량 추적</td>
 <td>"Enable usage tracking" 선택</td>
-<td>Unity Catalog 필요. <code>system.serving.endpoint_usage</code>, <code>system.serving.served_entities</code> 공유. 계정 관리자만 조회. 토큰 수가 없으면 (<code>text_length</code>+1)/4로 추정</td>
+<td>Unity Catalog 필요. <code>system.serving.endpoint_usage</code>, <code>system.serving.served_entities</code> 공유. 기본적으로 계정 관리자만 조회. 토큰 수가 없으면 (<code>text_length</code>+1)/4로 추정</td>
 </tr>
 <tr>
 <td>페이로드 로깅</td>
@@ -6214,6 +6242,13 @@
 <li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/november#service-policies-protect-embedding-inputs-beta">Service policies protect embedding inputs (Beta)</a></li>
 <li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/november#budgets-now-support-daily-thresholds-in-addition-to-monthly-thresholds">Budgets now support daily thresholds in addition to monthly thresholds</a></li>
 <li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/november#analyze-agent-usage-and-find-wasted-tokens-with-unity-gateway-insights-beta">Analyze agent usage and find wasted tokens with Unity Gateway Insights (Beta)</a></li>
+<li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/december#usage-tracking-adds-identity-budget-trace-and-session-fields-public-preview">Usage tracking adds identity, budget, trace, and session fields (Public Preview)</a></li>
+<li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/december#near-real-time-unity-gateway-usage-tracking">Near real-time Unity Gateway usage tracking</a></li>
+<li><a href="https://docs.databricks.com/aws/en/release-notes/unity-gateway#ai-functions-usage-tracking">AI Functions usage tracking</a></li>
+<li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/december#request-level-cost-tracking-beta">Request-level cost tracking (Beta)</a></li>
+<li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/december#suspend-and-resume-unity-gateway-services">Suspend and resume Unity Gateway services</a></li>
+<li><a href="https://docs.databricks.com/aws/en/release-notes/unity-gateway#inspect-service-policy-decisions-in-unified-traces-beta">Inspect service policy decisions in unified traces (Beta)</a></li>
+<li><a href="https://docs.databricks.com/aws/en/release-notes/whats-coming#upcoming-charges-for-unity-gateway-trace-writes">Upcoming charges for Unity Gateway trace writes (What's coming)</a></li>
 </ul>
 
 

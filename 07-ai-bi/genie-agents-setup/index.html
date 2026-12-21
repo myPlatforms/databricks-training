@@ -5659,7 +5659,7 @@
 
 <h1 id="genie-agents-만들기">Genie Agents 만들기<a class="headerlink" href="#genie-agents-만들기" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 200</p>
+<p>기준일: 2026-12-21 · 근거: 공식 문서 · 수준: 200</p>
 </blockquote>
 <h2 id="한눈에-보기">한눈에 보기<a class="headerlink" href="#한눈에-보기" title="Permanent link">&para;</a></h2>
 <p><strong>Genie Agents</strong> 는 데이터 분석가가 설정하는 도메인별 자연어 대화 인터페이스입니다. 사용자가 질문하면 Genie가 관련 데이터 소스를 찾고, 읽기 전용 SQL을 만들어 SQL 웨어하우스에서 실행하고, 쿼리와 결과 표, 시각화를 돌려줍니다. 문서는 Genie Agents가 이전에 <strong>Genie Spaces</strong> 라고 불렸다고 명시합니다.</p>
@@ -5787,13 +5787,14 @@
 <li>오른쪽 위 <strong>New</strong> 를 누릅니다.</li>
 <li>데이터 소스를 고르고 <strong>Create</strong> 를 누릅니다.</li>
 </ol>
-<p>Genie Code가 자동으로 실행되어 테이블 설명과 예제 쿼리를 제안합니다. 제안은 하나씩 수락하거나 거절할 수 있습니다. 공식 문서는 공유하기 전에 예제 SQL, 인스트럭션, 지식 저장소를 추가하라고 권장합니다. Genie Code 자체의 사용법은 <a href="../../11-developer-tools/genie-code/">11장 Genie Code</a>에서 다룹니다.</p>
+<p>Genie Code가 자동으로 실행되어 테이블 설명과 예제 쿼리를 제안합니다. 제안은 하나씩 수락하거나 거절할 수 있습니다. 공식 문서는 공유하기 전에 예제 SQL, 인스트럭션, 지식 저장소를 추가하라고 권장합니다. 2026-12-18 AI/BI 릴리즈 노트에 따르면 <strong>Agent Overview</strong> 가 작성자에게 공유 준비까지 남은 일을 보여 주고 벤치마크 실행 같은 다음 단계를 권장합니다. Genie Code 자체의 사용법은 <a href="../../11-developer-tools/genie-code/">11장 Genie Code</a>에서 다룹니다.</p>
 <h3 id="데이터-소스-추가와-제거">데이터 소스 추가와 제거<a class="headerlink" href="#데이터-소스-추가와-제거" title="Permanent link">&para;</a></h3>
 <ul>
 <li><strong>Configure &gt; Data</strong> 로 이동해 <strong>Add</strong> 로 테이블을 추가합니다. 휴지통 아이콘으로 제거합니다.</li>
 <li>객체 이름을 누르면 <strong>Overview</strong>(열과 타입)와 <strong>Sample data</strong> 탭을 볼 수 있습니다.</li>
 <li>에이전트는 <strong>자신에게 붙은 데이터 소스만</strong> 조회합니다. 2026-09-17 릴리즈 노트는 이 동작을 명시합니다.</li>
-<li>사용자가 에이전트에 붙은 볼륨이나 MCP 연결 중 일부에만 접근할 수 있으면, 에이전트는 그 사용자가 접근할 수 있는 소스만으로 답합니다. 일부 소스에 권한이 없다는 이유로 사용이 막히지 않습니다(AI/BI 릴리즈 노트 2026-11-05).</li>
+<li>사용자는 에이전트에 붙은 <strong>모든 테이블과 뷰에 <code>SELECT</code></strong> 가 있어야 에이전트를 쓸 수 있습니다. 붙은 테이블이나 뷰 하나라도 <code>SELECT</code>가 없으면 에이전트에 메시지를 보낼 수 없습니다(2026-12-17·12-18 갱신 문서). 테이블 안에서 보이는 범위를 제한하려면 행 필터와 열 마스크를 씁니다.</li>
+<li>볼륨, MCP 연결, 서브에이전트는 다르게 동작합니다. 사용자가 그중 일부에만 접근할 수 있으면, 에이전트는 그 사용자가 접근할 수 있는 소스만으로 답합니다.</li>
 <li><strong>Configure</strong> 설정에 커넥터를 추가하는 전용 섹션이 있습니다(Beta, AI/BI 릴리즈 노트 2026-11-12).</li>
 <li>2026-08-27 릴리즈 노트에 따르면 UC의 스칼라 함수와 테이블 반환 함수를 에이전트 도구로 붙일 수 있습니다.</li>
 <li>2026-08-27 릴리즈 노트에 따르면 UC 테이블을 Genie에서 직접 열 수 있습니다. 채팅, Discover, Ask Genie 진입점을 제공합니다.</li>
@@ -5998,6 +5999,7 @@
 <li><a href="https://docs.databricks.com/aws/en/ai-bi/release-notes/2026#genie-agents-can-now-use-other-genie-agents-as-subagents-beta">Genie Agents can now use other Genie Agents as subagents (Beta) (AI/BI 릴리즈 노트)</a></li>
 <li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/december#choose-models-and-reasoning-effort-across-genie">Choose models and reasoning effort across Genie (릴리즈 노트, 2026년 12월)</a></li>
 <li><a href="https://docs.databricks.com/aws/en/release-notes/whats-coming#upcoming-change-for-genie-model-selection">Upcoming change for Genie model selection (What's coming)</a></li>
+<li><a href="https://docs.databricks.com/aws/en/ai-bi/release-notes/2026#agent-overview-for-genie-agents">Agent Overview for Genie Agents (AI/BI 릴리즈 노트, 2026년 12월)</a></li>
 </ul>
 
 

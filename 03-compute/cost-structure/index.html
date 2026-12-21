@@ -5481,7 +5481,7 @@
 
 <h1 id="비용-구조-비교">비용 구조 비교<a class="headerlink" href="#비용-구조-비교" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 300</p>
+<p>기준일: 2026-12-21 · 근거: 공식 문서 · 수준: 300</p>
 </blockquote>
 <p>이 페이지는 컴퓨트 유형별로 비용이 어떤 구성 요소로 나뉘어 청구되는지, 그리고 그 사용량을 <code>system.billing.usage</code> 로 어떻게 조회하는지를 다룹니다. 단가 숫자는 다루지 않습니다. 단가는 리전, 플랜, 계약에 따라 달라지므로 <a href="https://www.databricks.com/product/pricing">Databricks 공식 가격 페이지</a>에서 확인하십시오. 이 페이지의 목적은 "같은 워크로드라도 어떤 항목이 청구되는가"를 이해하고, 청구 데이터를 직접 집계하는 것입니다. 계정 단위의 예산·태그·알림 운영은 <a href="../../12-security-operations/cost-management/">비용 관리</a>에서, 청구 개념의 기초는 <a href="../../01-platform-overview/billing-basics/">청구 기초</a>에서 다룹니다.</p>
 <h2 id="1-왜-필요한가">1. 왜 필요한가<a class="headerlink" href="#1-왜-필요한가" title="Permanent link">&para;</a></h2>
@@ -5635,7 +5635,7 @@
 </tr>
 <tr>
 <td><code>identity_metadata</code></td>
-<td><code>run_as</code>, <code>owned_by</code>(SQL 웨어하우스 전용), <code>created_by</code>(Apps·에이전트) 등 책임 주체</td>
+<td><code>run_as</code>, <code>owned_by</code>(SQL 웨어하우스와 클래식 범용 컴퓨트 사용량), <code>created_by</code>(Apps·에이전트) 등 책임 주체</td>
 </tr>
 <tr>
 <td><code>custom_tags</code></td>
@@ -5714,6 +5714,7 @@
 <a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">  </span><span class="k">AND</span><span class="w"> </span><span class="k">usage</span><span class="p">.</span><span class="n">usage_date</span><span class="w"> </span><span class="k">BETWEEN</span><span class="w"> </span><span class="ss">"2025-05-01"</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="ss">"2025-05-31"</span>
 </code></pre></div>
 <blockquote>
+<p><strong>참고</strong> 사용 관리 문서는 가격을 조인하지 않고 add-on 요금을 포함한 사전 계산 비용을 조회하려면 비용 시스템 테이블(Beta)을 쓰라고 안내합니다. 실제 add-on 요금도 이 테이블로 조회합니다.</p>
 <p><strong>주의</strong> 서버리스 모니터링 문서의 알림 쿼리는 <code>list_prices.pricing.default</code> 를, 사용 관리 문서의 위 예제는 <code>pricing.effective_list.default</code> 를 씁니다. 프로모션 가격이 있으면 두 값이 다를 수 있으므로, <code>list_prices</code> 레퍼런스의 정의대로 비용 계산에는 <code>effective_list</code> 를 쓰는 편이 안전합니다. 서버리스 모니터링 문서는 <code>cloud</code> 열도 조인 키로 사용합니다.</p>
 </blockquote>
 <h3 id="35-태그로-귀속하기">3.5 태그로 귀속하기<a class="headerlink" href="#35-태그로-귀속하기" title="Permanent link">&para;</a></h3>

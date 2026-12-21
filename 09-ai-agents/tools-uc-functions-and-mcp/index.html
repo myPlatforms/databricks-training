@@ -5437,7 +5437,7 @@
 
 <h1 id="도구-uc-함수와-mcp-서버">도구: UC 함수와 MCP 서버<a class="headerlink" href="#도구-uc-함수와-mcp-서버" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>기준일: 2026-11-17 · 근거: 공식 문서 · 수준: 300</p>
+<p>기준일: 2026-12-21 · 근거: 공식 문서 · 수준: 300</p>
 </blockquote>
 <h2 id="왜-필요한가">왜 필요한가<a class="headerlink" href="#왜-필요한가" title="Permanent link">&para;</a></h2>
 <p>에이전트가 답만 하면 쓸모가 제한됩니다. 실제 업무는 데이터를 조회하고, 계산하고, 외부 시스템에 요청하고, 때로는 결과를 기록하는 일이기 때문입니다. 도구(Tool)는 이 실행 능력을 에이전트에 붙이는 단위입니다.</p>
@@ -5515,7 +5515,7 @@
 </tbody>
 </table>
 <p>Unity Gateway 자체는 generally available입니다. Beta인 것은 위 세 MCP입니다.</p>
-<p>외부 서비스 MCP(<code>system.ai.slack</code>, <code>system.ai.github</code>, <code>system.ai.atlassian</code>, <code>system.ai.asana</code>, <code>system.ai.google_drive</code>, <code>system.ai.google_calendar</code>, <code>system.ai.gmail</code>, <code>system.ai.microsoft_365</code>)는 페이지에 상태 라벨이 없습니다. GitHub는 기본으로 공개 저장소만 읽고, 비공개 저장소나 쓰기 작업에는 GitHub 커넥터 앱 설치가 필요하다고 문서가 설명합니다.</p>
+<p>외부 서비스 MCP(<code>system.ai.slack</code>, <code>system.ai.github</code>, <code>system.ai.atlassian</code>, <code>system.ai.asana</code>, <code>system.ai.google_drive</code>, <code>system.ai.google_calendar</code>, <code>system.ai.gmail</code>, <code>system.ai.microsoft_365</code>, <code>system.ai.powerbi</code>, <code>system.ai.tableau</code>)는 페이지에 상태 라벨이 없습니다. GitHub는 기본으로 공개 저장소만 읽고, 비공개 저장소나 쓰기 작업에는 GitHub 커넥터 앱 설치가 필요하다고 문서가 설명합니다.</p>
 <p>워크스페이스 MCP 엔드포인트는 Public Preview이며, 워크스페이스 관리자가 Previews 페이지에서 <strong>Managed MCP Servers</strong> 를 켜야 합니다.</p>
 <table>
 <thead>
@@ -5528,7 +5528,7 @@
 <tbody>
 <tr>
 <td>Genie Agent</td>
-<td><code>https://&lt;workspace-hostname&gt;/api/2.0/mcp/genie/{genie_space_id}</code></td>
+<td><code>https://&lt;workspace-hostname&gt;/api/2.0/mcp/genie/{genie_agent_id}</code></td>
 <td><code>genie</code></td>
 </tr>
 <tr>
@@ -5563,6 +5563,7 @@
 <li>필요하면 <strong>Login</strong> 으로 제공자 계정에 로그인하고, 노출할 도구를 고릅니다.</li>
 <li><strong>Create MCP Service</strong> 를 클릭합니다.</li>
 </ol>
+<p>외부 MCP 서버는 Streamable HTTP를 지원해야 합니다. HTTP with server-sent events(SSE) 전송이나 stdio만 지원하는 서버는 동작하지 않습니다. 연결의 클라이언트 시크릿 같은 비밀 값은 Unity Catalog 시크릿 참조로 넣을 수 있습니다.</p>
 <p>등록하려면 다음 권한이 필요합니다. 문서는 등록에 <strong>Workspace access</strong> 엔타이틀먼트가 필요하며 <strong>Consumer access</strong> 사용자는 등록할 수 없다고 명시합니다.</p>
 <table>
 <thead>

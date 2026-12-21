@@ -5481,7 +5481,7 @@
 
 <h1 id="스트리밍-테이블과-구체화된-뷰">스트리밍 테이블과 구체화된 뷰<a class="headerlink" href="#스트리밍-테이블과-구체화된-뷰" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 200</p>
+<p>기준일: 2026-12-21 · 근거: 공식 문서 · 수준: 200</p>
 </blockquote>
 <h2 id="한눈에-보기">한눈에 보기<a class="headerlink" href="#한눈에-보기" title="Permanent link">&para;</a></h2>
 <p>Lakeflow 파이프라인(Lakeflow pipelines)은 <strong>무엇을 만들지</strong> 만 선언하면 실행 순서, 증분 처리, 의존성을 엔진이 관리하는 방식입니다. 공식 문서는 이 제품을 "Spark Declarative Pipelines on Lakeflow"라는 제목으로 소개하며, 본문에서는 Lakeflow 파이프라인이 Apache Spark Declarative Pipelines와 호환된다고 설명합니다. 이전 이름인 Delta Live Tables(DLT)는 공식 문서가 별도 페이지로 설명하는 구 명칭입니다. 이 페이지는 파이프라인의 세 가지 핵심 개념인 <strong>흐름(flow)</strong>, <strong>스트리밍 테이블(streaming table)</strong>, <strong>구체화된 뷰(materialized view)</strong> 를 다룹니다.</p>
@@ -5548,6 +5548,11 @@
 <td>상세는 <a href="../pipelines-expectations-and-cdc/">Expectations와 AUTO CDC</a> 참고</td>
 </tr>
 <tr>
+<td>MERGE flow</td>
+<td>스트리밍 원천을 사용자가 쓴 병합 조건과 WHEN 절로 스트리밍 테이블에 병합. 대상은 스트리밍 테이블만 가능하고 원천은 스트리밍 원천이어야 함. 한 스트리밍 테이블에 여러 MERGE 흐름 가능하며, MERGE 흐름의 대상 테이블은 다른 MERGE 흐름만 대상으로 삼을 수 있음</td>
+<td>문서에 상태 라벨 없음</td>
+</tr>
+<tr>
 <td>Update flow</td>
 <td>전역 비워터마크 스트리밍 집계를 싱크로 출력. 각 배치에서 바뀐 레코드만 출력</td>
 <td><strong>Public Preview</strong>. Python에서만 사용 가능</td>
@@ -5593,6 +5598,7 @@
 <ul>
 <li>컬럼 목록(<code>table_specification</code>): 컬럼 이름과 타입, <code>COMMENT</code>, <code>GENERATED ALWAYS AS (expr)</code></li>
 <li>테이블 절: <code>PARTITIONED BY</code>, <code>CLUSTER BY</code>, <code>TBLPROPERTIES</code>, <code>LOCATION</code>(Hive 메타스토어에 게시할 때만 사용. Unity Catalog에서는 위치가 자동으로 관리됨)</li>
+<li>테이블 형식: <code>USING DELTA</code> 또는 <code>USING ICEBERG</code>. 생략하면 새 테이블은 <code>DELTA</code>이며, 만든 뒤에는 형식을 바꿀 수 없습니다. <code>ICEBERG</code>(Beta)는 Unity Catalog 관리형 Iceberg 테이블을 만들며, <code>PARTITIONED BY</code>를 지원하지 않으므로 <code>CLUSTER BY</code>를 씁니다.</li>
 <li>원천: <code>AS query</code>. 문서는 "This query must be a streaming query."라고 명시</li>
 </ul>
 <h3 id="스트리밍-테이블-python">스트리밍 테이블 (Python)<a class="headerlink" href="#스트리밍-테이블-python" title="Permanent link">&para;</a></h3>

@@ -1290,10 +1290,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#lakehouse-real-time-beta" class="md-nav__link">
+  <a href="#lakehouse-real-time-public-preview" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Lakehouse Real-Time (Beta)
+        Lakehouse Real-Time (Public Preview)
       
     </span>
   </a>
@@ -5330,10 +5330,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#lakehouse-real-time-beta" class="md-nav__link">
+  <a href="#lakehouse-real-time-public-preview" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Lakehouse Real-Time (Beta)
+        Lakehouse Real-Time (Public Preview)
       
     </span>
   </a>
@@ -5515,7 +5515,7 @@
 
 <h1 id="sql-웨어하우스">SQL 웨어하우스<a class="headerlink" href="#sql-웨어하우스" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 200</p>
+<p>기준일: 2026-12-21 · 근거: 공식 문서 · 수준: 200</p>
 </blockquote>
 <p>SQL 웨어하우스(SQL warehouse)는 SQL 쿼리, 대시보드, BI 도구 연결을 위해 쓰는 컴퓨트입니다. 유형은 서버리스(Serverless), Pro, Classic 세 가지이고, 크기(T-shirt size)와 클러스터 수 범위를 정해 씁니다. 이 페이지는 세 유형의 차이, 크기와 클러스터 개념, 자동 확장과 자동 중지, 큐 동작, 설정 방법을 다룹니다. 서버리스 노트북과 Job의 컴퓨트는 <a href="../serverless-compute/">서버리스 컴퓨트</a> 페이지에서 다룹니다.</p>
 <h2 id="1-왜-필요한가">1. 왜 필요한가<a class="headerlink" href="#1-왜-필요한가" title="Permanent link">&para;</a></h2>
@@ -5587,9 +5587,9 @@
 </blockquote>
 <p>문서 표에서 Classic 행의 Predictive IO 칸에는 렌더링 오류가 있어 본문 설명을 기준으로 적었습니다.</p>
 <p>서버리스 유형은 같은 크기 이름을 쓰지만 노드 수를 문서에 명시하지 않습니다. 문서는 서버리스 크기가 일부 경우 Pro·Classic과 다른 인스턴스 유형을 쓸 수 있다고 설명합니다.</p>
-<h4 id="lakehouse-real-time-beta">Lakehouse Real-Time (Beta)<a class="headerlink" href="#lakehouse-real-time-beta" title="Permanent link">&para;</a></h4>
-<p>문서는 Lakehouse Real-Time(Lakehouse//RT)을 저지연·고동시성 워크로드용 서버리스 웨어하우스 유형으로 소개하며 상태는 <strong>Beta</strong> 입니다. 지원하는 쿼리는 <code>SELECT</code>뿐입니다. Databricks 블로그는 Lakehouse//RT가 선택한 크기와 관계없이 노드 한 개 단위로도 용량을 늘릴 수 있다고 설명합니다. 운영 쿼리에 쓰기 전에 Beta 상태를 확인하십시오.</p>
-<p>문서는 셀프서비스로 켤 수 없다고 안내합니다("Reach out to your Databricks account team to enable this feature in your account."). 담당 어카운트팀이 계정에서 켜면 워크스페이스 관리자가 <strong>Previews</strong> 에서 Lakehouse RT를 켜고, 그 뒤 Real-Time 웨어하우스 유형이 보입니다. 서버리스 컴퓨트를 지원하는 리전이어야 합니다.</p>
+<h4 id="lakehouse-real-time-public-preview">Lakehouse Real-Time (Public Preview)<a class="headerlink" href="#lakehouse-real-time-public-preview" title="Permanent link">&para;</a></h4>
+<p>문서는 Lakehouse Real-Time(Lakehouse//RT)을 저지연·고동시성 워크로드용 서버리스 웨어하우스 유형으로 소개하며 상태는 <strong>Public Preview</strong> 입니다(2026-12-16 릴리즈 노트, 이전 Beta). 지원하는 쿼리는 ANSI 모드의 읽기 쿼리뿐입니다. Databricks 블로그는 Lakehouse//RT가 선택한 크기와 관계없이 노드 한 개 단위로도 용량을 늘릴 수 있다고 설명합니다. 운영 쿼리에 쓰기 전에 Public Preview 상태를 확인하십시오.</p>
+<p>워크스페이스 관리자가 <strong>Previews</strong> 페이지의 Lakehouse RT 토글로 접근을 제어합니다("Workspace admins can control access to this feature from the workspace Previews page using the Lakehouse RT toggle."). 토글을 켜면 Real-Time 웨어하우스 유형이 보입니다. 서버리스 컴퓨트를 지원하는 리전이어야 합니다.</p>
 <p>문서의 제한 사항 절이 밝힌 미지원 항목은 다음과 같습니다.</p>
 <table>
 <thead>
@@ -5630,6 +5630,7 @@
 </tbody>
 </table>
 <blockquote>
+<p><strong>참고</strong> Databricks 블로그(2026-12-14)는 Lakehouse//RT에 Unity Catalog ABAC 정책(행 필터·열 마스크) 적용, 공간 SQL·공간 조인·H3 함수 실행, 메트릭 뷰·구체화 뷰·스트리밍 테이블·SQL UDF·VARIANT 지원, 쿼리 결과 캐시가 추가되었다고 소개합니다. 위 미지원 항목 표는 공식 문서 제한 사항 절 기준이므로, 블로그와 겹치는 항목은 최신 문서에서 다시 확인하십시오.</p>
 <p><strong>참고</strong> 문서는 조인·무거운 집계에 대해 "Pre-aggregate with materialized views instead of joining large tables at query time."이라고 권장합니다. 구체화 뷰는 지원 테이블 유형이므로 결과를 미리 계산해 두고 Lakehouse//RT로 조회하는 구성이 맞습니다.</p>
 </blockquote>
 <h3 id="22-크기-cluster-size">2.2 크기 (Cluster size)<a class="headerlink" href="#22-크기-cluster-size" title="Permanent link">&para;</a></h3>
@@ -5759,7 +5760,7 @@
 <tbody>
 <tr>
 <td><code>auto_stop_mins</code></td>
-<td>유휴 상태가 이 분 수를 넘으면 자동 중지. 기본값 120. 0이면 비활성화, 아니면 10 이상</td>
+<td>유휴 상태가 이 분 수를 넘으면 자동 중지. 기본값 120. 0이면 비활성화. 그 밖의 값은 서버리스 웨어하우스는 1분 이상, Classic·Pro 웨어하우스는 10분 이상</td>
 </tr>
 </tbody>
 </table>
@@ -5784,7 +5785,7 @@
 <tbody>
 <tr>
 <td><code>name</code></td>
-<td>웨어하우스 이름. 조직 내 고유해야 하며 100자 미만</td>
+<td>웨어하우스 이름. 조직 내 고유해야 하며 1~100자</td>
 </tr>
 <tr>
 <td><code>cluster_size</code></td>
@@ -5792,7 +5793,7 @@
 </tr>
 <tr>
 <td><code>warehouse_type</code></td>
-<td><code>CLASSIC</code> 또는 <code>PRO</code>. 서버리스는 <code>PRO</code>에 <code>enable_serverless_compute</code>를 <code>true</code>로 설정</td>
+<td><code>PRO</code>, <code>CLASSIC</code>, <code>REALTIME</code>(Beta) 중 하나. 서버리스는 <code>PRO</code> 또는 <code>REALTIME</code>에 <code>enable_serverless_compute</code>를 <code>true</code>로 설정. <code>REALTIME</code>은 서버리스 컴퓨트와 Photon이 필요</td>
 </tr>
 <tr>
 <td><code>enable_serverless_compute</code></td>
@@ -5905,6 +5906,8 @@
 <li><a href="https://docs.databricks.com/aws/en/compute/sql-warehouse/warehouse-behavior#statement-timeout">SQL warehouse behavior — Statement timeout (AWS)</a></li>
 <li><a href="https://docs.databricks.com/aws/en/compute/sql-warehouse/real-time">Lakehouse Real-Time (AWS)</a></li>
 <li><a href="https://www.databricks.com/blog/lakehousert-scale-real-time-analytics-not-your-bill">Lakehouse//RT: scale real-time analytics, not your bill (Databricks 블로그)</a></li>
+<li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/december#lakehouse-real-time-public-preview">Lakehouse Real-Time (Public Preview) (릴리즈 노트, 2026년 12월)</a></li>
+<li><a href="https://www.databricks.com/blog/real-time-speed-real-world-results-whats-new-lakehousert">Real-time speed, real-world results: What's new in Lakehouse//RT (Databricks 블로그)</a></li>
 </ul>
 
 

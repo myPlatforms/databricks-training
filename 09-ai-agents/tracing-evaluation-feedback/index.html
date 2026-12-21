@@ -3594,6 +3594,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="6. 프로덕션 모니터링 (Beta)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#실행-간격과-sql-웨어하우스-비용" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        실행 간격과 SQL 웨어하우스 비용
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
       </ul>
@@ -5336,6 +5353,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="6. 프로덕션 모니터링 (Beta)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#실행-간격과-sql-웨어하우스-비용" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        실행 간격과 SQL 웨어하우스 비용
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
       </ul>
@@ -5403,7 +5437,7 @@
 
 <h1 id="트레이싱평가피드백">트레이싱·평가·피드백<a class="headerlink" href="#트레이싱평가피드백" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 200</p>
+<p>기준일: 2026-12-21 · 근거: 공식 문서 · 수준: 200</p>
 </blockquote>
 <h2 id="왜-필요한가">왜 필요한가<a class="headerlink" href="#왜-필요한가" title="Permanent link">&para;</a></h2>
 <p>에이전트는 같은 질문에도 실행 경로가 달라질 수 있습니다. 어떤 도구를 몇 번 불렀는지, 어떤 검색 결과를 받았는지, 최종 답이 맞았는지를 사람이 매번 확인할 수는 없습니다. 에이전트를 배포하고 나서 "품질이 떨어졌는지"조차 알기 어렵습니다.</p>
@@ -5479,7 +5513,7 @@
 <h3 id="2-트레이스-저장-위치">2. 트레이스 저장 위치<a class="headerlink" href="#2-트레이스-저장-위치" title="Permanent link">&para;</a></h3>
 <p>트레이스는 MLflow 실험(Experiment)에 연결되어 저장됩니다. UI에서는 <strong>Experiments</strong> 에서 실험을 찾고 <strong>Traces</strong> 탭을 엽니다.</p>
 <p>문서는 저장소 옵션으로 Unity Catalog를 설명합니다. 트레이스를 Unity Catalog의 Delta 테이블로 저장하며, 스키마와 테이블 단위의 접근 제어가 적용되고 SQL로 직접 조회할 수 있다고 적혀 있습니다. 문서는 이것이 기본값인지는 명시하지 않습니다. Unity Catalog 저장소에는 실험당 제한이 없다고 설명합니다. Databricks 블로그(2026-11-03)에 따르면 Claude Platform의 OpenTelemetry 내보내기는 Public Beta이며 Databricks MLflow를 네이티브 내보내기 대상으로 지원하고, 수신한 스팬은 Zerobus Ingest로 받아 MLflow 실험에 연결된 Unity Catalog 테이블에 저장됩니다. 같은 블로그는 반복되는 품질·운영 문제를 Genie Code로 찾는 MLflow Issues를 Beta로 소개합니다.</p>
-<p><strong>Managed warehouse for MLflow</strong> (Beta)를 쓰면 Unity Catalog에 저장된 트레이스를 SQL 웨어하우스를 고르지 않고 MLflow UI에서 볼 수 있습니다. 워크스페이스가 지원하면 MLflow가 워크스페이스에 만드는 SQL 웨어하우스에서, 그렇지 않으면 서버리스 컴퓨트에서 트레이스 쿼리를 실행합니다. 워크스페이스 관리자가 Previews 페이지에서 활성화합니다.</p>
+<p><strong>Managed warehouse for MLflow</strong> (Public Preview, 2026-12-14 릴리즈 노트)를 쓰면 Unity Catalog에 저장된 트레이스를 SQL 웨어하우스를 고르지 않고 MLflow UI에서 볼 수 있습니다. 워크스페이스가 지원하면 MLflow가 워크스페이스에 만드는 SQL 웨어하우스에서, 그렇지 않으면 서버리스 컴퓨트에서 트레이스 쿼리를 실행합니다. 워크스페이스 관리자가 Previews 페이지에서 활성화합니다.</p>
 <blockquote>
 <p><strong>참고</strong> 이 기능은 UI에서 트레이스를 조회하는 경우에 관한 것입니다. 프로덕션 모니터링에 필요한 SQL 웨어하우스 ID 설정(6절)이 이 기능으로 대체되는지는 원문에 명시가 없습니다.</p>
 </blockquote>
@@ -5527,9 +5561,9 @@
 <td>도메인 전문가가 좋은 응답의 기준을 정하고 LLM 판정기를 맞춤</td>
 </tr>
 <tr>
-<td>리뷰 큐</td>
-<td>Review queues</td>
-<td>Beta</td>
+<td>리뷰 (구 리뷰 큐)</td>
+<td>Reviews (구 review queues)</td>
+<td>문서에 명시 없음 (이전 표기 Beta)</td>
 <td>트레이스와 데이터셋 레코드를 리뷰어에게 한 건씩 배정</td>
 </tr>
 <tr>
@@ -5540,7 +5574,7 @@
 </tr>
 </tbody>
 </table>
-<p>리뷰 앱은 두 방식으로 씁니다. Chat UI로 에이전트를 테스트하는 방식과, 전문가가 기존 트레이스에 라벨을 붙이는 방식입니다. 문서는 신규 사람 검토 워크플로에는 리뷰 큐를 권장합니다.</p>
+<p>리뷰 앱은 두 방식으로 씁니다. Chat UI로 에이전트를 테스트하는 방식과, 전문가가 기존 트레이스에 라벨을 붙이는 방식입니다. 문서는 신규 사람 검토 워크플로에는 <strong>Reviews</strong> (구 review queues)를 권장합니다.</p>
 <p>사용자별 역할은 문서에 다음처럼 나옵니다. 개발자는 개발 중에 트레이스에 품질 메모를 달고 회귀 테스트 예시를 표시합니다. 도메인 전문가는 리뷰 앱에서 라벨을 답니다. 배포된 앱의 최종 사용자도 피드백을 줄 수 있으며, 이는 문제 질의를 찾고 성공한 상호작용을 보존하는 데 쓰입니다.</p>
 <h3 id="6-프로덕션-모니터링-beta">6. 프로덕션 모니터링 (Beta)<a class="headerlink" href="#6-프로덕션-모니터링-beta" title="Permanent link">&para;</a></h3>
 <p>운영 트래픽에 스코어러를 백그라운드로 돌리는 기능입니다. 상태는 Beta입니다. 문서 예시는 다음과 같습니다.</p>
@@ -5567,7 +5601,22 @@
 <a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>    <span class="n">experiment_id</span><span class="o">=</span><span class="s2">"&lt;EXPERIMENT_ID&gt;"</span>  <span class="c1"># Optional, uses active experiment if not specified</span>
 <a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="p">)</span>
 </code></pre></div>
-<p>결과는 스케줄 후 15~20분 뒤 실험의 Traces 탭에 평가 결과(assessment)로 나타나고, 품질 추세는 모니터링 대시보드에서 봅니다.</p>
+<p>결과는 기본 실행 간격 기준으로 스케줄 후 15~20분 뒤 실험의 Traces 탭에 평가 결과(assessment)로 나타나고, 품질 추세는 모니터링 대시보드에서 봅니다.</p>
+<h4 id="실행-간격과-sql-웨어하우스-비용">실행 간격과 SQL 웨어하우스 비용<a class="headerlink" href="#실행-간격과-sql-웨어하우스-비용" title="Permanent link">&para;</a></h4>
+<p>기본적으로 각 실험의 온라인 평가 작업은 15분마다 새 트레이스를 확인하고, 새 트레이스가 없어도 확인할 때마다 SQL 웨어하우스 컴퓨트를 씁니다. 스코어러 샘플링 비율은 트레이스 확인 뒤에 적용되므로, 샘플링 비율을 낮춰도 이 조회 빈도는 줄지 않습니다. 여러 실험이 웨어하우스 하나를 공유하면 작업이 서로 다른 시각에 실행될 수 있고, 조회 간격이 웨어하우스 자동 중지(auto-stop) 간격보다 짧게 유지되면 웨어하우스가 하루 종일 컴퓨트 요금을 낼 수 있습니다.</p>
+<p><code>databricks-agents</code> 1.11.0 이상에서는 <code>set_monitoring_configuration()</code>으로 간격을 바꿉니다. <code>frequency_minutes</code>는 1~60 사이의 정수(분)입니다. 간격이 짧을수록 평가 결과가 빨리 나오지만 비용이 늘어납니다. 실험에 등록된 스코어러가 없으면 모니터링 작업이 없어 <code>set_monitoring_configuration()</code>이 실패하므로, 간격을 바꾸기 전에 스코어러를 먼저 등록합니다. 문서 예시는 다음과 같습니다.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">databricks.agents.scorers</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_monitoring_configuration</span><span class="p">,</span> <span class="n">set_monitoring_configuration</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="c1"># Run the monitoring job every 5 minutes. Pass experiment_id=None to use the active experiment.</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="n">set_monitoring_configuration</span><span class="p">(</span><span class="n">experiment_id</span><span class="o">=</span><span class="s2">"&lt;EXPERIMENT_ID&gt;"</span><span class="p">,</span> <span class="n">frequency_minutes</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="c1"># Check the current interval. frequency_minutes is None if no scorer is registered.</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="n">config</span> <span class="o">=</span> <span class="n">get_monitoring_configuration</span><span class="p">(</span><span class="n">experiment_id</span><span class="o">=</span><span class="s2">"&lt;EXPERIMENT_ID&gt;"</span><span class="p">)</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="nb">print</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">frequency_minutes</span><span class="p">)</span>  <span class="c1"># 5</span>
+</code></pre></div>
+<blockquote>
+<p><strong>주의</strong> 간격은 최선 노력(best-effort)입니다. 이전 실행이 끝나지 않았으면 다음 실행은 그것을 기다리므로 평가 결과가 <code>frequency_minutes</code>보다 늦게 나타날 수 있습니다. 문서는 <code>databricks-agents</code> 1.12.0과 1.13.0에서 올바른 값으로 요청해도 일정을 바꾸지 않고 HTTP 400 오류를 반환할 수 있다고 설명합니다.</p>
+</blockquote>
 <h2 id="트레이드오프">트레이드오프<a class="headerlink" href="#트레이드오프" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -5594,21 +5643,21 @@
 <td>샘플링에서 빠진 실패는 보지 못함</td>
 </tr>
 <tr>
-<td>리뷰 큐</td>
+<td>Reviews (구 리뷰 큐)</td>
 <td>사람 검토를 체계적으로 배분</td>
-<td>Beta 상태</td>
+<td>상태는 문서에 명시 없음</td>
 </tr>
 </tbody>
 </table>
-<p>샘플 비율의 권장값은 문서에 나옵니다. 중요한 안전과 보안 검사는 <code>1.0</code>, 비용이 큰 LLM 판정기는 약 <code>0.05</code>~<code>0.2</code>, 개발 중에는 <code>0.3</code>~<code>0.5</code>입니다. 비율이 높을수록 비용이 올라갑니다.</p>
+<p>샘플 비율의 권장값은 문서에 나옵니다. 중요한 안전과 보안 검사는 <code>1.0</code>, 비용이 큰 LLM 판정기는 약 <code>0.05</code>~<code>0.2</code>, 개발 중에는 <code>0.3</code>~<code>0.5</code>입니다. 비율이 높을수록 비용이 올라갑니다. 다만 샘플링 비율은 SQL 웨어하우스 조회 빈도를 줄이지 않으므로, 웨어하우스 비용은 <code>frequency_minutes</code>로 조절합니다.</p>
 <h2 id="주의사항">주의사항<a class="headerlink" href="#주의사항" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>실험당 스코어러 한도</strong>: 한 실험에 동시에 연결할 수 있는 스코어러는 최대 20개입니다.</li>
 <li><strong>커스텀 스코어러 작성 규칙</strong>: 스코어러는 원격 실행을 위해 직렬화되므로 독립적이어야 합니다. Databricks 노트북에서 정의하고, import는 함수 본문 안에 두고, <code>@scorer</code> 데코레이터를 씁니다. 클래스 기반 <code>Scorer</code> 하위 클래스는 지원되지 않으며, import가 필요한 타입 힌트는 실패를 일으킬 수 있다고 문서가 설명합니다.</li>
 <li><strong>SQL 웨어하우스 설정 누락</strong>: Unity Catalog 트레이스의 모니터링 작업은 웨어하우스 ID가 없으면 실패합니다. 실험 설정이 빠졌는지 먼저 확인하십시오.</li>
-<li><strong>결과 지연</strong>: 모니터링 결과는 15~20분 뒤에 보입니다. 설정 직후 결과가 없다고 실패로 판단하지 마십시오.</li>
+<li><strong>결과 지연</strong>: 기본 간격에서 모니터링 결과는 15~20분 뒤에 보입니다. 설정 직후 결과가 없다고 실패로 판단하지 마십시오.</li>
 <li><strong>스코어 해석</strong>: LLM 판정기 점수는 판정기 모델과 기준에 따라 달라집니다. 점수 추세를 보되, 기준 변경이 있으면 기준선을 다시 잡으십시오.</li>
-<li><strong>상태 확인</strong>: 프로덕션 모니터링과 리뷰 큐는 Beta입니다. 운영 SLA에 넣기 전에 확인하십시오.</li>
+<li><strong>상태 확인</strong>: 프로덕션 모니터링은 Beta이고, Reviews(구 리뷰 큐)의 상태는 현재 문서에 명시가 없습니다. 운영 SLA에 넣기 전에 확인하십시오.</li>
 <li><strong>민감 정보</strong>: 트레이스에는 프롬프트와 응답 원문이 들어갑니다. 저장 위치와 접근 권한을 먼저 정하십시오. 보존과 감사는 <a href="../guardrails-governance-monitoring/">가드레일·거버넌스·모니터링</a>에서 다룹니다.</li>
 </ul>
 <h2 id="참고-문서">참고 문서<a class="headerlink" href="#참고-문서" title="Permanent link">&para;</a></h2>
@@ -5621,6 +5670,7 @@
 <li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/november#managed-warehouse-for-mlflow-beta">Databricks release notes, November 2026 — Managed warehouse for MLflow (Beta)</a></li>
 <li><a href="https://www.databricks.com/blog/claude-platform-now-supports-native-opentelemetry-observability-databricks-mlflow">Claude Platform now supports native OpenTelemetry observability with Databricks MLflow (Databricks 블로그)</a></li>
 <li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/october">Databricks release notes, October 2026 — Custom trace views in the MLflow trace explorer are now generally available</a></li>
+<li><a href="https://docs.databricks.com/aws/en/release-notes/product/2026/december#managed-warehouse-for-mlflow-is-now-in-public-preview">Managed warehouse for MLflow is now in Public Preview (릴리즈 노트, 2026년 12월)</a></li>
 </ul>
 
 
