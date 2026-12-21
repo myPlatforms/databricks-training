@@ -1,6 +1,6 @@
 # Genie Agents 만들기
 
-> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 200
+> 기준일: 2026-12-21 · 근거: 공식 문서 · 수준: 200
 
 ## 한눈에 보기
 
@@ -79,14 +79,15 @@ Genie Agent는 데이터 분석가가 용어와 예제를 한 번 설정해 두�
 2. 오른쪽 위 **New** 를 누릅니다.
 3. 데이터 소스를 고르고 **Create** 를 누릅니다.
 
-Genie Code가 자동으로 실행되어 테이블 설명과 예제 쿼리를 제안합니다. 제안은 하나씩 수락하거나 거절할 수 있습니다. 공식 문서는 공유하기 전에 예제 SQL, 인스트럭션, 지식 저장소를 추가하라고 권장합니다. Genie Code 자체의 사용법은 [11장 Genie Code](../11-developer-tools/genie-code/README.md)에서 다룹니다.
+Genie Code가 자동으로 실행되어 테이블 설명과 예제 쿼리를 제안합니다. 제안은 하나씩 수락하거나 거절할 수 있습니다. 공식 문서는 공유하기 전에 예제 SQL, 인스트럭션, 지식 저장소를 추가하라고 권장합니다. 2026-12-18 AI/BI 릴리즈 노트에 따르면 **Agent Overview** 가 작성자에게 공유 준비까지 남은 일을 보여 주고 벤치마크 실행 같은 다음 단계를 권장합니다. Genie Code 자체의 사용법은 [11장 Genie Code](../11-developer-tools/genie-code/README.md)에서 다룹니다.
 
 ### 데이터 소스 추가와 제거
 
 - **Configure > Data** 로 이동해 **Add** 로 테이블을 추가합니다. 휴지통 아이콘으로 제거합니다.
 - 객체 이름을 누르면 **Overview**(열과 타입)와 **Sample data** 탭을 볼 수 있습니다.
 - 에이전트는 **자신에게 붙은 데이터 소스만** 조회합니다. 2026-09-17 릴리즈 노트는 이 동작을 명시합니다.
-- 사용자가 에이전트에 붙은 볼륨이나 MCP 연결 중 일부에만 접근할 수 있으면, 에이전트는 그 사용자가 접근할 수 있는 소스만으로 답합니다. 일부 소스에 권한이 없다는 이유로 사용이 막히지 않습니다(AI/BI 릴리즈 노트 2026-11-05).
+- 사용자는 에이전트에 붙은 **모든 테이블과 뷰에 `SELECT`** 가 있어야 에이전트를 쓸 수 있습니다. 붙은 테이블이나 뷰 하나라도 `SELECT`가 없으면 에이전트에 메시지를 보낼 수 없습니다(2026-12-17·12-18 갱신 문서). 테이블 안에서 보이는 범위를 제한하려면 행 필터와 열 마스크를 씁니다.
+- 볼륨, MCP 연결, 서브에이전트는 다르게 동작합니다. 사용자가 그중 일부에만 접근할 수 있으면, 에이전트는 그 사용자가 접근할 수 있는 소스만으로 답합니다.
 - **Configure** 설정에 커넥터를 추가하는 전용 섹션이 있습니다(Beta, AI/BI 릴리즈 노트 2026-11-12).
 - 2026-08-27 릴리즈 노트에 따르면 UC의 스칼라 함수와 테이블 반환 함수를 에이전트 도구로 붙일 수 있습니다.
 - 2026-08-27 릴리즈 노트에 따르면 UC 테이블을 Genie에서 직접 열 수 있습니다. 채팅, Discover, Ask Genie 진입점을 제공합니다.
@@ -214,3 +215,4 @@ Genie Agent를 웹사이트나 앱에 넣는 방식(iframe 임베딩)은 [4페�
 - [Genie Agents can now use other Genie Agents as subagents (Beta) (AI/BI 릴리즈 노트)](https://docs.databricks.com/aws/en/ai-bi/release-notes/2026#genie-agents-can-now-use-other-genie-agents-as-subagents-beta)
 - [Choose models and reasoning effort across Genie (릴리즈 노트, 2026년 12월)](https://docs.databricks.com/aws/en/release-notes/product/2026/december#choose-models-and-reasoning-effort-across-genie)
 - [Upcoming change for Genie model selection (What's coming)](https://docs.databricks.com/aws/en/release-notes/whats-coming#upcoming-change-for-genie-model-selection)
+- [Agent Overview for Genie Agents (AI/BI 릴리즈 노트, 2026년 12월)](https://docs.databricks.com/aws/en/ai-bi/release-notes/2026#agent-overview-for-genie-agents)

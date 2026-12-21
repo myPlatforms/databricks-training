@@ -1,6 +1,6 @@
 # Genie Code
 
-> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 100~300
+> 기준일: 2026-12-21 · 근거: 공식 문서 · 수준: 100~300
 
 ## Genie Code란
 
@@ -26,7 +26,7 @@ Genie Code를 쓰면 데이터 엔지니어와 분석가가 노트북이나 SQL 
 | SQL 에디터 | SQL 정확도 개선, 샘플 데이터 탐색 | 기능 페이지에 명시됩니다. |
 | MLflow | "Observability and evaluation in MLflow" | |
 | Lakeflow Jobs | Genie Code 태스크 | Job 안에서 자율 실행합니다. [상세](lakeflow-jobs-task.md) |
-| Lakeflow Jobs 쿼리 성능 지표 | Optimize 버튼 | 성능 인사이트로 쿼리 개선을 돕도록 Genie Code를 엽니다. compliance security profile 워크스페이스에는 2026-11-25 이후 기본 제공 예정 (What's coming) |
+| Lakeflow Jobs 쿼리 성능 지표 | Optimize 버튼 | 성능 인사이트로 쿼리 개선을 돕도록 Genie Code를 엽니다. compliance security profile을 켠 대상(eligible) 워크스페이스에서도 2026-12-17부터 기본으로 켜져 있습니다 (릴리즈 노트) |
 | 예약 작업 | Scheduled tasks | 반복 실행하며 실행마다 새 채팅을 만듭니다. [상세](scheduled-tasks.md) |
 | 터미널 | Genie Code CLI (GA) | 로컬 파일과 워크스페이스 데이터를 함께 다룹니다. [상세](cli.md) |
 
@@ -54,7 +54,7 @@ Genie Code를 쓰면 데이터 엔지니어와 분석가가 노트북이나 SQL 
 | 예약 작업 | 페이지에 라벨 없음 | 릴리즈 노트 2026-09-01 GA |
 | Lakeflow Jobs의 Genie Code 태스크 | 페이지에 라벨 없음 | 릴리즈 노트 2026-10-21 GA (2026-08-27에는 Beta) |
 | Genie Code CLI | GA | 릴리즈 노트 2026-11-18 |
-| Genie Ontology | GA | 릴리즈 노트 2026-11-09 GA (이전에는 기능 페이지에 Public Preview) |
+| Unity Ontology(구 Genie Ontology) | GA | 릴리즈 노트 2026-11-09 GA (이전에는 기능 페이지에 Public Preview) |
 | 세션 간 메모리, 인스트럭션, 스킬, MCP 서버 | 페이지에 라벨 없음 | 릴리즈 노트에서 별도 항목 확인되지 않음 |
 | 웹 검색 | Beta | 릴리즈 노트 2026-08-06 |
 | AI Runtime 노트북 지원 | Public Preview | 릴리즈 노트 2026-08-27 |
@@ -72,4 +72,4 @@ Genie Code를 쓰면 데이터 엔지니어와 분석가가 노트북이나 SQL 
 - [Genie Code 릴리즈 노트 (2026년 10월)](https://docs.databricks.com/aws/en/release-notes/product/2026/october)
 - [Genie Ontology is now generally available (릴리즈 노트, 2026년 11월)](https://docs.databricks.com/aws/en/release-notes/product/2026/november#genie-ontology-is-now-generally-available)
 - [AI/BI 릴리즈 노트 (2026) — Dashboard enhancements](https://docs.databricks.com/aws/en/ai-bi/release-notes/2026#dashboard-enhancements)
-- [What's coming — Improved Lakeflow Performance Observability](https://docs.databricks.com/aws/en/release-notes/whats-coming#improved-lakeflow-performance-observability-will-soon-be-available-by-default-for-workspaces-with-the-compliance-security-profile-enabled)
+- [Improved Lakeflow Performance Observability is now on by default for workspaces with the compliance security profile enabled (릴리즈 노트, 2026년 12월)](https://docs.databricks.com/aws/en/release-notes/product/2026/december#improved-lakeflow-performance-observability-is-now-on-by-default-for-workspaces-with-the-compliance-security-profile-enabled)

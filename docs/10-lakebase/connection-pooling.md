@@ -1,6 +1,6 @@
 # 커넥션 풀링 (PgBouncer)
 
-> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 300
+> 기준일: 2026-12-21 · 근거: 공식 문서 · 수준: 300
 
 Lakebase에는 내장 PgBouncer 풀러(connection pooler)가 있습니다. 여러 클라이언트 연결을 더 적은 서버 연결로 공유합니다. 풀러 사용은 선택 사항이며, 같은 컴퓨트에 직접 연결하는 방식과 함께 쓸 수 있습니다. 이 페이지는 풀러의 동작, 쓸 수 없는 기능, 애플리케이션 측 풀과의 차이, 그리고 OAuth 인증과의 관계를 정리합니다.
 
@@ -58,7 +58,7 @@ Postgres 서버는 연결 하나마다 자원을 씁니다. 연결 수가 `max_c
 
 ### 2.4 인증 요건
 
-풀러는 **네이티브 Postgres 비밀번호 역할** 과 Databricks 사용자·서비스 프린시펄의 **OAuth 역할** 을 받습니다. OAuth 역할은 직접 연결에 쓰는 것과 같은 OAuth 토큰으로 풀러에 연결하며, 토큰은 Lakebase UI나 데이터베이스 자격 증명 API에서 받은 것이어야 합니다. 문서는 다음 경우에 풀러 대신 직접 연결이 필요하다고 설명합니다.
+풀러는 **네이티브 Postgres 비밀번호 역할** 과 Databricks 사용자·서비스 프린시펄의 **OAuth 역할** 을 받습니다. OAuth 역할은 직접 연결에 쓰는 것과 같은 OAuth 토큰으로 풀러에 연결하며, 토큰은 Lakebase UI나 데이터베이스 자격 증명 API에서 받은 것이어야 합니다. 릴리즈 노트(2026-11-25)에 따르면 이미 실행 중이던 컴퓨트는 재시작해야 풀러 OAuth 연결을 받습니다. 문서는 다음 경우에 풀러 대신 직접 연결이 필요하다고 설명합니다.
 
 | 경우 | 문서 설명 |
 |---|---|
@@ -172,6 +172,8 @@ Lakebase 풀러, 직접 연결, 애플리케이션 측 풀은 서로 대체재�
 
 ## 5. 주의사항
 
+- **OAuth 토큰은 만료 전까지 재사용합니다.** 인증 문서는 Lakebase UI나 데이터베이스 자격 증명 API(`generate-database-credential`)의 토큰을 쓰라고 안내합니다. 다른 OAuth 클라이언트의 토큰은 검증이 더 오래 걸려 연결 지연이 늘 수 있습니다. 유효한 토큰은 만료가 가까워질 때까지 새 연결에 재사용하며, 연결마다 새 토큰을 받을 필요는 없습니다.
+- **기존 컴퓨트는 재시작 후 풀러 OAuth 연결을 받습니다.** 풀러의 OAuth 역할 지원 이전부터 실행 중이던 컴퓨트는 재시작이 필요합니다.
 - **풀러가 받는 OAuth 로그인은 제한됩니다.** 사용자·서비스 프린시펄 역할이 Lakebase UI나 데이터베이스 자격 증명 API의 토큰으로 연결할 때만 풀러를 쓸 수 있습니다. 그룹 역할, 워크스페이스 OAuth 토큰, 테이블 권한을 담은 토큰을 쓰는 서비스는 직접 연결이 필요하므로 설계 단계에서 인증 방식을 먼저 정하십시오.
 - **`query_wait_timeout`은 120초입니다.** 풀이 가득 찬 상태에서 2분 넘게 기다리면 타임아웃 오류가 납니다. 쿼리를 길게 잡는 워크로드는 풀러 대신 직접 연결을 검토하십시오.
 - **세션 수준 `SET`에 기대지 않습니다.** `SET`은 서버 연결에 남아 같은 클라이언트의 다음 요청에는 없을 수 있고, 그 연결을 받은 다른 클라이언트에 넘어갈 수 있습니다. 한 트랜잭션 안에서는 `SET LOCAL`, 계속 필요한 설정은 `ALTER ROLE ... SET`을 씁니다.
@@ -189,3 +191,4 @@ Lakebase 풀러, 직접 연결, 애플리케이션 측 풀은 서로 대체재�
 - [Scale to zero (AWS)](https://docs.databricks.com/aws/en/oltp/projects/scale-to-zero)
 - [연결과 인증 (이 장)](connect-and-auth.md)
 - [컴퓨트와 스케일링 (이 장)](compute-and-scaling.md)
+- [Lakebase connection pooling now supports OAuth roles (Lakebase 릴리즈 노트)](https://docs.databricks.com/aws/en/release-notes/lakebase#lakebase-connection-pooling-now-supports-oauth-roles)

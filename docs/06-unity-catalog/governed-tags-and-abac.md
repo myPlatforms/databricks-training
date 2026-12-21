@@ -1,6 +1,6 @@
 # 거버넌스 태그와 ABAC 정책
 
-> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 300
+> 기준일: 2026-12-21 · 근거: 공식 문서 · 수준: 300
 
 ## 한눈에 보기
 
@@ -58,6 +58,8 @@ Databricks가 미리 정의한 시스템 거버넌스 태그도 있습니다. �
 | 민감 데이터 분류 | `class.*` 계열 | 데이터 분류 결과 표시(예: `class.email_address`는 데이터 분류 페이지의 `has_tag` 예제에 나옴). [계보와 데이터 분류](lineage-and-classification.md) 참고 |
 | SAP 개인정보 | `sap.PersonalData.*` 계열 | 공식 문서가 계열 이름만 나열. 세부 용도는 원문 확인 |
 | AI 자산 | `ai.*` 계열 | 공식 문서가 계열 이름만 나열. 세부 용도는 원문 확인 |
+
+> **참고** What's coming 문서는 2026년 12월 중순부터 Databricks가 관리형 ABAC 정책 `default_mcp_access`를 만들어 계정 사용자에게 `system` 카탈로그의 모든 Databricks 제공 MCP에 대한 `EXECUTE`를 부여한다고 예고합니다. 정책이 실제로 만들어졌는지는 워크스페이스의 정책 목록에서 확인합니다. 기존 직접 부여와 다른 정책은 계속 적용됩니다. 특정 MCP 서비스를 이 기본 부여에서 빼려면 그 MCP 서비스에 시스템 태그 `system.block_default_access`를 값 `mcp`로 붙입니다.
 
 시스템 거버넌스 태그를 붙이거나 떼려면 해당 태그에 대한 `ASSIGN` 권한이 필요하며, 허용된 값만 쓸 수 있습니다. 공식 문서는 기본적으로 계정 관리자만 시스템 거버넌스 태그에 대한 `MANAGE`와 `ASSIGN` 권한을 가진다고 설명합니다.
 
@@ -175,7 +177,7 @@ GRANT 정책에는 다음 제약이 있습니다. 공식 문서 원문을 옮깁
 
 ### 정책 목록과 삭제
 
-정책의 생성, 수정, 조회, 삭제는 카탈로그 탐색기, SQL, REST API로 할 수 있다고 공식 문서가 설명합니다. 이 페이지에서는 SQL 예제만 다루었습니다. 삭제 문법은 원문 정책 관리 페이지에서 직접 확인하십시오.
+정책의 생성, 수정, 조회, 삭제는 카탈로그 탐색기, SQL, REST API로 할 수 있다고 공식 문서가 설명합니다. 이 페이지에서는 SQL 예제만 다루었습니다. 삭제 문법은 원문 정책 관리 페이지에서 직접 확인하십시오. 정책 페이지(2026-12-17 갱신)에 따르면 정책은 정책이 붙은 객체에 `READ METADATA` 또는 `MANAGE`가 있거나 그 객체를 소유할 때만 보입니다.
 
 ## 4. 트레이드오프
 
@@ -214,7 +216,7 @@ ABAC 관련 기능은 상태가 세분화되어 있습니다. 공식 문서와 �
 | 교차 엔진 ABAC(Cross-engine ABAC) | GA (2026-10-01) | 릴리즈 노트 |
 | ABAC GRANT 정책: 모델·서비스 | GA (2026-08-31) | 릴리즈 노트 |
 | 메타스토어 수준 ABAC 정책 | Beta | 정책 페이지 |
-| ABAC 정책을 뷰에 적용 | GA (2026-12-08 릴리즈 노트). Databricks Runtime 19 이상 필요 | 정책 페이지, 릴리즈 노트 |
+| ABAC 정책을 뷰에 적용 | GA (2026-12-08 릴리즈 노트). Databricks Runtime 19 이상 필요. 대부분의 워크스페이스에서 기본 켜짐이며, 컴플라이언스 보안 프로필 워크스페이스는 2027-01-08부터 기본 켜짐 예정 | 정책 페이지, 릴리즈 노트, What's coming |
 | DENY 정책 | Beta | 정책 페이지 |
 | 시간 여행(Time travel) 쿼리의 ABAC 강제 | Beta | 릴리즈 노트 |
 | 컨텍스트 속성, 신원 속성(열 마스크) | Beta | 릴리즈 노트 |
@@ -256,3 +258,5 @@ ABAC 관련 기능은 상태가 세분화되어 있습니다. 공식 문서와 �
 - [Unity Catalog resource limits](https://docs.databricks.com/aws/en/resources/limits)
 - [Tags (SET TAG, UNSET TAG)](https://docs.databricks.com/aws/en/database-objects/tags)
 - [Governed tag propagation supports classic compute (Beta) (릴리즈 노트, 2026년 11월)](https://docs.databricks.com/aws/en/release-notes/product/2026/november#governed-tag-propagation-supports-classic-compute-beta)
+- [A managed ABAC policy will grant default access to Databricks-provided MCPs (What's coming)](https://docs.databricks.com/aws/en/release-notes/whats-coming#a-managed-abac-policy-will-grant-default-access-to-databricks-provided-mcps)
+- [ABAC on views will soon be enabled by default for workspaces with the compliance security profile enabled (What's coming)](https://docs.databricks.com/aws/en/release-notes/whats-coming#abac-on-views-will-soon-be-enabled-by-default-for-workspaces-with-the-compliance-security-profile-enabled)

@@ -1,6 +1,6 @@
 # Structured Streaming 기초
 
-> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 300
+> 기준일: 2026-12-21 · 근거: 공식 문서 · 수준: 300
 
 ## 한눈에 보기
 
@@ -20,7 +20,7 @@ Structured Streaming은 Apache Spark의 스트리밍 엔진입니다. 공식 문
 
 | 모드 | 설명 (문서 원문 요지) |
 |---|---|
-| 실시간 모드 (real-time mode) | 서브 초 단위 워크로드용. 엔드투엔드 지연이 최소 5밀리초 수준. 트리거와 컴퓨트 설정으로 활성화. update 출력 모드만 지원. 소스는 Kafka·Event Hubs(Kafka 커넥터)·Kinesis·AWS MSK, 싱크는 Kafka·Event Hubs·`forEachWriter` 임의 싱크이며 Delta는 소스·싱크 모두 미지원 (reference 문서). 상태 저장 연산자(스트리밍 집계, `dropDuplicates`, `transformWithState`)도 Databricks에서 GA로 지원 (블로그) |
+| 실시간 모드 (real-time mode) | 서브 초 단위 워크로드용. 엔드투엔드 지연이 최소 5밀리초 수준. 트리거와 컴퓨트 설정으로 활성화. update 출력 모드만 지원. 소스는 Kafka·Event Hubs(Kafka 커넥터)·Kinesis·AWS MSK, 싱크는 Kafka·Event Hubs·Lakebase와 PostgreSQL(Databricks Runtime 18 LTS 이상)·`ForeachWriter` 임의 싱크이며 Delta는 소스·싱크 모두 미지원 (reference 문서). 상태 저장 연산자(스트리밍 집계, `dropDuplicates`, `transformWithState`)도 Databricks에서 GA로 지원 (블로그) |
 | 마이크로 배치 모드 (micro-batch, 기본) | 분석과 ETL 파이프라인용. 데이터를 작은 배치로 나누어 처리하며, 컴퓨트 비용과 초·분 단위 지연 요구의 균형을 맞춤 |
 
 문서 개요 페이지에서 상세 설명(무한 테이블 모델 등)은 연결된 하위 페이지에 있습니다. 이 페이지는 실무에 필요한 항목만 정리합니다.
@@ -109,7 +109,7 @@ from pyspark.sql.functions import window
 | update | 계산되는 대로 행을 쓰고, 새 데이터가 오면 덮어쓸 수 있음. 오래된 상태는 임계값 후 버려짐 |
 | complete | 집계 상태를 버리지 않음. 매 트리거마다 대상 테이블 전체를 다시 씀 |
 
-- 스트림-스트림 조인은 **append 모드만** 지원합니다. 내부 조인은 워터마크를 권장하고, 외부 조인은 필수라고 문서가 설명합니다. 매칭되지 않은 레코드는 임계값이 지나야 써지기 때문입니다.
+- 마이크로 배치 모드에서 스트림-스트림 조인은 **append 모드만** 지원합니다. 실시간 모드의 스트림-스트림 조인은 문서의 "Stream to stream join" 항목을 따릅니다. 내부 조인은 워터마크를 권장하고, 외부 조인은 필수라고 문서가 설명합니다. 매칭되지 않은 레코드는 임계값이 지나야 써지기 때문입니다.
 - 모든 출력 모드가 모든 상태 저장 연산에 지원되는 것은 아닙니다.
 
 ## 어떻게 쓰는가

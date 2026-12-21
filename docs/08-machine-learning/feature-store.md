@@ -1,6 +1,6 @@
 # 피처 스토어
 
-> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 300
+> 기준일: 2026-12-21 · 근거: 공식 문서 · 수준: 300
 
 Databricks 피처 스토어(Databricks Feature Store)는 모델 학습과 서빙에 쓰는 피처(feature)를 Unity Catalog에 등록하고, 같은 정의를 학습과 실시간 서빙에서 재사용하게 하는 기능입니다. 피처를 담는 기본 단위는 **피처 테이블(Feature Table)** 이며, 문서는 신규 작업에 **피처 뷰(Feature View)** 를 권장합니다. 실시간 조회용 저장소는 **Databricks Online Feature Stores** 로, Lakebase 기반입니다.
 
@@ -84,7 +84,7 @@ fe.log_model(
 
 ### 3. 피처 뷰 정의 (개념 예제)
 
-피처 뷰는 원본 테이블, 엔터티(키), 타임스탬프 컬럼, 집계 함수를 정의합니다. 문서는 대부분의 단일 단계 배치 피처를 피처 뷰가 네이티브로 처리한다고 설명합니다. 교차 테이블 조인, 다단계 집계, 지원 목록에 없는 집계 함수는 Lakeflow pipeline으로 처리하고, 파이프라인 출력 테이블에 `SdpSource`로 피처 뷰를 정의해 작업을 나누는 방법을 권장합니다. 이 경우 Feature Store가 구체화 전마다 파이프라인을 실행하고 구체화 일정과 백필을 관리합니다. 파이프라인을 직접 스케줄링한다면 출력 테이블에 `DeltaTableSource`를 씁니다.
+피처 뷰는 원본 테이블, 엔터티(키), 타임스탬프 컬럼, 집계 함수를 정의합니다. 문서는 대부분의 단일 단계 배치 피처를 피처 뷰가 네이티브로 처리한다고 설명합니다. 교차 테이블 조인, 다단계 집계, 지원 목록에 없는 집계 함수는 Lakeflow pipeline으로 처리하고, 파이프라인 출력 테이블에 `SdpSource`로 피처 뷰를 정의해 작업을 나누는 방법을 권장합니다. 이 경우 Feature Store가 구체화 전마다 파이프라인을 실행하고 구체화 일정과 백필을 관리합니다. 파이프라인을 직접 스케줄링한다면 출력 테이블에 `DeltaTableSource`를 씁니다. 원본으로 Delta 테이블 외에 Iceberg 테이블도 쓸 수 있으며, 이때는 `databricks-feature-engineering` 0.18.4 이상과 원본 테이블의 `SELECT` 권한이 필요합니다.
 
 ```python
 latest_amount = fe.create_feature(
@@ -176,6 +176,7 @@ fe.delete_online_store(name="my-online-store")
 | 게시 가능 상태 | 온라인 스토어가 `AVAILABLE`이어야 게시할 수 있다 |
 | 읽기 복제본 | `fe.create_online_store`로 만든 온라인 스토어에서만 `read_replica_count`로 설정. 최대 3개(기본 인스턴스 포함 4개 컴퓨트). Lakebase UI나 Lakebase Projects API로 만든 프로젝트는 Lakebase UI 또는 API에서 읽기 복제본과 고가용성을 설정한다. 고가용성을 끄면 연결된 엔드포인트를 재시작할 때까지 깨진다 |
 | 지원 테이블 | Unity Catalog 피처 테이블만 지원 |
+| 기존 Lakebase 테이블 | 기존 Lakebase 테이블을 Feature Store에 붙일 수 없다. 온라인 테이블은 피처 테이블을 게시할 때 Feature Store가 만든다. 기존 Lakebase 프로젝트는 `fe.get_online_store()`로 온라인 스토어로 쓸 수 있지만, 그 안의 기존 테이블은 쓸 수 없다 |
 | 게시 시 미지원 인자 | `filter_condition`, `checkpoint_location`, `mode`, `trigger`, `features` |
 | 같은 피처 테이블의 여러 온라인 테이블 | 특정 온라인 테이블을 지정할 수 없고, 엔드포인트는 생성 시각이 가장 오래된 온라인 테이블을 쓴다 |
 | 이름 규칙 | 온라인 테이블의 카탈로그 이름은 Lakebase 데이터베이스 이름과 같아야 한다. 아니면 서빙 엔드포인트 배포가 실패한다 |
@@ -205,6 +206,7 @@ fe.delete_online_store(name="my-online-store")
 - **같은 피처 테이블을 여러 번 게시하지 마십시오.** 문서는 한 테이블당 `publish_table` 한 번을 권장하며, 진행 중인 동기화가 있으면 `get_status()`로 기다리라고 설명합니다.
 - **삭제 전에 엔드포인트를 확인하십시오.** 온라인 스토어 삭제는 이를 쓰는 서빙 엔드포인트를 깨뜨릴 수 있습니다.
 - **학습 시점 컬럼을 정확히 정하십시오.** point-in-time 조인의 정확도는 시점 컬럼에 달려 있습니다. 세부 옵션은 [Point-in-time feature joins](https://docs.databricks.com/aws/en/machine-learning/feature-store/time-series) 페이지를 참고하십시오.
+- **구체화 잡 알림을 설정하십시오.** 피처 구체화 잡이 실패하거나 성공하거나 정한 시간보다 오래 실행되면 이메일이나 워크스페이스 알림 대상으로 알림을 받을 수 있습니다(2026-12-10 릴리즈 노트).
 - **deprecated 표기를 확인하십시오.** 구형 워크스페이스 피처 스토어 코드는 Unity Catalog 방식으로 옮겨야 합니다.
 
 ## 참고 문서
@@ -215,3 +217,4 @@ fe.delete_online_store(name="my-online-store")
 - [Train models with feature tables](https://docs.databricks.com/aws/en/machine-learning/feature-store/train-models-with-feature-store)
 - [Online Feature Store](https://docs.databricks.com/aws/en/machine-learning/feature-store/online-feature-store)
 - [Model Serving with automatic feature lookup](https://docs.databricks.com/aws/en/machine-learning/feature-store/automatic-feature-lookup)
+- [Get notifications for feature materialization jobs (릴리즈 노트, 2026년 12월)](https://docs.databricks.com/aws/en/release-notes/product/2026/december#get-notifications-for-feature-materialization-jobs)

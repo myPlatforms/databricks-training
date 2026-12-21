@@ -1,6 +1,6 @@
 # Genie Agents 신뢰도 높이기
 
-> 기준일: 2026-11-17 · 근거: 공식 문서 · 수준: 300
+> 기준일: 2026-12-21 · 근거: 공식 문서 · 수준: 300
 
 ## 한눈에 보기
 
@@ -208,7 +208,7 @@ Agent mode는 LLM 판정기가 평가 메모에 맞는지 보고 Good을 줍니�
 - **벤치마크를 변경 전후로 돌립니다.** 설정을 바꾸면 벤치마크를 다시 실행하는 것을 변경 절차로 삼으십시오.
 - **영어 프롬프트가 기본 경로입니다.** 문서는 비영어 프롬프트가 영어 시스템 프롬프트로 감싸져 응답이 영어로 나올 수 있다고 설명합니다.
 - **Flash 리전 제약을 확인합니다.** 문서는 미국·EU 외 워크스페이스에서 Flash가 cross-Geo 처리를 요구한다고 설명합니다. 데이터 거주 요구가 있으면 설계 전에 확인하십시오.
-- **라벨을 확인합니다.** Flash(Beta), Inspect(Public Preview)처럼 기능별로 다릅니다. Genie Ontology는 GA(generally available)입니다(2026년 11월 릴리즈 노트).
+- **라벨을 확인합니다.** Flash(Beta), Inspect(Public Preview)처럼 기능별로 다릅니다. Unity Ontology(구 Genie Ontology)는 GA(generally available)입니다(2026년 11월 릴리즈 노트).
 
 ## 참고 문서
 

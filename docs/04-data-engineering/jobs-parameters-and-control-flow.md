@@ -1,6 +1,6 @@
 # 파라미터·태스크 값·조건 분기
 
-> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 200
+> 기준일: 2026-12-21 · 근거: 공식 문서 · 수준: 200
 
 ## 한눈에 보기
 
@@ -20,7 +20,8 @@
 - 키에는 밑줄, 하이픈, 마침표, 영숫자만 쓸 수 있습니다.
 - 값은 문자열, 동적 값 참조, 또는 배열을 포함한 임의의 JSON일 수 있습니다.
 - UI에서는 **Job details** 사이드바의 **Edit parameters** 에서 추가하고 편집한 뒤 **Save** 를 누릅니다.
-- 실행할 때 값을 바꾸거나 새 파라미터를 추가할 수 있으며, **Repair run** 에서도 바꿀 수 있습니다.
+- 수동 실행할 때 기존 값을 바꾸거나 새 파라미터를 줄 수 있으며, **Repair run** 에서도 바꿀 수 있습니다.
+- 트리거에도 잡 파라미터 재정의(override)를 둘 수 있습니다. continuous를 뺀 모든 자동 트리거 유형이 지원하며, 그 트리거가 시작한 실행은 재정의 값을 쓰고 나머지 파라미터는 잡 기본값을 물려받습니다. **Schedules & Triggers** 의 트리거 대화상자에서 설정하고, Jobs API 2.2에서는 `triggers` 항목의 `overrides.job_parameters`로 지정합니다. 빈 재정의 값은 빈 문자열을 넘기며, 기본값으로 되돌리려면 재정의 행을 지우고 트리거를 저장합니다.
 
 **우선순위**: 키-값 파라미터를 받는 태스크에는 잡 파라미터가 자동으로 넘어갑니다. 잡 파라미터와 태스크 파라미터의 키가 같으면 **잡 파라미터가 우선** 합니다. JSON 배열 파라미터를 받는 태스크는 잡 파라미터를 자동으로 받지 않으므로 `{{job.parameters.<name>}}`로 명시해야 합니다.
 
@@ -30,7 +31,8 @@
 
 - 키는 문자열이며 노트북 안에서 유일해야 합니다.
 - 값은 유효한 JSON으로 표현할 수 있어야 합니다.
-- JSON 표현은 **48 KiB** 를 넘을 수 없습니다.
+- 기본 JSON 표현 한도는 **48 KiB** 입니다. 큰 태스크 값을 쓰면 아래 항목의 한도(최대 8 MB)가 적용됩니다.
+- 큰 태스크 값(large task values)을 쓰면 classic 컴퓨트의 Databricks Runtime 19 이상 또는 서버리스 환경 버전 6 이상에서 최대 8 MB까지 설정할 수 있습니다. What's coming 페이지는 2027년 1월부터 규정 준수 보안 프로필이 켜진 워크스페이스에서 이 기능을 기본으로 쓸 수 있게 된다고 예고합니다.
 - `dbutils.jobs.taskValues.set()`과 `get()`은 **Python 함수** 입니다. Python을 선택한 노트북에서만 쓸 수 있습니다. 동적 값 참조는 이 제한이 없습니다.
 
 설정과 조회 예시는 다음과 같습니다. 문서 예제 그대로입니다.
@@ -191,3 +193,5 @@ For each 태스크는 **중첩된 태스크 하나** 를 입력 배열의 각 �
 - [For each task](https://docs.databricks.com/aws/en/jobs/tasks/for-each)
 - [Disabled tasks](https://docs.databricks.com/aws/en/jobs/disabled-tasks)
 - [Shift dates in Lakeflow Jobs parameters with date arithmetic (Beta) (릴리즈 노트, 2026년 11월)](https://docs.databricks.com/aws/en/release-notes/product/2026/november#shift-dates-in-lakeflow-jobs-parameters-with-date-arithmetic-beta)
+- [Automatic triggers in Lakeflow Jobs](https://docs.databricks.com/aws/en/jobs/triggers)
+- [Large task values will soon be available by default for workspaces with the compliance security profile enabled (What's coming)](https://docs.databricks.com/aws/en/release-notes/whats-coming#large-task-values-will-soon-be-available-by-default-for-workspaces-with-the-compliance-security-profile-enabled)

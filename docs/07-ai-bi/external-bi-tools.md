@@ -1,6 +1,6 @@
 # 외부 BI 도구와 병행
 
-> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 300
+> 기준일: 2026-12-21 · 근거: 공식 문서 · 수준: 300
 
 ## 한눈에 보기
 
@@ -158,6 +158,7 @@ Genie Code의 `/importBI` 기능은 Tableau나 Power BI 파일을 메트릭 뷰�
 - **`SELECT *`를 쓰지 않습니다.** 열을 명시해야 합니다.
 - **서비스 프린시펄과 권한을 설계합니다.** 외부 도구의 연결 주체가 누구인지에 따라 UC 권한 검사 결과가 달라집니다. 06장 권한 모델을 기준으로 설계하십시오.
 - **ADBC와 ODBC를 구분합니다.** Lakehouse Real-Time 웨어하우스에는 ADBC가 필요하다고 문서에 나옵니다.
+- **Simba 드라이버를 쓰는 연결을 점검합니다.** 릴리즈 노트(What's coming)에 따르면 Simba JDBC Driver 3.0 미만은 deprecated이며, 2027-02-28까지는 보안·중대 버그 수정만 공개되고 그 이후에는 새 버전이 공개되지 않습니다. Simba Spark ODBC Driver도 deprecated이며 지원은 2027년 3월에 끝나고, 그 뒤 드라이버 아카이브 다운로드가 제거됩니다. 각각 Databricks JDBC Driver 3.0 이상, Databricks ODBC Driver로 옮기십시오. 이 변경은 Databricks on AWS GovCloud에도 적용됩니다.
 - **Consumer access 사용자에게 외부 BI용 웨어하우스를 열 때 주의합니다.** Consumer access 문서는 사용자가 서드파티 BI 도구용으로 SQL 웨어하우스 접근을 받을 수 있다고 설명합니다. 웨어하우스 접근 범위를 점검하십시오.
 - **`Publish to Power BI` 같은 게시 기능의 요건은 이 장에서 다 확인하지 않았습니다.** 메트릭 뷰의 Power BI 의미 모델 게시는 2026-12-08 릴리즈 노트 기준 GA이며, Power BI 서비스 게시 요건을 따릅니다. 요건을 추측하지 말고 Power BI 연결 문서와 **Connect metric views to Power BI** 문서에서 확인하십시오.
 - **상태 라벨을 확인합니다.** 파트너 도구 페이지와 **Connect metric views to Power BI** 페이지에는 라벨이 없습니다. 메트릭 뷰의 Power BI 게시는 릴리즈 노트 기준 GA(2026-12-08)이고, 가져오기 기능의 GA와 라벨 없음은 위 표를 기준으로 하십시오.
@@ -179,3 +180,5 @@ Genie Code의 `/importBI` 기능은 Tableau나 Power BI 파일을 메트릭 뷰�
 - [Use Azure Databricks data in Microsoft Copilot Studio (Azure)](https://learn.microsoft.com/azure/databricks/integrations/msft-power-platform/copilot-studio)
 - [Use Genie One in Microsoft Excel (Azure)](https://learn.microsoft.com/azure/databricks/integrations/excel/genie)
 - [Bulk migrate your dashboards to AI/BI with Genie Code (Databricks 블로그)](https://www.databricks.com/blog/bulk-migrate-your-dashboards-aibi-genie-code)
+- [Simba JDBC Driver fixes will soon end (What's coming)](https://docs.databricks.com/aws/en/release-notes/whats-coming#simba-jdbc-driver-fixes-will-soon-end)
+- [Simba Spark ODBC Driver support will end (What's coming)](https://docs.databricks.com/aws/en/release-notes/whats-coming#simba-spark-odbc-driver-support-will-end)

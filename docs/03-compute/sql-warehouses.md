@@ -1,6 +1,6 @@
 # SQL 웨어하우스
 
-> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 200
+> 기준일: 2026-12-21 · 근거: 공식 문서 · 수준: 200
 
 SQL 웨어하우스(SQL warehouse)는 SQL 쿼리, 대시보드, BI 도구 연결을 위해 쓰는 컴퓨트입니다. 유형은 서버리스(Serverless), Pro, Classic 세 가지이고, 크기(T-shirt size)와 클러스터 수 범위를 정해 씁니다. 이 페이지는 세 유형의 차이, 크기와 클러스터 개념, 자동 확장과 자동 중지, 큐 동작, 설정 방법을 다룹니다. 서버리스 노트북과 Job의 컴퓨트는 [서버리스 컴퓨트](serverless-compute.md) 페이지에서 다룹니다.
 
@@ -31,11 +31,11 @@ SQL 쿼리는 노트북 Job과 다른 패턴을 가집니다. 많은 사용자�
 
 서버리스 유형은 같은 크기 이름을 쓰지만 노드 수를 문서에 명시하지 않습니다. 문서는 서버리스 크기가 일부 경우 Pro·Classic과 다른 인스턴스 유형을 쓸 수 있다고 설명합니다.
 
-#### Lakehouse Real-Time (Beta)
+#### Lakehouse Real-Time (Public Preview)
 
-문서는 Lakehouse Real-Time(Lakehouse//RT)을 저지연·고동시성 워크로드용 서버리스 웨어하우스 유형으로 소개하며 상태는 **Beta** 입니다. 지원하는 쿼리는 `SELECT`뿐입니다. Databricks 블로그는 Lakehouse//RT가 선택한 크기와 관계없이 노드 한 개 단위로도 용량을 늘릴 수 있다고 설명합니다. 운영 쿼리에 쓰기 전에 Beta 상태를 확인하십시오.
+문서는 Lakehouse Real-Time(Lakehouse//RT)을 저지연·고동시성 워크로드용 서버리스 웨어하우스 유형으로 소개하며 상태는 **Public Preview** 입니다(2026-12-16 릴리즈 노트, 이전 Beta). 지원하는 쿼리는 ANSI 모드의 읽기 쿼리뿐입니다. Databricks 블로그는 Lakehouse//RT가 선택한 크기와 관계없이 노드 한 개 단위로도 용량을 늘릴 수 있다고 설명합니다. 운영 쿼리에 쓰기 전에 Public Preview 상태를 확인하십시오.
 
-문서는 셀프서비스로 켤 수 없다고 안내합니다("Reach out to your Databricks account team to enable this feature in your account."). 담당 어카운트팀이 계정에서 켜면 워크스페이스 관리자가 **Previews** 에서 Lakehouse RT를 켜고, 그 뒤 Real-Time 웨어하우스 유형이 보입니다. 서버리스 컴퓨트를 지원하는 리전이어야 합니다.
+워크스페이스 관리자가 **Previews** 페이지의 Lakehouse RT 토글로 접근을 제어합니다("Workspace admins can control access to this feature from the workspace Previews page using the Lakehouse RT toggle."). 토글을 켜면 Real-Time 웨어하우스 유형이 보입니다. 서버리스 컴퓨트를 지원하는 리전이어야 합니다.
 
 문서의 제한 사항 절이 밝힌 미지원 항목은 다음과 같습니다.
 
@@ -48,6 +48,8 @@ SQL 쿼리는 노트북 Job과 다른 패턴을 가집니다. 많은 사용자�
 | 세밀한 접근 제어 | 보호된 테이블의 `table_changes` CDF 읽기, 뷰의 ABAC 정책, 정책 함수 안의 여러 `DISTINCT` 인자 집계 |
 | 드라이버 | Simba Spark ODBC, Databricks ODBC 드라이버(문서는 Databricks OSS ODBC Driver 권장), Thrift 프로토콜 연결 |
 | 보안 | 컴플라이언스 보안 프로필(compliance security profile) 워크스페이스 |
+
+> **참고** Databricks 블로그(2026-12-14)는 Lakehouse//RT에 Unity Catalog ABAC 정책(행 필터·열 마스크) 적용, 공간 SQL·공간 조인·H3 함수 실행, 메트릭 뷰·구체화 뷰·스트리밍 테이블·SQL UDF·VARIANT 지원, 쿼리 결과 캐시가 추가되었다고 소개합니다. 위 미지원 항목 표는 공식 문서 제한 사항 절 기준이므로, 블로그와 겹치는 항목은 최신 문서에서 다시 확인하십시오.
 
 > **참고** 문서는 조인·무거운 집계에 대해 "Pre-aggregate with materialized views instead of joining large tables at query time."이라고 권장합니다. 구체화 뷰는 지원 테이블 유형이므로 결과를 미리 계산해 두고 Lakehouse//RT로 조회하는 구성이 맞습니다.
 
@@ -99,7 +101,7 @@ API에서 확인한 클러스터 수 관련 필드는 다음과 같습니다.
 
 | 필드 | 문서 설명 |
 |---|---|
-| `auto_stop_mins` | 유휴 상태가 이 분 수를 넘으면 자동 중지. 기본값 120. 0이면 비활성화, 아니면 10 이상 |
+| `auto_stop_mins` | 유휴 상태가 이 분 수를 넘으면 자동 중지. 기본값 120. 0이면 비활성화. 그 밖의 값은 서버리스 웨어하우스는 1분 이상, Classic·Pro 웨어하우스는 10분 이상 |
 
 웨어하우스가 중지된 상태여도 다음 경우에는 자동으로 다시 시작합니다. 쿼리 실행, 예약 Job 할당, JDBC·ODBC 연결, 대시보드 열기(대시보드 수준 웨어하우스인 경우)입니다.
 
@@ -125,9 +127,9 @@ REST API는 `POST /api/2.0/sql/warehouses`입니다. 주요 요청 필드는 다
 
 | 필드 | 설명 |
 |---|---|
-| `name` | 웨어하우스 이름. 조직 내 고유해야 하며 100자 미만 |
+| `name` | 웨어하우스 이름. 조직 내 고유해야 하며 1~100자 |
 | `cluster_size` | 위 10단계 중 하나 |
-| `warehouse_type` | `CLASSIC` 또는 `PRO`. 서버리스는 `PRO`에 `enable_serverless_compute`를 `true`로 설정 |
+| `warehouse_type` | `PRO`, `CLASSIC`, `REALTIME`(Beta) 중 하나. 서버리스는 `PRO` 또는 `REALTIME`에 `enable_serverless_compute`를 `true`로 설정. `REALTIME`은 서버리스 컴퓨트와 Photon이 필요 |
 | `enable_serverless_compute` | 서버리스 컴퓨트 사용 여부 |
 | `min_num_clusters`, `max_num_clusters` | 클러스터 수 범위 |
 | `auto_stop_mins` | 자동 중지 시간(분) |
@@ -195,3 +197,5 @@ databricks warehouses list --profile <PROFILE_NAME>
 - [SQL warehouse behavior — Statement timeout (AWS)](https://docs.databricks.com/aws/en/compute/sql-warehouse/warehouse-behavior#statement-timeout)
 - [Lakehouse Real-Time (AWS)](https://docs.databricks.com/aws/en/compute/sql-warehouse/real-time)
 - [Lakehouse//RT: scale real-time analytics, not your bill (Databricks 블로그)](https://www.databricks.com/blog/lakehousert-scale-real-time-analytics-not-your-bill)
+- [Lakehouse Real-Time (Public Preview) (릴리즈 노트, 2026년 12월)](https://docs.databricks.com/aws/en/release-notes/product/2026/december#lakehouse-real-time-public-preview)
+- [Real-time speed, real-world results: What's new in Lakehouse//RT (Databricks 블로그)](https://www.databricks.com/blog/real-time-speed-real-world-results-whats-new-lakehousert)

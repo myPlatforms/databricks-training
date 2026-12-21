@@ -1,6 +1,6 @@
 # Unity Gateway
 
-> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 300
+> 기준일: 2026-12-21 · 근거: 공식 문서 · 수준: 300
 
 Unity Gateway는 Unity Catalog 위에서 모델, 모델 제공자 서비스, MCP 서버, 에이전트 도구의 **런타임 호출** 을 관리하는 엔터프라이즈 AI 거버넌스 계층입니다. 접근 제어, 트래픽 한도, 가드레일(서비스 정책), 사용량 추적을 한 체계로 묶습니다. 문서는 Unity Gateway를 "엔터프라이즈 AI 거버넌스 솔루션"이라고 소개하며, 2026-08-04에 일반 공개(GA)되었다고 릴리즈 노트가 밝힙니다.
 
@@ -39,6 +39,10 @@ Unity Gateway는 Unity Catalog 위에서 모델, 모델 제공자 서비스, MCP
 | 스트리밍 응답 평가 | 가드레일 | Beta (2026-11-18) |
 | 카탈로그·스키마·메타스토어 범위 가드레일 (ABAC 정책) | 가드레일 | Beta (2026-12-04) |
 | Insights | 모니터링 | Beta (2026-11-17) |
+| 통합 트레이스에서 가드레일 결정 확인 | 모니터링 | Beta (2026-12-07) |
+| 사용량 테이블의 신원·예산·트레이스·코딩 에이전트 모드 필드 | 모니터링 | Public Preview (2026-12-12) |
+| 요청 단위 비용 추적 (`system.ai_gateway.cost`) | 모니터링 | Beta (2026-12-17) |
+| 서비스 일시 중지·재개 (Suspend and resume) | 서비스 관리 | 표기 없음 (2026-12-18) |
 
 ## 접근 제어
 
@@ -50,6 +54,8 @@ Unity Catalog 권한이 "누가 서비스를 호출할 수 있는가"를 정하�
 | 모델 제공자 서비스 (Model provider services) | 외부 모델 제공자 연결 |
 | MCP 서비스 | MCP 도구 서버 |
 | 에이전트 서비스 | 서비스 정책 대상이 아님 (문서 명시) |
+
+> **참고** 2026-12-18 릴리즈 노트에 따르면 MCP 서비스, 모델 서비스, 모델 제공자 서비스를 일시 중지(suspend)해 장애 대응 중 새 요청을 막고, 권한이나 구성을 바꾸지 않은 채 다시 재개(resume)할 수 있습니다. 메타스토어 관리자, 소유권, 또는 서비스의 `MANAGE`가 필요합니다.
 
 ## 트래픽 관리: 속도 제한 (Rate limits)
 
@@ -98,7 +104,7 @@ Unity Catalog 권한이 "누가 서비스를 호출할 수 있는가"를 정하�
 
 ## 사용량 추적 (Usage tracking)
 
-Unity Gateway는 모델 서비스, 모델 제공자 서비스, MCP 서비스의 요청을 기록합니다. 기록 출처는 AI Query, 코딩 에이전트, Databricks Apps, AI Playground 등입니다. 각 레코드는 요청자와 서비스 정보, 응답 상태, 토큰 사용량과 지연 시간, MCP 호출 메타데이터, 코딩 에이전트 세션 메타데이터를 담습니다.
+Unity Gateway는 모델 서비스, 모델 제공자 서비스, MCP 서비스의 요청을 기록합니다. 기록 출처는 AI Functions, 코딩 에이전트, Databricks Apps, AI Playground 등입니다. 각 레코드는 요청자와 서비스 정보, 응답 상태, 토큰 사용량과 지연 시간, MCP 호출 메타데이터, 코딩 에이전트 세션 메타데이터를 담습니다.
 
 ### 시스템 테이블 `system.ai_gateway.usage`의 주요 컬럼
 
@@ -112,6 +118,8 @@ Unity Gateway는 모델 서비스, 모델 제공자 서비스, MCP 서비스의 
 | 귀속 | `request_tags`, `invocation_metadata`, `session_metadata` |
 | 결과 | `status_code`, `routing_information`, `mcp_metadata` |
 
+2026-12-12 릴리즈 노트(Public Preview)에 따르면 테이블에 요청 신원(`run_by`, `run_as`), 예산 결정, 트레이스·스팬 ID, MCP 서비스 정책 결과, 코딩 에이전트 상호작용 모드와 기본 모델이 추가되었습니다.
+
 테이블 이름과 컬럼은 위 표 기준입니다. 조회 쿼리 예제는 문서에 없으므로 이 장에서 쓰지 않았습니다. 집계는 `system.ai_gateway.usage`의 컬럼으로 직접 작성하십시오.
 
 > **참고** `session_metadata`의 `coding_agent`, `agent_version`, `surface`는 클라이언트가 요청 헤더로 보고하는 값이며, Unity Gateway는 이 값을 검증하지 않습니다. `coding_agent`는 `Databricks-Custom-Coding-Agent` 요청 헤더에 값이 있으면 그 값을 쓰고, 없으면 User-Agent 헤더에서 추론합니다.
@@ -124,21 +132,28 @@ Unity Gateway는 모델 서비스, 모델 제공자 서비스, MCP 서비스의 
 | `auth_mode` | `PAT` 또는 `OAUTH` |
 | `invocation_metadata.source` | `AI_PLAYGROUND`, `EXTERNAL_CLIENT`, `AI_QUERY`, `DATABRICKS_APPS`, `GUARDRAIL`, `MANAGED_AGENT`, `ROUTER`, `WEB_SEARCH`, `SAFEGUARD_CLASSIFIER` |
 | `invocation_metadata.service_tier` | 모델 제공자가 응답에 보고한 서비스 티어(예: `default`, `priority`) |
-| AI Functions | `ai_parse_document`, `ai_extract` 같은 작업별 AI Functions 사용량은 Unity Gateway 예산에 포함되지만 `system.ai_gateway.usage`에는 기록되지 않음 |
-| 반영 시간 | 보통 1시간 이내. 새 워크스페이스는 더 걸릴 수 있다 |
+| AI Functions | 2026-12-15 릴리즈 노트부터 `system.ai_gateway.usage`가 AI Functions 사용량(실행한 사람, 요청 지연 시간, 실패)을 기록. `ai_parse_document`는 성공·실패 페이지 수도 기록 |
+| 반영 시간 | 거의 실시간(near real time). 보통 요청 후 몇 분 이내(이전에는 1시간 이내). 새 워크스페이스는 더 걸릴 수 있다 |
 | 대시보드 갱신 | 예약 갱신은 6시간마다 |
 | 토큰 미추적 | 스트리밍이 아니고 임베딩도 아닌 응답이 1 MiB를 넘으면 토큰을 추적하지 않음 |
 | 보존 기간 | 문서에 명시 없음 |
 
 ### 권한과 대시보드 설정
 
-- 기본적으로 테이블을 보거나 조회하려면 **계정 관리자와 메타스토어 관리자** 역할이 모두 필요합니다. 시스템 테이블 권한을 부여해 다른 사용자에게 열 수 있습니다.
+- 기본적으로 시스템 테이블의 모든 행은 **계정 관리자** 가 조회할 수 있습니다. 계정 관리자이면서 메타스토어 관리자인 사용자가 다른 사용자에게 접근 권한을 줄 수 있습니다. 시스템 테이블 권한을 부여해 다른 사용자에게 열 수 있습니다.
+- 모든 계정 사용자는 시스템 뷰(system view) `system.ai_gateway_by_principal.usage`를 조회할 수 있으며, 이 뷰는 본인에게 권한이 있는 행만 돌려줍니다. 그룹을 통해 가진 권한도 포함됩니다. 시스템 뷰를 조회하려면 Databricks Runtime 19 이상을 씁니다.
 - 대시보드는 계정 관리자가 **Govern > Create Usage Dashboard** 에서 만듭니다. 범위는 계정 또는 워크스페이스를 고르고, 데이터 권한을 설정하고, 자동 업데이트와 예약 갱신을 켤 수 있습니다.
 - 대시보드 조회 주체에도 기반 시스템 테이블 접근 권한이 있어야 합니다.
 
 > **참고** Unity Gateway Insights(Beta)는 사람들이 에이전트를 어떻게 쓰는지, 토큰이 어디서 낭비되는지 보여 주는 보고서를 만듭니다. Genie Code가 통합 트레이스 테이블(unified trace table)의 세션 샘플로 각 보고서를 작성합니다.
 
 > **참고** 사용량 추적은 과금되는 Unity Gateway 기능입니다. 단가는 Unity Gateway 가격 페이지에서 확인하십시오. 이 장은 단가를 쓰지 않았습니다.
+
+> **참고** 요청 단위 비용 추적(Beta)은 `system.ai_gateway.cost`로 Unity Gateway를 거친 요청별 지출을 분석합니다. Databricks 호스팅 모델 요금과 외부 모델의 추정 지출을 포함하며, 사용량 레코드·트레이스와 조인해 모델·사용자·코딩 에이전트 세션별 지출을 볼 수 있습니다.
+
+> **주의** What's coming 공지에 따르면 2027-01-05 이후 Unity Gateway 트레이스 쓰기(trace writes)가 과금됩니다. 기능 유형 `UNIFIED_TRACING`의 Unity Gateway 사용량으로, 추론 테이블과 같은 SKU로 청구됩니다. 모델 서비스 호출, MCP 호출, OTLP로 수집한 스팬, 피드백 트레이스가 대상이며, 그 이전의 쓰기는 소급 과금되지 않습니다.
+
+> **참고** 통합 트레이스(unified traces)는 가드레일 평가와 평가기 호출을 보여 줍니다(Beta). 어느 가드레일이 요청을 차단하거나 바꿨는지 찾고, 평가기 지연 시간을 재고, Log 모드 판정과 실제 집행 결과를 비교할 수 있습니다.
 
 ## 가드레일과 서비스 정책 (Service policies, Beta)
 
@@ -179,7 +194,7 @@ Unity Gateway는 모델 서비스, 모델 제공자 서비스, MCP 서비스의 
 | 같은 rank (임베딩) | judge를 레거시 judge까지 포함해 한 번에 하나씩 실행하며, 입력 항목은 최대 4개까지 동시에 검사. judge가 DENY하면 그 rank의 나머지 가드레일은 건너뜀 |
 | 로그 모드 | 정책을 Log 모드로 두면 차단하지 않고 결정만 기록 |
 | 평가 실패 | "평가 중 발생한 오류는 DENY"로 처리 (fail closed). 타임아웃도 오류에 포함 |
-| 외부 정책 | Enforce 모드에서 벤더 엔드포인트에 닿지 않거나 쓸 수 없는 응답이 와도 DENY. 벤더 장애 시 통과시키도록 설정할 수 없음. 호출자의 인증된 신원은 보내지 않지만, 호출자가 붙인 요청 태그(request tags)는 Log 모드에서도 보냄. 스트리밍 평가에서는 출력 단계가 응답 하나당 벤더를 여러 번 호출할 수 있음 |
+| 외부 정책 | Enforce 모드에서 벤더 엔드포인트에 닿지 않거나 쓸 수 없는 응답이 와도 DENY. 벤더 장애 시 통과시키도록 설정할 수 없음. 호출자의 인증된 신원은 보내지 않지만, 호출자가 붙인 요청 태그(request tags)는 Log 모드에서도 보냄. 스트리밍 평가에서는 출력 단계가 응답 하나당 벤더를 여러 번 호출할 수 있음. 벤더 대기 시간(Timeout in seconds)은 0.001~10초, 기본 5초이며 시간 안에 답이 없으면 평가가 실패해 Enforce 모드 정책은 호출을 거부. Provider configuration JSON은 정책 평가 시 요청의 `config` 필드로 벤더에 전달됨 |
 
 > **주의** fail closed는 보안에는 안전하지만, 정책 평가 모델이 장애 나면 정상 요청도 모두 차단됩니다. 운영 전에 타임아웃과 장애 시 동작을 테스트하고, 로그 모드로 먼저 관찰하십시오.
 
@@ -208,7 +223,7 @@ Model Serving 엔드포인트 생성 화면의 **AI Gateway** 섹션은 문서�
 
 | 기능 | 설정 방법 (문서) | 조건·제약 |
 |---|---|---|
-| 사용량 추적 | "Enable usage tracking" 선택 | Unity Catalog 필요. `system.serving.endpoint_usage`, `system.serving.served_entities` 공유. 계정 관리자만 조회. 토큰 수가 없으면 (`text_length`+1)/4로 추정 |
+| 사용량 추적 | "Enable usage tracking" 선택 | Unity Catalog 필요. `system.serving.endpoint_usage`, `system.serving.served_entities` 공유. 기본적으로 계정 관리자만 조회. 토큰 수가 없으면 (`text_length`+1)/4로 추정 |
 | 페이로드 로깅 | "Enable inference tables" 선택 | Unity Catalog와 `CREATE TABLE` 권한 필요. 1 MiB 초과 페이로드는 기록 안 됨. 스트리밍 지원 |
 | 속도 제한 | "Rate limits" 선택 | QPM 또는 TPM. 엔드포인트, 기본 사용자, 개별 사용자·서비스 프린시펄·그룹 단위. 합계 20개, 그룹 5개 |
 | 트래픽 분할 | Served entities 섹션에서 모델별 비율 설정 | 0%인 모델은 폴백 전용 |
@@ -259,3 +274,10 @@ Model Serving 엔드포인트 생성 화면의 **AI Gateway** 섹션은 문서�
 - [Service policies protect embedding inputs (Beta)](https://docs.databricks.com/aws/en/release-notes/product/2026/november#service-policies-protect-embedding-inputs-beta)
 - [Budgets now support daily thresholds in addition to monthly thresholds](https://docs.databricks.com/aws/en/release-notes/product/2026/november#budgets-now-support-daily-thresholds-in-addition-to-monthly-thresholds)
 - [Analyze agent usage and find wasted tokens with Unity Gateway Insights (Beta)](https://docs.databricks.com/aws/en/release-notes/product/2026/november#analyze-agent-usage-and-find-wasted-tokens-with-unity-gateway-insights-beta)
+- [Usage tracking adds identity, budget, trace, and session fields (Public Preview)](https://docs.databricks.com/aws/en/release-notes/product/2026/december#usage-tracking-adds-identity-budget-trace-and-session-fields-public-preview)
+- [Near real-time Unity Gateway usage tracking](https://docs.databricks.com/aws/en/release-notes/product/2026/december#near-real-time-unity-gateway-usage-tracking)
+- [AI Functions usage tracking](https://docs.databricks.com/aws/en/release-notes/unity-gateway#ai-functions-usage-tracking)
+- [Request-level cost tracking (Beta)](https://docs.databricks.com/aws/en/release-notes/product/2026/december#request-level-cost-tracking-beta)
+- [Suspend and resume Unity Gateway services](https://docs.databricks.com/aws/en/release-notes/product/2026/december#suspend-and-resume-unity-gateway-services)
+- [Inspect service policy decisions in unified traces (Beta)](https://docs.databricks.com/aws/en/release-notes/unity-gateway#inspect-service-policy-decisions-in-unified-traces-beta)
+- [Upcoming charges for Unity Gateway trace writes (What's coming)](https://docs.databricks.com/aws/en/release-notes/whats-coming#upcoming-charges-for-unity-gateway-trace-writes)

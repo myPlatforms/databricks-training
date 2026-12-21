@@ -1,6 +1,6 @@
 # 거버넌스와 비용
 
-> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 300
+> 기준일: 2026-12-21 · 근거: 공식 문서 · 수준: 300
 
 이 페이지는 공식 문서에 근거한 관리자 설정, 과금 구조, 사용량 확인 방법, 데이터 처리 범위를 정리합니다. 문서에 없는 내용은 "문서에 명시 없음"으로 표기합니다.
 
@@ -159,6 +159,8 @@ CSP 워크스페이스에서 Databricks 호스팅 Genie Code 모델을 쓸 수 �
 
 다른 컴플라이언스 기준에는 Databricks 호스팅 Genie Code 모델이 없다고 문서가 설명합니다.
 
+> **참고** What's coming 문서(2026-12-18 갱신)에 따르면 2027-01-15 또는 그 이후부터 HIPAA만 컴플라이언스 기준으로 쓰는 CSP 워크스페이스에서 Genie Code와 Genie One의 웹 검색이 기본으로 켜집니다. 지금은 이 워크스페이스에서 기본 꺼짐이며 워크스페이스 관리자가 켤 수 있습니다. 다른 컴플라이언스 기준의 워크스페이스는 계속 웹 검색을 쓸 수 없습니다. 기준일 현재 시행 전이므로 시행 여부는 릴리즈 노트에서 다시 확인하십시오.
+
 ## 관리자 설정 체크리스트
 
 | 점검 항목 | 확인 위치 | 근거 |
@@ -205,3 +207,4 @@ CSP 워크스페이스에서 Databricks 호스팅 Genie Code 모델을 쓸 수 �
 - [Genie Code CLI](https://docs.databricks.com/aws/en/genie-code/genie-code-cli)
 - [Genie Code CLI is now generally available (릴리즈 노트, 2026년 11월)](https://docs.databricks.com/aws/en/release-notes/product/2026/november#genie-code-cli-is-now-generally-available)
 - [Genie Code agentic capabilities are available with Databricks-hosted models (릴리즈 노트, 2026년 12월)](https://docs.databricks.com/aws/en/release-notes/product/2026/december#genie-code-agentic-capabilities-are-available-with-databricks-hosted-models)
+- [Web search in Genie Code and Genie One will soon be on by default for HIPAA-only workspaces (What's coming)](https://docs.databricks.com/aws/en/release-notes/whats-coming#web-search-in-genie-code-and-genie-one-will-soon-be-on-by-default-for-hipaa-only-workspaces)

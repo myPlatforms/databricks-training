@@ -1,6 +1,6 @@
 # 권한 모델과 소유권
 
-> 기준일: 2026-11-17 · 근거: 공식 문서 · 수준: 200
+> 기준일: 2026-12-21 · 근거: 공식 문서 · 수준: 200
 
 ## 한눈에 보기
 
@@ -57,7 +57,7 @@ UC는 권한을 **객체 계층에 한 번만 정의** 하도록 합니다. 권�
 
 | 확인된 사실 | 출처 |
 |---|---|
-| 메타스토어 수준에서 부여한 권한은 하위 객체로 상속되지 않습니다. | 객체 종류 페이지: "Privileges granted at the metastore level do not inherit to child objects in the hierarchy." |
+| 메타스토어 수준에서 부여한 권한은 `READ METADATA`를 빼고 하위 객체로 상속되지 않습니다. | 객체 종류 페이지: "privileges granted at the metastore level, except READ METADATA , do not inherit to child objects in the hierarchy." |
 | 예외: 메타스토어에 부여한 `READ METADATA`는 메타스토어의 모든 객체로 상속됩니다. 다른 메타스토어 수준 권한과 다른 점입니다. | 권한 참조 페이지: "When granted on the metastore , READ METADATA inherits down to all objects in the metastore." |
 | 카탈로그나 스키마의 소유자는 그 안에 있는 객체에 대해 권한을 줄 수 있습니다. | 권한 관리 페이지 |
 | `CREATE VOLUME` 권한을 카탈로그에 주면 그 카탈로그의 기존 스키마와 앞으로 만들어질 스키마에 볼륨을 만들 수 있습니다. | 권한 참조 페이지 |
@@ -195,6 +195,7 @@ SHOW GRANTS ON METASTORE;
 - 권한은 그룹에 주고, 그룹 구성은 신원 제공자(IdP)나 계정 콘솔에서 관리하는 것을 권장합니다.
 - 접근 요청(Request for access)은 GA입니다. 사용자는 Databricks 어디서든 UC 객체 권한을 요청하고 Catalog Explorer에서 요청 상태를 추적할 수 있습니다.
 - 서비스 프린시펄은 자동화 작업의 실행 주체로 쓰고, 사람 계정에 자동화를 묶지 않습니다.
+- **`CREATE OR REPLACE VIEW`는 이제 권한을 보존합니다.** Databricks SQL 릴리즈 노트(2026-12-02)와 Databricks Runtime 19 릴리즈 노트에 따르면 이 문장은 뷰를 삭제 후 다시 만들지 않고 제자리에서 갱신해 권한(grants), 태그, 주석을 보존합니다. 뷰의 권한·태그·주석을 명시적으로 지우려면 `NOCOPY`를 씁니다(거버넌스 태그는 유지). 거버넌스 태그가 붙은 뷰 열을 이 문장으로 지우려면 태그를 먼저 제거해야 하며, 그렇지 않으면 `CANNOT_DROP_TAGGED_COLUMN` 오류가 납니다.
 - `ALL PRIVILEGES`는 `MANAGE`를 포함하지 않는다는 점을 기억하십시오. 공식 문서는 `MANAGE`를 `ALL PRIVILEGES`에 포함하지 않는다고 설명합니다.
 - 권한 변경은 코드(예: 잡이나 DAB 설정)로 관리해 감사 이력을 남기는 것을 권장합니다.
 
@@ -207,3 +208,4 @@ SHOW GRANTS ON METASTORE;
 - [Higher limits and BROWSE support for Unity Catalog secrets (릴리즈 노트, 2026년 11월)](https://docs.databricks.com/aws/en/release-notes/product/2026/november#higher-limits-and-browse-support-for-unity-catalog-secrets)
 - [Flows are securable objects in Unity Catalog (Beta) (릴리즈 노트, 2026년 11월)](https://docs.databricks.com/aws/en/release-notes/product/2026/november#flows-are-securable-objects-in-unity-catalog-beta)
 - [Request for access is now generally available (릴리즈 노트, 2026년 10월)](https://docs.databricks.com/aws/en/release-notes/product/2026/october#request-for-access-is-now-generally-available)
+- [CREATE OR REPLACE VIEW now preserves grants, comments, and tags by default (Databricks SQL 릴리즈 노트)](https://docs.databricks.com/aws/en/sql/release-notes/2026#create-or-replace-view-now-preserves-grants-comments-and-tags-by-default)

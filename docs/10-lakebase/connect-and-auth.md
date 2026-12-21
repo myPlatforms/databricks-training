@@ -1,6 +1,6 @@
 # 연결과 인증
 
-> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 200
+> 기준일: 2026-12-21 · 근거: 공식 문서 · 수준: 200
 
 Lakebase에 접속하는 방법은 두 가지입니다. **OAuth 토큰** 을 Postgres 비밀번호로 쓰는 방식과, Postgres **네이티브 비밀번호 역할** 을 쓰는 방식입니다. 이 페이지는 두 방식의 차이, 토큰 만료와 연결 수명, 역할과 권한, 커넥션 풀링을 다룹니다.
 
@@ -128,6 +128,8 @@ with connect() as conn:
 
 > **참고** 위 코드는 새 연결을 열 때마다 토큰을 발급합니다. 연결 풀을 쓰면 풀이 새 연결을 만들 때 이 함수가 호출되도록 연결 생성 단계에 넣어야 합니다. 문서의 psycopg3 예시는 `ConnectionPool`과 커스텀 연결 클래스를 쓰며, 토큰을 연결마다 발급하는 구조입니다.
 
+> **참고** 인증 문서는 토큰을 Lakebase UI나 데이터베이스 자격 증명 API(`generate-database-credential`)에서 받으라고 안내합니다. 다른 OAuth 클라이언트의 토큰은 검증이 더 오래 걸려 연결 지연이 늘 수 있습니다. 또 유효한 토큰은 만료가 가까워질 때까지 새 연결에 재사용할 수 있으며, 연결마다 새 토큰을 받을 필요는 없다고 설명합니다. 연결을 자주 여는 앱은 위 예시처럼 매번 발급하기보다 만료 전까지 토큰을 재사용하는 방식을 검토하십시오.
+
 > **주의** 문서의 SQLAlchemy 토큰 갱신 예시는 만료 시각을 `credential.expire_time.seconds`로 계산합니다. 이 값이 항상 의도한 만료 시각을 주는지 확인하지 않은 채 복사하지 마십시오. 위 예시처럼 새 연결마다 발급하면 이 계산이 필요 없습니다.
 
 ## 5. 역할과 권한
@@ -172,7 +174,7 @@ databricks postgres create-role projects/my-project/branches/production \
 
 ### 그룹 역할
 
-그룹용 역할을 만들면 그룹의 직접·간접 구성원(사용자, 서비스 프린시펄)이 각자의 OAuth 토큰으로 그룹 역할에 접속할 수 있습니다. 그룹 역할에 준 GRANT는 현재 구성원과 앞으로의 구성원에게 자동 적용됩니다. 구성원 여부는 인증 시점에만 확인하므로, 이미 열린 연결은 그룹에서 빠져도 유지됩니다. 워크스페이스에 할당된 그룹만 지원됩니다.
+그룹용 역할을 만들면 그룹의 직접·간접 구성원(사용자, 서비스 프린시펄)이 각자의 OAuth 토큰으로 그룹 역할에 접속할 수 있습니다. 그룹 역할에 준 GRANT는 현재 구성원과 앞으로의 구성원에게 자동 적용됩니다. 구성원 여부는 인증 시점에만 확인하므로, 이미 열린 연결은 그룹에서 빠져도 유지됩니다. 워크스페이스에 할당된 그룹만 지원됩니다. 그룹 구성원은 그룹 역할로 Data API도 호출할 수 있습니다.
 
 ### 네이티브 비밀번호 역할
 
@@ -248,7 +250,7 @@ DATABASES = {
 
 - **토큰을 로그나 코드에 남기지 않습니다.** 토큰은 비밀번호와 같습니다.
 - **재연결 로직을 넣습니다.** 유휴 24시간, 최대 3일 제한과 컴퓨트 재시작으로 연결은 끊깁니다. 지수 백오프 재시도를 권장합니다.
-- **풀링 방식을 먼저 정합니다.** 풀러는 네이티브 비밀번호 역할과, Lakebase UI나 데이터베이스 자격 증명 API의 토큰을 쓰는 사용자·서비스 프린시펄 OAuth 역할만 받습니다. 그룹 역할이나 워크스페이스 OAuth 토큰은 직접 연결이 필요하므로, 설계 초기에 인증 방식과 풀링 방식을 함께 정하십시오.
+- **풀링 방식을 먼저 정합니다.** 풀러는 네이티브 비밀번호 역할과, Lakebase UI나 데이터베이스 자격 증명 API의 토큰을 쓰는 사용자·서비스 프린시펄 OAuth 역할만 받습니다. 그룹 역할이나 워크스페이스 OAuth 토큰은 직접 연결이 필요하므로, 설계 초기에 인증 방식과 풀링 방식을 함께 정하십시오. 이미 실행 중이던 컴퓨트는 재시작해야 풀러 OAuth 연결을 받습니다.
 - **권한을 역할 단위로 분리합니다.** 서비스 프린시펄마다 역할을 만들고 필요한 권한만 GRANT하십시오. UI로 만든 역할은 기본적으로 관리자 권한을 가진다는 Azure 문서 설명을 확인하십시오.
 - **SSL을 강제합니다.** 문서 예시는 모두 `sslmode=require`를 씁니다.
 
@@ -261,3 +263,4 @@ DATABASES = {
 - [Postgres clients (AWS)](https://docs.databricks.com/aws/en/oltp/projects/postgres-clients)
 - [Connect to your project (AWS)](https://docs.databricks.com/aws/en/oltp/projects/connect)
 - [Manage projects (Azure) — 역할 설명](https://learn.microsoft.com/en-us/azure/databricks/oltp/projects/manage-projects)
+- [Lakebase connection pooling now supports OAuth roles (Lakebase 릴리즈 노트)](https://docs.databricks.com/aws/en/release-notes/lakebase#lakebase-connection-pooling-now-supports-oauth-roles)
