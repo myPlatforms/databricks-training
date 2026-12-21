@@ -22,6 +22,7 @@ Databricks 한국어 교육 자료. 공개 리포 `myPlatforms/databricks-traini
 ## 최신성 규칙
 
 - 페이지 맨 위 메타 줄: `> 기준일: YYYY-MM-DD · 근거: 공식 문서 · 수준: 200` 형식 (수준은 아래 "수준과 퀴즈").
+- 홈(`docs/README.md`)만 예외로 `> 최근 갱신: YYYY-MM-DD`(사이트 전체의 마지막 최신화 날짜)를 쓴다. 자동 PR은 publish가 이 날짜를 PR 날짜로 올리고, 손으로 최신화 PR을 낼 때도 함께 올린다.
 - 기능마다 **상태(GA / Public Preview / Beta / Private Preview)** 를 표기한다. 클라우드별로 다르면 나눠 쓴다.
 - 날짜·한도·수치는 문서 원문에서 확인한 것만 쓴다. 확인 못 한 것은 쓰지 않거나 "문서에 명시 없음"이라고 쓴다.
 - **제품명은 학습 지식으로 고치지 않는다.** 리브랜딩이 잦으므로 현재 문서 표기를 따른다. 구 명칭은 처음 한 번 괄호로 병기(예: "Lakeflow pipelines(구 DLT)" — docs 제목은 "Spark Declarative Pipelines on Lakeflow", 본문 표기는 "Lakeflow pipelines").

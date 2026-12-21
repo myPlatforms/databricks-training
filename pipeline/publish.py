@@ -40,6 +40,7 @@ SENSITIVE_RE = re.compile(
 )
 JOB_RUN_NOTE_RE = re.compile(r"\s*\(job run [^)]*\)")
 BASIS_DATE_RE = re.compile(r"(기준일:\s*)\d{4}-\d{2}-\d{2}")
+HOME_DATE_RE = re.compile(r"(최근 갱신:\s*)\d{4}-\d{2}-\d{2}")  # site-wide date on docs/README.md
 SITE_TZ = ZoneInfo("Asia/Seoul")  # the site is written for Korean readers; dates follow KST
 ROW_MAX = 200
 
@@ -175,6 +176,10 @@ def publish(spark: SparkSession, fq: str, repo: str, token: str, run_id: str) ->
                 for p in ok
             }
             files["docs/updates.md"] = add_update_rows(updates_md, updates_rows(ok, today))
+            # Home shows the last refresh date of the whole site; per-page basis dates stay as they are.
+            home = files.get("docs/README.md") or file_on_main(c, repo, "docs/README.md")
+            if home and HOME_DATE_RE.search(home):
+                files["docs/README.md"] = HOME_DATE_RE.sub(rf"\g<1>{today}", home, count=1)
             tree = [
                 {"path": path, "mode": "100644", "type": "blob", "content": body}
                 for path, body in files.items()
