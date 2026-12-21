@@ -57,7 +57,7 @@ UC는 권한을 **객체 계층에 한 번만 정의** 하도록 합니다. 권�
 
 | 확인된 사실 | 출처 |
 |---|---|
-| 메타스토어 수준에서 부여한 권한은 `READ METADATA`를 빼고 하위 객체로 상속되지 않습니다. | 객체 종류 페이지(2026-12-16 갱신): "privileges granted at the metastore level, except READ METADATA , do not inherit to child objects in the hierarchy." |
+| 메타스토어 수준에서 부여한 권한은 `READ METADATA`를 빼고 하위 객체로 상속되지 않습니다. | 객체 종류 페이지: "privileges granted at the metastore level, except READ METADATA , do not inherit to child objects in the hierarchy." |
 | 예외: 메타스토어에 부여한 `READ METADATA`는 메타스토어의 모든 객체로 상속됩니다. 다른 메타스토어 수준 권한과 다른 점입니다. | 권한 참조 페이지: "When granted on the metastore , READ METADATA inherits down to all objects in the metastore." |
 | 카탈로그나 스키마의 소유자는 그 안에 있는 객체에 대해 권한을 줄 수 있습니다. | 권한 관리 페이지 |
 | `CREATE VOLUME` 권한을 카탈로그에 주면 그 카탈로그의 기존 스키마와 앞으로 만들어질 스키마에 볼륨을 만들 수 있습니다. | 권한 참조 페이지 |

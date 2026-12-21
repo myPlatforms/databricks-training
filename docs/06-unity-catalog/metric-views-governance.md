@@ -8,7 +8,7 @@
 
 **메트릭 뷰**(Metric view)는 비즈니스 지표의 정의를 한곳에 두는 UC 객체입니다. 측정값(measure)과 그것을 묶는 기준 필드(dimension)를 분리해서 정의하고, 사용자는 어떤 필드로든 묶고 걸러서 지표를 조회할 수 있습니다. 공식 문서는 메트릭 뷰를 "Unity Catalog의 시맨틱스를 구현하는 핵심 객체"로 설명합니다.
 
-> **참고** 지표는 메트릭 뷰로, 용어·엔터티·약어 같은 비즈니스 개념의 정의는 **Pages**(GA, 2026-11-11 릴리즈 노트)로 관리합니다. Page는 Discover의 도메인 아래에 놓이고 `MANAGE PAGES` 권한이 게시를 통제하며, 큐레이터가 인증(certify)·사용 중단(deprecate)을 표시합니다. 세부 내용은 [AI/BI 개요 — 맥락 계층](../07-ai-bi/what-is-ai-bi.md#맥락-계층-genie-ontology-genie-search-pages)을 참조하십시오.
+> **참고** 지표는 메트릭 뷰로, 용어·엔터티·약어 같은 비즈니스 개념의 정의는 **Pages**(GA, 2026-11-11 릴리즈 노트)로 관리합니다. Page는 Discover의 도메인 아래에 놓이고 `MANAGE PAGES` 권한이 게시를 통제하며, 큐레이터가 인증(certify)·사용 중단(deprecate)을 표시합니다. 세부 내용은 [AI/BI 개요 — 맥락 계층](../07-ai-bi/what-is-ai-bi.md#맥락-계층-unity-ontology구-genie-ontology-unity-search구-genie-search-pages)을 참조하십시오.
 
 UC 객체 분류에서 메트릭 뷰는 **뷰(View)의 한 종류** 입니다. 공식 문서의 securable 객체 표는 뷰를 "구체화된 뷰와 메트릭 뷰"의 상위 유형으로 나눕니다. 따라서 권한, 소유권, 공유 같은 거버넌스 규칙은 뷰의 규칙을 따르되, 메트릭 뷰에 특화된 규칙(예: 공유 범위)은 별도로 확인해야 합니다.
 

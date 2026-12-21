@@ -59,7 +59,7 @@ Databricks가 미리 정의한 시스템 거버넌스 태그도 있습니다. �
 | SAP 개인정보 | `sap.PersonalData.*` 계열 | 공식 문서가 계열 이름만 나열. 세부 용도는 원문 확인 |
 | AI 자산 | `ai.*` 계열 | 공식 문서가 계열 이름만 나열. 세부 용도는 원문 확인 |
 
-> **참고** What's coming 문서(2026-12-10)에 따르면 Databricks는 2026년 12월 중순부터 관리형 ABAC 정책 `default_mcp_access`를 만들어 계정 사용자에게 `system` 카탈로그의 모든 Databricks 제공 MCP에 대한 `EXECUTE`를 부여합니다. 기존 직접 부여와 다른 정책은 계속 적용됩니다. 특정 MCP 서비스를 이 기본 부여에서 빼려면 그 MCP 서비스에 시스템 태그 `system.block_default_access`를 값 `mcp`로 붙입니다.
+> **참고** What's coming 문서는 2026년 12월 중순부터 Databricks가 관리형 ABAC 정책 `default_mcp_access`를 만들어 계정 사용자에게 `system` 카탈로그의 모든 Databricks 제공 MCP에 대한 `EXECUTE`를 부여한다고 예고합니다. 정책이 실제로 만들어졌는지는 워크스페이스의 정책 목록에서 확인합니다. 기존 직접 부여와 다른 정책은 계속 적용됩니다. 특정 MCP 서비스를 이 기본 부여에서 빼려면 그 MCP 서비스에 시스템 태그 `system.block_default_access`를 값 `mcp`로 붙입니다.
 
 시스템 거버넌스 태그를 붙이거나 떼려면 해당 태그에 대한 `ASSIGN` 권한이 필요하며, 허용된 값만 쓸 수 있습니다. 공식 문서는 기본적으로 계정 관리자만 시스템 거버넌스 태그에 대한 `MANAGE`와 `ASSIGN` 권한을 가진다고 설명합니다.
 

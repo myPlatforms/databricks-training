@@ -56,7 +56,7 @@
 
 ### 2.3 예측 최적화 (Predictive optimization)
 
-예측 최적화는 Unity Catalog 관리형 테이블에 대해 `OPTIMIZE`, `VACUUM`, `ANALYZE`를 자동으로 실행합니다. 2026-12-16 갱신된 문서는 이 테이블들의 인덱스도 갱신한다고 설명합니다. 2026-12-17 릴리즈 노트에 따르면 Search optimization이 GA가 되었고, `CREATE SEARCH INDEX`와 `search`, `isearch` 함수는 deprecated입니다.
+예측 최적화는 Unity Catalog 관리형 테이블에 대해 `OPTIMIZE`, `VACUUM`, `ANALYZE`를 자동으로 실행합니다. 이 작업은 `REFRESH INDEX`도 실행해, 검색 최적화 인덱스와 벡터 인덱스를 기반 테이블과 맞춰 둡니다. 2026-12-17 릴리즈 노트에 따르면 Search optimization이 GA가 되었고, `CREATE SEARCH INDEX`와 `search`, `isearch` 함수는 deprecated입니다.
 
 | 항목 | 내용 |
 |---|---|

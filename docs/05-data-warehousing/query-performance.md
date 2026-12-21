@@ -146,7 +146,7 @@ Databricks SQL 문서가 설명하는 캐시는 다음과 같습니다.
 | 디스크 캐시 | 컴퓨트 노드의 로컬 SSD에 저장한 스토리지 데이터 | 클러스터 수명 | 지워짐 |
 | Databricks SQL UI 캐시 | 사용자별 | 최대 7일 | 문서에 명시 없음 |
 
-- 외부 Python, Scala, Java Unity Catalog UDF를 호출하는 쿼리는 그 함수를 모두 `DETERMINISTIC`으로 선언한 Unity Catalog 함수일 때만 결과 캐시 대상이 됩니다. Unity Catalog Python UDTF를 호출하는 쿼리는 대상이 아닙니다. 캐시 적중 시 함수는 실행되지 않으며, 캐시된 결과는 같은 사용자의 이후 실행만 재사용합니다. 결과가 바뀌는 외부 상태에 의존하는 함수는 `DETERMINISTIC`으로 선언하지 마십시오.
+- Python, Scala, Java로 작성된 Unity Catalog UDF를 호출하는 쿼리는 그 함수를 모두 `DETERMINISTIC`으로 선언한 Unity Catalog 함수일 때만 결과 캐시 대상이 됩니다. Unity Catalog Python UDTF를 호출하는 쿼리는 대상이 아닙니다. 캐시 적중 시 함수는 실행되지 않으며, 캐시된 결과는 같은 사용자의 이후 실행만 재사용합니다. 결과가 바뀌는 외부 상태에 의존하는 함수는 `DETERMINISTIC`으로 선언하지 마십시오.
 - 결과 캐시는 기반 테이블이 바뀌면 무효화됩니다. AI/BI 대시보드는 UI 캐시 대상이 아니며 자체 캐시 동작이 있습니다.
 - 캐시에서 실행된 쿼리는 프로필이 없고 실행 시간도 짧게 보입니다. 공식 문서는 `LIMIT`을 바꾸거나 제거해 우회하라고 안내합니다.
 - 테스트·벤치마크에서는 세션 파라미터로 결과 캐시를 끌 수 있습니다. 공식 문서는 테스트나 벤치마크에만 쓰라고 권장합니다.

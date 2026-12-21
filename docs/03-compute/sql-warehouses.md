@@ -33,9 +33,9 @@ SQL 쿼리는 노트북 Job과 다른 패턴을 가집니다. 많은 사용자�
 
 #### Lakehouse Real-Time (Public Preview)
 
-문서는 Lakehouse Real-Time(Lakehouse//RT)을 저지연·고동시성 워크로드용 서버리스 웨어하우스 유형으로 소개하며 상태는 **Public Preview** 입니다(2026-12-16 릴리즈 노트, 이전 Beta). 지원하는 쿼리는 `SELECT`뿐입니다. Databricks 블로그는 Lakehouse//RT가 선택한 크기와 관계없이 노드 한 개 단위로도 용량을 늘릴 수 있다고 설명합니다. 운영 쿼리에 쓰기 전에 Public Preview 상태를 확인하십시오.
+문서는 Lakehouse Real-Time(Lakehouse//RT)을 저지연·고동시성 워크로드용 서버리스 웨어하우스 유형으로 소개하며 상태는 **Public Preview** 입니다(2026-12-16 릴리즈 노트, 이전 Beta). 지원하는 쿼리는 ANSI 모드의 읽기 쿼리뿐입니다. Databricks 블로그는 Lakehouse//RT가 선택한 크기와 관계없이 노드 한 개 단위로도 용량을 늘릴 수 있다고 설명합니다. 운영 쿼리에 쓰기 전에 Public Preview 상태를 확인하십시오.
 
-문서는 셀프서비스로 켤 수 없다고 안내합니다("Reach out to your Databricks account team to enable this feature in your account."). 담당 어카운트팀이 계정에서 켜면 워크스페이스 관리자가 **Previews** 에서 Lakehouse RT를 켜고, 그 뒤 Real-Time 웨어하우스 유형이 보입니다. 서버리스 컴퓨트를 지원하는 리전이어야 합니다.
+워크스페이스 관리자가 **Previews** 페이지의 Lakehouse RT 토글로 접근을 제어합니다("Workspace admins can control access to this feature from the workspace Previews page using the Lakehouse RT toggle."). 토글을 켜면 Real-Time 웨어하우스 유형이 보입니다. 서버리스 컴퓨트를 지원하는 리전이어야 합니다.
 
 문서의 제한 사항 절이 밝힌 미지원 항목은 다음과 같습니다.
 

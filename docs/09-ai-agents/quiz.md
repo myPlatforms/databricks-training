@@ -162,7 +162,7 @@
 - [ ] AI Search 인덱스의 소스 테이블 조건(변경 데이터 피드, 외부 메타데이터 등)을 만들기 전에 확인한다 — [AI Search와 검색 기반 에이전트](ai-search-and-retrieval.md#소스-테이블-조건)
 - [ ] 사용자 토큰을 출력하거나 로그에 남기지 않도록 코드 리뷰 항목에 넣는다 — [배포와 인증](deploy-and-authentication.md#3-databricks-apps에서-사용자-토큰-읽기)
 - [ ] 추론 테이블과 트레이스에 들어가는 원문의 보존 기간과 접근 권한을 운영 정책에 맞춰 정한다 — [가드레일·거버넌스·모니터링](guardrails-governance-monitoring.md#주의사항)
-- [ ] 프로덕션 모니터링과 리뷰 큐가 Beta인 점을 확인하고, 운영 SLA에 넣기 전에 지원 범위를 검토한다 — [트레이싱·평가·피드백](tracing-evaluation-feedback.md#주의사항)
+- [ ] 프로덕션 모니터링이 Beta인 점과 Reviews(구 리뷰 큐)의 상태가 문서에 명시되지 않은 점을 확인하고, 운영 SLA에 넣기 전에 지원 범위를 검토한다 — [트레이싱·평가·피드백](tracing-evaluation-feedback.md#주의사항)
 
 ## 참고 문서
 
