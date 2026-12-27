@@ -1,6 +1,6 @@
 # Delta Lake 동작 원리
 
-> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 200
+> 기준일: 2026-12-28 · 근거: 공식 문서 · 수준: 200
 
 Delta Lake는 Parquet 데이터 파일 위에 **트랜잭션 로그(Transaction log)** 를 얹은 오픈 테이블 포맷입니다. Databricks에서 테이블을 만들 때 별도로 지정하지 않으면 기본 형식이 Delta Lake입니다. 이 페이지는 로그가 어떻게 버전과 ACID를 만드는지, 스키마가 쓰기 시점에 어떻게 검증되고 변경되는지, 여러 문장을 하나의 트랜잭션으로 묶는 방법을 다룹니다.
 
@@ -95,9 +95,15 @@ VALUES (2, 'globex', 0.1);
 | 명시적 변경 | 테이블 | `ALTER TABLE ... ADD COLUMN` |
 | 세션 단위 자동 진화 | 세션 | `spark.databricks.delta.schema.autoMerge.enabled`를 `true`로 설정 후 쓰기 |
 | 쓰기 단위 자동 진화 | 한 번의 쓰기 | DataFrame 쓰기에 `mergeSchema` 옵션을 `"true"`로 지정 |
+| 문장 단위 자동 진화 (SQL) | 한 번의 `INSERT`·`MERGE` | Databricks Runtime 18.1 이상은 `INSERT WITH SCHEMA EVOLUTION INTO ...`. `MERGE WITH SCHEMA EVOLUTION`은 SQL에서 Databricks Runtime 15.4 LTS 이상, Python·Scala `DeltaMergeBuilder`의 `.withSchemaEvolution()`은 Databricks Runtime 16.0 이상 |
 
 ```sql
 ALTER TABLE main.sales.orders ADD COLUMN channel STRING;
+```
+
+```sql
+-- Databricks Runtime 18.1 이상: INSERT 한 번에 스키마 진화 적용
+INSERT WITH SCHEMA EVOLUTION INTO main.sales.orders SELECT * FROM main.sales.orders_staging;
 ```
 
 ```python
@@ -166,7 +172,7 @@ COMMIT;
 |---|---|
 | 대상 테이블 | 쓰기 대상은 카탈로그 커밋(Catalog commits)이 켜진 Unity Catalog 관리형 Delta 또는 Iceberg 테이블 |
 | 실행 환경 | 비대화형은 서버리스 컴퓨트, Databricks Runtime 18.0 이상 클러스터, 또는 SQL 웨어하우스. 대화형은 SQL 웨어하우스 |
-| DDL | `CREATE TABLE`, `ALTER TABLE`, `DROP TABLE`은 트랜잭션 안에서 실행할 수 없음 |
+| DDL | `CREATE TABLE`, `ALTER TABLE`, `DROP TABLE`은 트랜잭션 안에서 실행할 수 없음. 지원 작업 목록에는 중간 결과를 담는 `CREATE TEMPORARY TABLE`과 `CREATE TEMPORARY TABLE ... AS SELECT`가 추가됨 |
 | 타임 트래블 | 트랜잭션 안에서는 사용할 수 없음 |
 | 대화형 제한 | 10분 동안 비활성이면 롤백, 전체 48시간 초과 시 롤백 |
 | 규모 | 한 트랜잭션은 합쳐서 테이블 100개까지, 뷰 100개까지 읽기 가능 |

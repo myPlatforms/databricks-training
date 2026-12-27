@@ -1,6 +1,6 @@
 # Git 폴더와 CI/CD 패턴
 
-> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 300
+> 기준일: 2026-12-28 · 근거: 공식 문서 · 수준: 300
 
 Databricks Git folders(구 Repos)는 워크스페이스 안에서 Git 저장소를 연결하는 시각적 Git 클라이언트이자 API입니다. 노트북과 파일에 버전 관리, 협업, CI/CD를 적용할 때 씁니다. 이 페이지는 Git 폴더의 역할, 협업 흐름, 그리고 운영 폴더를 자동화로 갱신하는 CI/CD 패턴을 다룹니다.
 
@@ -33,6 +33,10 @@ Git 폴더 개념 페이지의 요약에 따르면 다음을 할 수 있습니�
 - 병합 충돌을 해결합니다.
 - Git CLI 명령을 씁니다.
 
+> **참고** 2026년 12월 릴리즈 노트(2026-12-09)는 Git sidebar (Preview)를 발표했습니다. Git 폴더의 노트북이나 파일을 열고 편집기 사이드바에서 **Git** 을 선택하면 변경 파일과 diff 검토, 커밋할 파일 선택, 브랜치 생성·전환, pull, commit과 push를 할 수 있고, 기존 Git 대화 상자도 그대로 쓸 수 있습니다. 프리뷰가 배포되면 **Settings > Developer > Experimental features** 에서 켭니다.
+
+> **참고** What's coming 페이지에 따르면 2027-02-05 이후 컴플라이언스 보안 프로필 워크스페이스에서 Git 폴더의 Git CLI 지원이 기본으로 제공됩니다. 켜지면 새로 만든 대상 Git 폴더에서 노트북, 웹 터미널, Genie Code로 표준 Git 명령을 실행할 수 있습니다. 기본 활성화 전에는 워크스페이스 관리자가 Previews 페이지에서 접근을 관리합니다.
+
 지원하는 Git 제공자 목록은 이 페이지 본문에 없습니다. 개념 페이지의 "supported providers" 항목을 확인하십시오. 지원 자산 유형은 별도 페이지("Supported asset types")에 있습니다. 이 페이지에서는 확인하지 못했습니다.
 
 ### 3-1. 하위 페이지
@@ -50,6 +54,7 @@ Git 폴더 개념 페이지의 요약에 따르면 다음을 할 수 있습니�
 | Serverless Private Git | 서버리스 사설 Git |
 | Limitations and FAQ | 제한과 FAQ |
 | Errors and troubleshooting | 오류와 문제 해결 |
+| Migrate from the List Repos API | 사용 중단(deprecated)된 List Repos API를 Workspace API와 Get Repo API로 대체 |
 
 > **참고** 2026년 12월 릴리즈 노트(2026-12-11)는 Serverless Private Git이 GA라고 발표했습니다. 서버리스 컴퓨트와 사설 연결로 Git 폴더를 사설 Git 서버에 연결하므로 Git 프록시 클러스터를 띄워 둘 필요가 없습니다. AWS 문서 기준으로 관리자는 Git 서버용 VPC 엔드포인트 서비스를 만들고 네트워크 연결 구성(NCC)에 사설 엔드포인트 규칙을 추가합니다(워크스페이스당 private Git용 NCC 1개). 기본값은 꺼짐이며 워크스페이스 관리자가 **Previews** 페이지에서 켭니다. 프리뷰 기간에 켠 워크스페이스는 그 선택이 유지됩니다. 구성되면 클래식 Git 프록시보다 우선하므로 실행 중인 Git 프록시 클러스터는 멈추라고 문서가 권장합니다. 서버리스 컴퓨트·네트워킹 비용이 발생하고, 서버리스 프록시 로그는 볼 수 없습니다.
 
@@ -150,3 +155,5 @@ w.repos.update(
 - [CI/CD with Databricks Git folders](https://docs.databricks.com/aws/en/repos/ci-cd)
 - [Serverless Private Git](https://docs.databricks.com/aws/en/repos/serverless-private-git)
 - [Declarative Automation Bundles 개요](https://docs.databricks.com/aws/en/dev-tools/bundles/)
+- [Git sidebar (Preview) is available (릴리즈 노트, 2026년 12월)](https://docs.databricks.com/aws/en/release-notes/product/2026/december#git-sidebar-preview-is-available)
+- [Git CLI support for Git folders will soon be available by default for workspaces with the compliance security profile enabled (What's coming)](https://docs.databricks.com/aws/en/release-notes/whats-coming#git-cli-support-for-git-folders-will-soon-be-available-by-default-for-workspaces-with-the-compliance-security-profile-enabled)

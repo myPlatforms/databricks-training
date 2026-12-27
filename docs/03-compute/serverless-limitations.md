@@ -1,6 +1,6 @@
 # 서버리스 제약과 지원 기능
 
-> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 300
+> 기준일: 2026-12-28 · 근거: 공식 문서 · 수준: 300
 
 서버리스 컴퓨트는 편리한 만큼 클래식 컴퓨트와 다른 제약이 있습니다. 같은 노트북 코드라도 서버리스에서 실패하거나 결과가 달라질 수 있습니다. 이 페이지는 공식 서버리스 제약 목록을 영역별로 정리하고, DataFrame 캐싱(Public Preview)과 데이터 소스 지원 범위를 다룹니다. 옮기기 전에 이 목록을 먼저 대조하는 것을 권장합니다.
 
@@ -145,7 +145,7 @@ DataFrame 캐싱은 서버리스에서 **Public Preview** 상태입니다. 2026�
 | Databricks Connect for Scala | 18.1.5 이상 |
 | 리전 | AWS GovCloud와 AWS GovCloud DoD에서는 지원하지 않습니다 |
 
-오래된 클라이언트는 `CACHE_REQUIRES_NEWER_CLIENT_ON_SERVERLESS_GC` 오류를 냅니다.
+오래된 클라이언트는 `NOT_SUPPORTED_WITH_SERVERLESS` 오류를 냅니다.
 
 ### 3.2 지원 범위
 

@@ -1,6 +1,6 @@
 # 수집 방법 선택 기준
 
-> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 100
+> 기준일: 2026-12-28 · 근거: 공식 문서 · 수준: 100
 
 ## 한눈에 보기
 
@@ -28,6 +28,7 @@
 | SFTP 서버 | Ingest files from SFTP servers (Python, SQL) |
 | Apache Kafka | Structured Streaming with Kafka source / Lakeflow pipelines with Kafka source / Databricks SQL with Kafka source |
 | Amazon Kinesis | Structured Streaming with Kinesis source / Lakeflow pipelines with Kinesis source / Databricks SQL with Kinesis source |
+| Amazon SQS | Structured Streaming with SQS source / Lakeflow pipelines with SQS source (Databricks SQL 경로는 N/A) |
 | Google Pub/Sub | Structured Streaming with Pub/Sub source |
 | SaaS, 데이터베이스 등 | Lakeflow Connect 관리형 커넥터(managed connectors) |
 
@@ -89,7 +90,7 @@ Lakeflow Connect 수집 결과 테이블은 **스트리밍 테이블** 입니다
 |---|---|
 | 원천이 SaaS 앱 또는 데이터베이스인가? | Lakeflow Connect 관리형 커넥터 (원천 목록 확인) |
 | 클라우드 스토리지에 파일이 쌓이는가? | Auto Loader (Lakeflow 파이프라인 안에서 쓰는 것이 권장) |
-| Kafka·Kinesis·Pub/Sub 메시지인가? | 해당 소스를 쓰는 Structured Streaming 또는 Lakeflow 파이프라인 |
+| Kafka·Kinesis·SQS·Pub/Sub 메시지인가? | 해당 소스를 쓰는 Structured Streaming 또는 Lakeflow 파이프라인 |
 | 사람이 직접 올리는 파일인가? | Add data UI(파일 업로드)로 테이블 생성 |
 | 데이터를 복사하지 않고 조회만 하면 되는가? | Lakehouse Federation |
 

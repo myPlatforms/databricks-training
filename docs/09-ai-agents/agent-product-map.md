@@ -1,6 +1,6 @@
 # Databricks 에이전트 제품 지도
 
-> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 200
+> 기준일: 2026-12-28 · 근거: 공식 문서 · 수준: 200
 
 ## 왜 필요한가
 
@@ -23,7 +23,7 @@ Agent Bricks FAQ는 두 방식 사이의 선택 기준을 한 줄로 정리합�
 |---|---|---|---|
 | Agent Bricks CLI | `agentbricks`, 패키지 `databricks-agentbricks` | Beta | 코드 에이전트의 생성, 로컬 실행, 배포 |
 | Genie Agents | Genie Agents (구 Genie Spaces) | 제품 라벨 없음 (기능별 라벨 있음) | 저코드 데이터·문서 질의 에이전트 |
-| AI Search | AI Search (구 Vector Search) | 제품 라벨 없음 (전체 텍스트 인덱스 Beta) | 검색 컨텍스트 제공 |
+| AI Search | AI Search (구 Vector Search) | 제품 라벨 없음 (전체 텍스트 키워드 검색 Beta, 검색 품질 평가 Beta) | 검색 컨텍스트 제공 |
 | MCP 서비스 | MCPs (관리형·외부·커스텀) | 항목별로 다름 | 에이전트에 도구 연결 |
 | Unity Gateway | Unity Gateway | 페이지 라벨 없음 (아래 상충 항목 참고) | 모델·도구·스킬의 단일 제어 지점 |
 | Databricks Apps 배포 | Databricks Apps, Agent Runtime | 라벨 없음 | 에이전트와 MCP 서버의 실행 환경 |
@@ -40,7 +40,7 @@ Agent Bricks FAQ는 두 방식 사이의 선택 기준을 한 줄로 정리합�
 |---|---|
 | 무엇 | 에이전트 프로젝트를 만들고(`agentbricks init`), 로컬에서 실행하고(`agentbricks dev`), 배포하는(`agentbricks deploy`) CLI |
 | 언제 | 코드로 에이전트 로직을 직접 쓰고, 프로덕션 트래픽을 받는 에이전트를 운영할 때 |
-| 상태 | Beta (퀵스타트와 CLI 페이지 모두 표기). 퀵스타트는 "No workspace setting is required to enable it."라고 명시 |
+| 상태 | Beta (퀵스타트와 CLI 페이지 모두 표기). 퀵스타트와 CLI 페이지는 기본 프로젝트가 쓰는 메모리·세션 저장소 때문에 워크스페이스 관리자가 Previews 페이지에서 Agent Memory Sessions 프리뷰를 켜야 한다고 명시 |
 | 대체 경로 | 기존 LangGraph 또는 OpenAI Agents SDK 코드는 `agentbricks init --existing`으로 이전. 레거시 에이전트 서버는 CLI 프로젝트로 옮기도록 안내 |
 | 제약 | 배포된 에이전트의 서버 종류는 바꿀 수 없음. 바꾸려면 새 프로젝트를 새 이름으로 배포 |
 
@@ -54,7 +54,7 @@ Agent Bricks FAQ는 두 방식 사이의 선택 기준을 한 줄로 정리합�
 | 언제 | 정형 데이터에 대해 한 번의 SQL로 답할 수 있는 질문. 복잡한 탐색형 질문은 Agent 모드. 파일과 외부 도구는 Agent 모드 필요 |
 | 상태 | 제품 라벨 없음. 기능별로 Inspect는 Public Preview, Flash는 GA(2026-12-11), 볼륨 파일 분석은 GA(2026-12-04), 하위 에이전트(Subagents)는 Beta, Agent 모드는 리전 가용성이 다름 |
 | 대체 경로 | Knowledge Assistant의 대체(문서 권장). 코드가 필요하면 Agent Bricks CLI |
-| 제약 | Chat 모드는 정형 데이터만 다룸. 사용자가 권한이 없는 데이터를 물으면 빈 응답. 생성 쿼리는 항상 읽기 전용 |
+| 제약 | Chat 모드는 정형 데이터만 다룸. 연결된 테이블·뷰(메트릭 뷰 포함) 중 하나라도 `SELECT`가 없는 사용자는 에이전트에 메시지를 보낼 수 없고, 접근할 수 없는 볼륨·MCP 연결·서브에이전트는 건너뛰고 나머지로 답함. 행 필터가 걸러 낸 행만 묻는 질문은 빈 결과. 생성 쿼리는 항상 읽기 전용 |
 
 Genie Agents 문서는 모드별 차이를 명확히 나눕니다. Chat 모드는 단일 쿼리 답변으로 제한됩니다. Agent 모드는 "breaks complex questions into sub-tasks"하고 발견 사항과 시각화가 담긴 보고서를 돌려줍니다. Flash는 속도를 우선하고 응답이 더 간결합니다. 문서는 대화 중간에 모드를 바꿀 수 없으므로 새 대화를 시작해야 한다고 명시합니다.
 

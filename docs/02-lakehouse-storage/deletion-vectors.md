@@ -1,6 +1,6 @@
 # 삭제 벡터 (Deletion vectors)
 
-> 기준일: 2026-11-09 · 근거: 공식 문서 · 수준: 300
+> 기준일: 2026-12-28 · 근거: 공식 문서 · 수준: 300
 
 삭제 벡터(Deletion vectors)는 Delta Lake와 Apache Iceberg 테이블에서 `DELETE`, `UPDATE`, `MERGE`를 빠르게 처리하기 위한 기능입니다. 행 하나를 지우거나 고칠 때 그 행이 들어 있는 Parquet 파일 전체를 다시 쓰지 않고, 어떤 행이 삭제되었는지를 **메타데이터에 표시** 해 둡니다. 읽는 쪽은 그 표시를 적용해서 현재 데이터를 보여 줍니다. 이 페이지는 이 방식이 왜 필요한지, 어떻게 켜고 확인하는지, 그리고 파일을 실제로 정리하는 `REORG`·`PURGE`·`VACUUM` 흐름을 다룹니다.
 
@@ -106,6 +106,35 @@ spark.conf.set("spark.databricks.delta.reorg.purgeMode", "rows")
 
 > **참고** `VACUUM`의 보존 기준을 퍼지 완료 시각으로 맞추라는 안내는 공식 문서의 삭제 벡터 페이지 설명입니다. 정확한 타임스탬프 지정 문법은 실행 전에 해당 페이지의 예시를 확인하십시오.
 
+### 3.5 파티션 테이블의 MERGE 확인
+
+삭제 벡터가 켜진 **파티션 테이블** 에서는 `MERGE`가 삭제 벡터를 쓰는 대신 건드린 데이터 파일을 다시 쓸 수 있습니다. 이 선택은 파티션마다 이뤄집니다. 각 파티션에서 크기 임계값보다 작은 파일을 먼저 재작성하고, 재작성량이 목표치에 이를 때까지 큰 파일을 재작성한 뒤, 나머지 파일에 삭제 벡터를 씁니다. 테이블에 `delta.targetFileSize`를 설정하면 두 임계값이 그 값에서 정해지며, 임계값은 내부 값이고 바뀔 수 있습니다.
+
+> **주의** 파티션의 파일이 목표 파일 크기에 비해 작으면, 적은 비율의 행만 바꾸는 `MERGE`도 테이블 대부분을 다시 쓸 수 있습니다. 재작성량이 너무 많으면 문서는 테이블을 리퀴드 클러스터링(liquid clustering)으로 전환하라고 안내합니다.
+
+지원 클라이언트에서 다음 작업은 파일을 재작성하지 않고 삭제 벡터를 씁니다.
+
+| 작업 | 삭제 벡터 사용 |
+|---|---|
+| `DELETE`, `UPDATE` | 예 |
+| 행 삭제만 하는 `MERGE` | 예 |
+| `WHEN NOT MATCHED BY SOURCE` 절이 있는 `MERGE` | 예 |
+| 파티션이 없는 테이블(리퀴드 클러스터링 포함)의 `MERGE` | 예 |
+
+`MERGE`가 삭제 벡터를 썼는지는 테이블 이력의 `operationMetrics`로 확인합니다.
+
+```sql
+DESCRIBE HISTORY main.sales.orders;
+```
+
+| 지표 | 의미 |
+|---|---|
+| `numTargetDeletionVectorsAdded` | `MERGE`가 쓴 삭제 벡터 수 |
+| `numTargetFilesRemoved` | 제거한 데이터 파일 수(재작성한 파일 포함) |
+| `numTargetRowsCopied` | 새 파일로 복사한 변경되지 않은 행 수 |
+
+`numTargetRowsCopied`가 변경 행 수보다 훨씬 크면 파일을 재작성한 것이고, `numTargetDeletionVectorsAdded`도 `0`이면 건드린 파일을 모두 재작성한 것입니다.
+
 ## 4. 트레이드오프
 
 | 항목 | 장점 | 비용·제약 |
@@ -131,7 +160,7 @@ spark.conf.set("spark.databricks.delta.reorg.purgeMode", "rows")
 
 ## 5. 주의사항
 
-> **주의** Iceberg 읽기가 켜진 Delta 테이블에서는 삭제 벡터를 켤 수 없습니다. 공식 문서는 Iceberg v2 읽기에서 삭제 벡터를 지원하지 않는다고 설명합니다. 반대로 Iceberg v3 테이블은 삭제 벡터를 지원합니다. UniForm을 쓸 계획이라면 [Apache Iceberg 지원](iceberg-support.md)의 제약을 함께 확인하십시오.
+> **주의** IcebergCompatV2로 Iceberg 읽기가 켜진 Delta 테이블에서는 삭제 벡터를 켤 수 없습니다. Iceberg v3용 Iceberg 읽기는 IcebergCompatV3 쓰기 프로토콜 기능을 추가하며, Apache Iceberg v3는 삭제 벡터를 지원합니다. 반대로 Iceberg v3 테이블은 삭제 벡터를 지원합니다. UniForm을 쓸 계획이라면 [Apache Iceberg 지원](iceberg-support.md)의 제약을 함께 확인하십시오.
 
 > **주의** 기존 Delta 테이블에 삭제 벡터가 있고 Iceberg 읽기를 켜려면, 먼저 `REORG`로 삭제 벡터를 끄고 정리해야 합니다. 공식 문서가 안내하는 순서입니다.
 

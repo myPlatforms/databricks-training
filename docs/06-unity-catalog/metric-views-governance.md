@@ -1,6 +1,6 @@
 # 메트릭 뷰의 거버넌스
 
-> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 200
+> 기준일: 2026-12-28 · 근거: 공식 문서 · 수준: 200
 
 > **참고** 이 페이지는 메트릭 뷰의 **정의 방식과 거버넌스 측면** 만 다룹니다. 대시보드, Genie 공간, 에이전트에서 메트릭 뷰를 쓰는 방법은 07장 AI/BI 범위입니다.
 
@@ -10,7 +10,7 @@
 
 > **참고** 지표는 메트릭 뷰로, 용어·엔터티·약어 같은 비즈니스 개념의 정의는 **Pages**(GA, 2026-11-11 릴리즈 노트)로 관리합니다. Page는 Discover의 도메인 아래에 놓이고 `MANAGE PAGES` 권한이 게시를 통제하며, 큐레이터가 인증(certify)·사용 중단(deprecate)을 표시합니다. 세부 내용은 [AI/BI 개요 — 맥락 계층](../07-ai-bi/what-is-ai-bi.md#맥락-계층-unity-ontology구-genie-ontology-unity-search구-genie-search-pages)을 참조하십시오.
 
-UC 객체 분류에서 메트릭 뷰는 **뷰(View)의 한 종류** 입니다. 공식 문서의 securable 객체 표는 뷰를 "구체화된 뷰와 메트릭 뷰"의 상위 유형으로 나눕니다. 따라서 권한, 소유권, 공유 같은 거버넌스 규칙은 뷰의 규칙을 따르되, 메트릭 뷰에 특화된 규칙(예: 공유 범위)은 별도로 확인해야 합니다.
+UC 객체 분류에서 메트릭 뷰는 **뷰(View)의 한 종류** 입니다. 공식 문서의 securable 객체 표는 뷰를 "구체화된 뷰와 메트릭 뷰"의 상위 유형으로 나눕니다. Unity Catalog 소개 페이지도 메트릭 뷰를 3단계 네임스페이스(`catalog.schema.object`)를 따르는 데이터·AI 자산 예시에 포함합니다. 따라서 권한, 소유권, 공유 같은 거버넌스 규칙은 뷰의 규칙을 따르되, 메트릭 뷰에 특화된 규칙(예: 공유 범위)은 별도로 확인해야 합니다.
 
 | 항목 | 일반 뷰 | 메트릭 뷰 |
 |---|---|---|
@@ -131,6 +131,8 @@ ALTER VIEW mycatalog.myschema.revenue_metrics OWNER TO `finance-team`;
 - 메트릭 정의를 바꾸면 그 지표를 쓰는 대시보드와 에이전트 결과가 바뀝니다. 변경 전에 소비처를 확인하십시오(「권한 모델과 소유권」 페이지 권한 회수 주의 참조).
 - 구체화를 켜기 전에 갱신 비용과 지연을 원문에서 확인하십시오.
 
+> **참고** Databricks SQL 2026.49(Preview 채널, 2026-12-08)부터 메트릭 뷰의 측정값은 메트릭 뷰 자체의 열을 읽습니다. 이전에는 메트릭 뷰 위의 서브쿼리, 파생 테이블, CTE가 측정값이 쓰는 열과 같은 이름의 열을 정의하면 측정값이 그 열을 읽어, 잘못된 결과나 측정값 필터의 NULL, `AMBIGUOUS_REFERENCE` 또는 `UNRESOLVED_COLUMN` 오류가 날 수 있었습니다. 이제 쿼리가 측정값에 필요한 뷰 열을 빼면 `METRIC_VIEW_MEASURE_COLUMN_SHADOWED` 오류로 실패합니다.
+
 ## 참고 문서
 
 - [Metric views](https://docs.databricks.com/aws/en/metric-views/)
@@ -144,3 +146,4 @@ ALTER VIEW mycatalog.myschema.revenue_metrics OWNER TO `finance-team`;
 - [Change the owner of materialized metric views](https://docs.databricks.com/aws/en/release-notes/product/2026/november#change-the-owner-of-materialized-metric-views)
 - [Databricks release notes, July 2026](https://docs.databricks.com/aws/en/release-notes/product/2026/july)
 - [Metric view parameters are generally available (릴리즈 노트, 2026년 11월)](https://docs.databricks.com/aws/en/release-notes/product/2026/november#metric-view-parameters-are-generally-available)
+- [Databricks SQL release notes 2026](https://docs.databricks.com/aws/en/sql/release-notes/2026)

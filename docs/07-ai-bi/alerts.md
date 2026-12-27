@@ -1,6 +1,6 @@
 # 알림(Alerts)
 
-> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 200
+> 기준일: 2026-12-28 · 근거: 공식 문서 · 수준: 200
 
 ## 한눈에 보기
 
@@ -105,6 +105,8 @@ Databricks SQL **알림**(Alerts)은 쿼리 결과를 정해진 주기로 확인
 
 > **주의** 페이로드에는 SQL 쿼리 원문, 알림 소유자의 이름과 이메일, 사용자 정의 알림 내용이 들어갑니다. 수신 엔드포인트를 보호하고, 저장된 페이로드 접근을 제한하십시오. 문서는 필드가 없을 수 있으므로 수신 측이 알 수 없는 필드를 무시하고 선택 필드의 부재를 처리하도록 권장합니다.
 
+> **참고** 웹훅 페이로드 문서(2026-12-06 갱신)에 따르면 `alert.title`은 사용자 정의 제목이 있으면 그 제목을, 사용자 정의 제목과 본문이 모두 없으면 알림 이름과 상태가 담긴 기본 헤드라인을 담고, 사용자 정의 본문만 있고 제목이 없으면 생략됩니다. `alert.description`은 사용자 정의 본문이 없으면 알림 상태, 평가, 최근 실행, 링크를 요약한 기본 HTML을 담습니다. 수신 측은 HTML을 렌더링하거나 태그를 제거해 씁니다.
+
 ### 쿼리 재사용의 제약
 
 알림을 만들 때 **이미 저장된 SQL 쿼리를 재사용할 수 없습니다**. 공식 문서는 알림이 자기 쿼리 정의를 가진다고 설명합니다. 같은 쿼리를 대시보드와 알림이 함께 쓰고 싶으면 쿼리를 두 번 작성하거나, 쿼리 내용을 동일하게 맞추는 방식으로 관리해야 합니다.
@@ -162,7 +164,7 @@ WHERE sale_date = current_date() - INTERVAL 1 DAY;
 
 - **알림은 간단하지만 쿼리를 따로 관리해야 합니다.** 대시보드의 데이터셋을 재사용할 수 없으므로, 같은 계산이 두 곳에 생길 수 있습니다.
 - **웹훅은 어디든 연결할 수 있지만 페이로드 형식을 직접 처리해야 합니다.** 위 예시처럼 필드 일부는 조건에 따라 생략됩니다. 수신 측은 이를 전제로 짜야 합니다.
-- **알림 대상 종류**: 문서는 알림 대상을 notification destination으로 설명하고 웹훅 페이로드를 자세히 다룹니다. 릴리즈 노트에 따르면 웹훅 알림 대상의 OAuth 2.0 client credentials 인증(구성한 OAuth 토큰 엔드포인트의 액세스 토큰 사용)이 GA(2026-11-20 공지)이고, Databricks Genie 앱을 쓰는 Slack·Microsoft Teams 알림 대상이 GA(2026-12-03 공지)입니다. Genie 앱 대상은 워크스페이스 관리자가 앱을 연결하고 채널을 고릅니다. 이메일 같은 다른 대상 종류는 이 페이지에서 확인하지 않았습니다. 대상 워크스페이스의 알림 대상 설정에서 확인하십시오.
+- **알림 대상 종류**: 문서는 알림 대상을 notification destination으로 설명하고 웹훅 페이로드를 자세히 다룹니다. 릴리즈 노트에 따르면 웹훅 알림 대상의 OAuth 2.0 client credentials 인증(구성한 OAuth 토큰 엔드포인트의 액세스 토큰 사용)이 GA(2026-11-20 공지)이고, Databricks Genie 앱을 쓰는 Slack·Microsoft Teams 알림 대상이 GA(2026-12-03 공지)입니다. Genie 앱 대상은 워크스페이스 관리자가 앱을 연결하고 채널을 고릅니다. 2026-12-16 릴리즈 노트는 Asana 알림 대상(Asana 프로젝트에 작업을 만들거나 Asana 규칙을 실행)과 ServiceNow 알림 대상(ServiceNow 테이블로 전송, OAuth 2.0 client credentials 인증)을 GA로 발표했으며, 두 대상 모두 SQL 알림을 보낼 수 있습니다. 또한 계정 관리자는 계정 밖 이메일 주소 중 알림 이메일을 받을 수신자를 통제할 수 있습니다(Beta, Notification Recipient Admin Controls 프리뷰). 이메일 같은 다른 대상 종류는 이 페이지에서 확인하지 않았습니다. 대상 워크스페이스의 알림 대상 설정에서 확인하십시오.
 - **레거시 알림과의 차이**: 아래 표를 기준으로 판단합니다.
 
 | 항목 | 최신 Databricks SQL 알림 | 레거시 알림 |
@@ -199,3 +201,5 @@ WHERE sale_date = current_date() - INTERVAL 1 DAY;
 - [OAuth authentication for webhook notification destinations is generally available (릴리즈 노트, 2026년 11월)](https://docs.databricks.com/aws/en/release-notes/product/2026/november#oauth-authentication-for-webhook-notification-destinations-is-generally-available)
 - [Slack and Microsoft Teams Genie app notification destinations are generally available (릴리즈 노트, 2026년 12월)](https://docs.databricks.com/aws/en/release-notes/product/2026/december#slack-and-microsoft-teams-genie-app-notification-destinations-are-generally-available)
 - [AI/BI 릴리즈 노트 (2026)](https://docs.databricks.com/aws/en/ai-bi/release-notes/2026)
+- [Asana notification destinations are generally available (릴리즈 노트, 2026년 12월)](https://docs.databricks.com/aws/en/release-notes/product/2026/december#asana-notification-destinations-are-generally-available)
+- [ServiceNow notification destinations are generally available (릴리즈 노트, 2026년 12월)](https://docs.databricks.com/aws/en/release-notes/product/2026/december#servicenow-notification-destinations-are-generally-available)

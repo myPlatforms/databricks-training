@@ -1,6 +1,6 @@
 # 암호화·시크릿·컴플라이언스
 
-> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 300
+> 기준일: 2026-12-28 · 근거: 공식 문서 · 수준: 300
 
 ## 한눈에 보기
 
@@ -22,7 +22,7 @@
 
 | 적용 범위 | 대상 데이터 | 메모 |
 |---|---|---|
-| 관리형 서비스 (Managed services) | 컨트롤 플레인 데이터. 노트북 소스, Databricks 시크릿 스코프에 저장된 시크릿, Databricks SQL 쿼리와 쿼리 기록, AI/BI 대시보드, Genie Agents, AI Search 인덱스, Lakebase Autoscaling 프로젝트 데이터, Git 자격증명 | 서버리스 워크스페이스에서는 워크스페이스 스토리지와 루트 스토리지도 포함 |
+| 관리형 서비스 (Managed services) | 컨트롤 플레인 데이터. 노트북 소스, Databricks 시크릿 스코프에 저장된 시크릿, Databricks SQL 쿼리와 쿼리 기록, AI/BI 대시보드, Genie Agents(2025-04-10 이후 생성분만 암호화·호환), AI Search 인덱스, Lakebase Autoscaling 프로젝트 데이터, Git 자격증명 | 서버리스 워크스페이스에서는 워크스페이스 스토리지와 루트 스토리지도 포함 |
 | 워크스페이스 스토리지 (Workspace storage) | 워크스페이스 스토리지 버킷. DBFS 루트(FileStore, MLflow 모델, DBFS 루트의 Lakeflow pipelines 데이터), 잡 결과 같은 시스템 데이터, 선택 시 클래식 컴퓨트의 EBS 볼륨 | 기본 스토리지(default storage)에는 적용 안 됨 |
 | Unity Catalog | 기본 스토리지로 뒷받침되는 카탈로그의 데이터 | 카탈로그마다 다른 키 사용 가능. KMS로 암호화된 S3 버킷을 읽고 쓸 수 있음 |
 
@@ -60,7 +60,7 @@
 
 | 항목 | 문서 기준 내용 |
 |---|---|
-| 범위 | 메타스토어에 연결된 모든 워크스페이스에서 사용 |
+| 범위 | 카탈로그에 접근할 수 있는 워크스페이스에서 사용 (Workspace-catalog binding 참고) |
 | 만들기 | Catalog Explorer에서 스키마 → **Create** → **Secret**, 또는 REST API `/api/2.1/unity-catalog/secrets` |
 | 권한 | `READ SECRET`(값 읽기), `WRITE SECRET`(값 갱신, 읽기 불가), `CREATE SECRET`, `READ METADATA`(찾기만), `MANAGE`. 상위 `USE CATALOG`·`USE SCHEMA` 필요 |
 | 노트북에서 읽기 | `dbutils.secrets.get(catalog=..., schema=..., key=...)`. 출력·로그에서 값을 가리므로 권장. REST API로 읽으면 가려지지 않음 |
@@ -162,6 +162,8 @@ api_key = dbutils.secrets.get(scope="my-scope", key="api-key")
 - **컴플라이언스 프로필 적용 전 클러스터 업데이트 정책을 점검하십시오.** 자동 업데이트가 유지보수 기간에 실행됩니다.
 - **컴플라이언스 프로필 워크스페이스에서 식별 정보를 자유 입력 필드에 넣지 마십시오.** 문서가 이름과 태그 같은 고객 정의 필드는 규제 경계 밖에서 처리될 수 있다고 경고합니다.
 - **Genie One은 컴플라이언스 프로필 워크스페이스의 데이터를 계정 수준에서 집계하지 않는다고 문서가 명시합니다.** 계정 수준 현황 조회를 기대한다면 이 제약을 먼저 확인하십시오.
+- **컴플라이언스 프로필을 켠 뒤 Previews 페이지를 다시 확인하십시오.** 프로필을 켜거나 경우에 따라 규정 준수 표준을 추가하면, 이전에 켜 둔 워크스페이스 수준 프리뷰가 꺼지거나 상태가 바뀔 수 있다고 문서가 설명합니다. 필요한 프리뷰를 다시 켜십시오.
+- **AWS Secrets Manager 지원의 기본 활성화 일정을 확인하십시오.** What's coming에 따르면 2027-01-07부터 컴플라이언스 보안 프로필 워크스페이스에서 Unity Catalog의 AWS Secrets Manager 지원이 기본으로 켜집니다. 워크스페이스 관리자는 Previews 페이지에서 미리 켤 수 있습니다.
 
 ## 참고 문서
 
@@ -176,3 +178,4 @@ api_key = dbutils.secrets.get(scope="my-scope", key="api-key")
 - [Release notes, October 2026](https://docs.databricks.com/aws/en/release-notes/product/2026/october)
 - [JDBC Unity Catalog connections are now available by default for workspaces with the compliance security profile enabled (릴리즈 노트, 2026년 11월)](https://docs.databricks.com/aws/en/release-notes/product/2026/november#jdbc-unity-catalog-connections-are-now-available-by-default-for-workspaces-with-the-compliance-security-profile-enabled)
 - [What's coming?](https://docs.databricks.com/aws/en/release-notes/whats-coming)
+- [AWS Secrets Manager support in Unity Catalog will be enabled by default (What's coming)](https://docs.databricks.com/aws/en/release-notes/whats-coming#aws-secrets-manager-support-in-unity-catalog-will-be-enabled-by-default-for-workspaces-with-the-compliance-security-profile)
