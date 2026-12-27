@@ -1,6 +1,6 @@
 # 게시와 데이터 권한
 
-> 기준일: 2026-10-28 · 근거: 공식 문서 · 수준: 200
+> 기준일: 2026-12-28 · 근거: 공식 문서 · 수준: 200
 
 ## 한눈에 보기
 
@@ -88,9 +88,11 @@ AI/BI는 두 방식을 게시 설정으로 나눕니다. 넓게 공유하고 싶
 | 워크스페이스 사용자 | 대시보드 권한(CAN RUN, CAN EDIT, CAN MANAGE)을 직접 부여 | 권한 수준에 따라 작성·게시 가능 여부가 다름 |
 | 워크스페이스 접근이 없는 사용자 | CAN RUN만 가능 | 초안은 볼 수 없음 |
 | 계정 사용자(Account user) | 관리자가 계정에 등록. 공유 데이터 권한 게시본을 봄 | 워크스페이스에 묶인(workspace-bound) 카탈로그의 데이터는 표시되지 않음 |
-| Consumer access 엔타이틀먼트 보유자 | 공유된 대시보드·Genie Agent·Databricks Apps를 보고 대화 | 새 객체를 만들 수 없음 |
+| Consumer access 엔타이틀먼트 보유자 | 공유된 게시본 대시보드·Genie Agent·Databricks Apps를 보고 실행 | 만들거나 고칠 수 없음 |
 
 공식 문서는 "Dashboard widgets that query workspace-bound securables do not display data for account users."라고 명시합니다. 계정 사용자에게 보여줄 대시보드는 워크스페이스에 묶이지 않은 데이터를 써야 합니다.
+
+> **주의** AI/BI 대시보드 REST API(Lakeview API)로 초안 대시보드를 나열·생성·조회·수정·휴지통 이동·마이그레이션·되돌리기·게시·게시 취소하려면 Workspace access 엔타이틀먼트가 필요합니다. Databricks SQL access만 있는 사용자와 서비스 프린시펄은 UI에서 대시보드를 작성하고 API로 게시본을 읽을 수 있지만, 초안 대시보드 엔드포인트에서는 `403` 오류를 받습니다. 서비스 프린시펄로 게시를 자동화한다면 이 엔타이틀먼트를 먼저 확인합니다.
 
 ### 대시보드 권한 수준
 

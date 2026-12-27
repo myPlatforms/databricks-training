@@ -1,6 +1,6 @@
 # Expectations와 AUTO CDC
 
-> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 200
+> 기준일: 2026-12-28 · 근거: 공식 문서 · 수준: 200
 
 ## 한눈에 보기
 
@@ -71,7 +71,7 @@ Python에서는 여러 규칙을 묶는 데코레이터 `expect_all`, `expect_al
 ### 지표와 실패 메시지
 
 - **지표**: `warn`과 `drop`은 추적 지표를 남깁니다. `fail`은 업데이트가 실패하므로 지표를 남기지 않는다고 문서가 설명합니다.
-- **확인 위치**: 파이프라인 UI에서 데이터셋을 열고 오른쪽 사이드바의 **Data quality** 탭을 선택합니다. 독립형 파이프라인(Databricks SQL에서 만든 것)은 이 탭이 없으므로 이벤트 로그로 확인해야 합니다.
+- **확인 위치**: 파이프라인 UI의 아래쪽 창에서 **Tables** 탭을 열고, expectation이 정의된 데이터셋 행의 **Expectations** 열에서 **View data quality** 를 클릭합니다. 열린 패널의 **Expectations** 탭에 데이터셋의 기록·삭제 레코드 비율과, expectation별 동작, 실패율, 실패 레코드 수가 나옵니다. 독립형 파이프라인(Databricks SQL에서 만든 것)은 파이프라인 UI에 지표가 나오지 않으므로 이벤트 로그로 확인해야 합니다.
 - **지표가 없을 수 있는 경우**: 규칙이 없을 때, 흐름이 지원하지 않는 연산자를 쓸 때, `pipelines.metrics.flowTimeReporter.enabled`가 설정되지 않았을 때입니다.
 - **실패 메시지**: `fail` 규칙 위반 시 오류는 `[EXPECTATION_VIOLATION.VERBOSITY_ALL]`로 시작하고 위반된 규칙 이름을 포함합니다.
 
@@ -134,7 +134,7 @@ STORED AS
 from pyspark import pipelines as dp
 from pyspark.sql.functions import col, expr
 
-@dp.view
+@dp.temporary_view
 def users():
   return spark.readStream.table("main.cdc_tutorial.users_cdf")
 
@@ -177,6 +177,7 @@ dp.create_auto_cdc_flow(
 - **위반 기본값**: `EXPECT`만 쓰면 위반 레코드가 남습니다. 제외하려면 `ON VIOLATION DROP ROW`를 명시하십시오.
 - **`fail`의 재처리**: `fail`은 업데이트를 멈춥니다. 재처리 전에 원천을 고쳐야 하므로 운영 알림과 함께 쓰십시오.
 - **정렬 키 NULL**: `SEQUENCE BY` 컬럼에 NULL이 있으면 지원되지 않습니다. 원천 단계에서 정리하십시오.
+- **대상 스키마의 `NOT NULL`**: AUTO CDC 흐름의 대상 테이블 스키마에서 `NOT NULL`로 선언한 열은 `PRIMARY KEY` 제약에 들어 있지 않으면 nullable로 만들어집니다. 흐름이 키로 쓰는 열도 마찬가지입니다. NULL을 막으려면 `CONSTRAINT c_not_null EXPECT (c IS NOT NULL) ON VIOLATION FAIL UPDATE` 같은 expectation을 대상 테이블에 정의합니다. AUTO CDC는 expectation을 들어오는 변경 레코드가 아니라 결과 대상 행에 대해 평가합니다.
 - **흐름 제약**: AUTO CDC 흐름은 스트리밍 테이블만 대상으로 삼을 수 있고, 원천은 ONCE 흐름이라도 스트리밍 원천이어야 한다고 문서가 명시합니다. 하나의 스트리밍 테이블이 AUTO CDC 대상이면 다른 AUTO CDC 흐름만 추가로 대상으로 삼을 수 있습니다.
 - **Update flow**: Public Preview이며 Python에서만 쓸 수 있습니다.
 - **REPLACE WHERE 대상**: `REPLACE WHERE` 흐름이 대상으로 삼는 테이블에는 expectation을 쓸 수 없습니다.

@@ -1,6 +1,6 @@
 # MCP 서버 연결
 
-> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 200
+> 기준일: 2026-12-28 · 근거: 공식 문서 · 수준: 200
 
 ## 왜 필요한가
 
@@ -42,7 +42,7 @@ MCP(Model Context Protocol)는 AI 에이전트가 외부 도구와 데이터 원
 
 | 항목 | 문서 내용 |
 |------|-----------|
-| Databricks 제공 MCP 커넥터 | 사용자마다 개별 인증합니다. OAuth 토큰은 사용자 사이에서 공유되지 않습니다. 조직의 Slack, Google Workspace, Microsoft 365, GitHub 관리자가 커넥터를 승인해야 사용자가 로그인할 수 있는 경우가 있습니다. |
+| Databricks 제공 MCP 커넥터 | 사용자마다 개별 인증합니다. OAuth 토큰은 사용자 사이에서 공유되지 않습니다. 조직의 Slack, Google Workspace, Microsoft 365, Power BI, GitHub 관리자가 커넥터를 승인해야 사용자가 로그인할 수 있는 경우가 있습니다. 지원 커넥터에서는 관리자가 enterprise-managed authorization(EMA)을 구성해 사용자가 조직의 ID 공급자로 로그인하게 할 수 있으며, 2026-12 릴리즈 노트는 Okta를 통한 EMA 관리를 공지합니다. |
 | 도구 호출 통제 | Unity Catalog와 Unity Gateway가 연결을 통제합니다. 게이트웨이는 호출마다 Unity Catalog 권한을 확인하고, 정책과 승인 요구를 적용하며, 사용량을 시스템 테이블에 기록합니다. 단, Glean (Beta)은 게이트웨이를 거치지 않습니다. |
 | Jailbreak 검사 (Beta) | Unity Gateway에서 MCP 도구 호출과 그 결과를 jailbreak·prompt injection 시도로부터 검사할 수 있습니다. Jailbreak guardrail을 입력(input), 출력(output), 또는 둘 다에 적용합니다. |
 | 연결 권한 관리 | 메타스토어 관리자와 연결 소유자가 사용자 권한을 관리하거나 철회할 수 있습니다. |
@@ -51,6 +51,8 @@ MCP(Model Context Protocol)는 AI 에이전트가 외부 도구와 데이터 원
 | 인증 만료 | Genie Code가 만료를 미리 알려 주지 않습니다. 도구 호출이 실패하거나 연결 목록을 열 때 알게 됩니다. |
 
 GitHub 커넥터는 쓰기가 파일 내용, 이슈, 풀 리퀘스트로 제한되며, 기본 설정에서는 공개 저장소에만 접근합니다. 비공개 저장소에 접근하거나 파일 커밋, 이슈·풀 리퀘스트 생성 같은 변경을 하려면 저장소 소유자 또는 GitHub 조직 관리자가 추가 설정을 마쳐야 합니다. Asana 커넥터는 작업, 프로젝트, 포트폴리오, 사용자, 팀을 검색하고, 쓰기 작업이 허용되면 작업을 만들거나 수정합니다.
+
+Power BI와 Tableau (Public Preview) 커넥터는 읽기 전용입니다. Power BI 커넥터는 Microsoft Fabric IQ MCP server를 쓰며, Power BI 전용 지역이나 소버린 클라우드의 Power BI 테넌트에서는 쓸 수 없습니다. Tableau 커넥터는 Tableau Cloud만 지원하고 Tableau Server는 지원하지 않습니다. Tableau 연결은 Tableau 동의 화면에서 고른 사이트를 쓰므로, 사이트를 바꾸려면 로그아웃 후 다시 연결합니다. 임베디드 워크북 데이터 소스를 조회하려면 Tableau 사이트 관리자가 이를 켜야 합니다.
 
 ### 지역 제약
 
@@ -103,3 +105,4 @@ GitHub 커넥터는 쓰기가 파일 내용, 이슈, 풀 리퀘스트로 제한�
 - [Genie Code 릴리즈 노트 (2026년 10월)](https://docs.databricks.com/aws/en/release-notes/product/2026/october)
 - [Screen MCP tool calls and results for jailbreaks (Beta)](https://docs.databricks.com/aws/en/release-notes/unity-gateway#screen-mcp-tool-calls-and-results-for-jailbreaks-beta)
 - [Databricks-provided MCP connectors ... enabled by default for workspaces with the compliance security profile enabled (What's coming)](https://docs.databricks.com/aws/en/release-notes/whats-coming#databricks-provided-mcp-connectors-in-genie-one-and-genie-code-will-soon-be-enabled-by-default-for-workspaces-with-the-compliance-security-profile-enabled)
+- [Manage MCP connector access through Okta (릴리즈 노트, 2026년 12월)](https://docs.databricks.com/aws/en/release-notes/product/2026/december#manage-mcp-connector-access-through-okta)

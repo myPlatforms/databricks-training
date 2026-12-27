@@ -1,6 +1,6 @@
 # AI Functions
 
-> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 200
+> 기준일: 2026-12-28 · 근거: 공식 문서 · 수준: 200
 
 AI Functions는 SQL 함수 호출만으로 텍스트 요약, 분류, 문서 파싱, 필드 추출, 모델 호출을 수행하는 함수 묶음입니다. 공식 문서는 함수를 문서 처리, 텍스트 변환, 텍스트 분석, 콘텐츠 생성, 예측, 시계열 예측, 메트릭 변화 분석, 검색 임베딩 등으로 묶어 제공합니다. 이 페이지는 함수 목록과 상태 라벨, 범용 함수인 `ai_query`와 문서 처리 함수인 `ai_extract`, `ai_parse_document`의 요구 사항과 권한을 다룹니다.
 
@@ -31,7 +31,7 @@ LLM이나 문서 처리 모델을 쓰려면 보통 엔드포인트를 만들고,
 | 예측 | `ai_predict_class`, `ai_predict_value` | (Beta) |
 | 시계열 예측 | `ai_forecast` | 라벨 없음 (릴리즈 노트: 버전 2가 Databricks SQL에서 generally available, 2026-11-18) |
 | 시계열 예측 | `ai_detect_anomalies` | (Beta) |
-| 메트릭 변화 분석 | `ai_top_drivers` | (Beta) |
+| 메트릭 변화 분석 | `ai_top_drivers` | 라벨 없음 (릴리즈 노트: Databricks SQL과 Databricks Runtime에서 generally available, 2026-12-11) |
 | 검색 임베딩 | `vector_search` | 라벨 없음 |
 | 임베딩 생성 | `ai_embed` | (Beta) |
 | 범용 | `ai_query` | 라벨 없음 |
@@ -45,6 +45,7 @@ LLM이나 문서 처리 모델을 쓰려면 보통 엔드포인트를 만들고,
 | `ai_decide` | GA (2026-11-24 공지). 텍스트, 구조화 데이터, 이미지를 평가해 확률·선택·점수를 반환합니다. Beta 중 도입된 version 1.0 문법은 2027-02-01부터 지원되지 않으므로 `options => map('version', '2.0')`으로 version 2.0을 명시하고, `state`에는 콘텐츠 파트 배열을, `instructions`에는 비어 있지 않은 문자열을 넘깁니다. | 릴리즈 노트, What's coming, 공식 문서 |
 | `ai_embed` | Beta (2026-11-24 공지). 선택한 Model Serving 임베딩 엔드포인트(Databricks 호스팅 파운데이션 모델 또는 커스텀 모델 서빙 엔드포인트)로 입력 텍스트마다 벡터 임베딩을 만듭니다. 워크스페이스 관리자가 Previews 페이지에서 AI Embed를 켭니다. | 릴리즈 노트, 공식 문서 |
 | `ai_mask` | version 2.0 시그니처가 Beta입니다. 시스템 정의 분류기(classifier) 목록을 받아 Databricks가 만든 감지 모델로 민감 데이터를 가립니다. `options => map('version', '2.0')`으로 선택하며 기본값은 version 1.0입니다. | 릴리즈 노트 |
+| `ai_top_drivers` | GA (2026-12-11 공지). 대조군과 실험군 사이 지표 변화에 가장 많이 기여한 차원 값을 찾습니다. 2027년 1월 중순부터 규정 준수 보안 프로필이 켜진 워크스페이스에서도 기본으로 제공될 예정입니다. | 릴리즈 노트, What's coming |
 | `ai_forecast` | version 2가 Databricks SQL에서 GA입니다(2026-11-18 공지). 원문 표현으로 "research-optimized" 시계열 파운데이션 모델을 써서 기본 설정 상태의 정확도를 높였고, 내장 휴일 지원, 외부 공변량(external covariates), 음수가 아닌 예측(non-negative forecasts)을 추가했습니다. 2027년 1월부터 규정 준수 보안 프로필(compliance security profile)이 켜진 워크스페이스에서 version 2가 기본으로 제공될 예정이며, 버전을 지정하지 않은 쿼리는 계속 version 1을 씁니다. | 릴리즈 노트, What's coming |
 
 ### 실행 환경 요구 사항
@@ -57,7 +58,7 @@ LLM이나 문서 처리 모델을 쓰려면 보통 엔드포인트를 만들고,
 | 런타임 | Databricks Runtime 15.4 LTS 이상 필요. 18.2 이상을 권장. 2027-02-01부터 15.4 LTS 이상이 필요한 AI Functions는 17.3 LTS 이상이 필요하며, 17.3 미만에서의 SQL 호출은 지원되지 않고 오류를 반환함. `ai_forecast`, `ai_top_drivers`, `ai_detect_anomalies`, `ai_predict_class`, `ai_predict_value`, `vector_search`, AI Functions REST API는 영향 없음 |
 | 배치 워크로드의 `ai_query` 모델 | 프로비저닝 처리량(provisioned throughput)이 아닌 Databricks 호스팅 파운데이션 모델(`databricks-` 접두사) 사용을 권장 |
 | 권한 제한 | 작업별 함수 접근은 "AI Functions Unity Catalog permissions" 문서를 따라 제한 가능 |
-| 비동기 실행 | AI Functions Asynchronous API (Beta)로 `ai_parse_document`, `ai_extract`, `ai_classify`를 Unity Catalog 볼륨의 JSONL 파일에 담긴 최대 50,000개 요청에 대해 비동기로 실행. 요청마다 결과 하나를 볼륨의 파일에 씀. 워크스페이스 관리자가 Previews 페이지에서 켬 |
+| 비동기 실행 | AI Functions Asynchronous API(GA, 2026-12 릴리즈 노트. `ai_decide`도 지원)로 `ai_parse_document`, `ai_extract`, `ai_classify`를 Unity Catalog 볼륨의 JSONL 파일에 담긴 최대 50,000개 요청에 대해 비동기로 실행. 요청마다 결과 하나를 볼륨의 파일에 씀. 2027-01-31부터 JSONL 입력의 `text` 행 키(`ai_classify`, `ai_extract`)와 `path` 행 키(`ai_parse_document`)를 받지 않으므로 `content`로 바꿔야 함(볼륨 디렉터리를 읽는 `ai_parse_document` 배치는 변경 불필요). Databricks 안의 배치 파이프라인에는 Lakeflow Jobs의 AI Function 태스크(Beta)를 권장 |
 
 ## 대표 함수 세 가지
 
@@ -141,6 +142,8 @@ SELECT ai_extract(
 | 서버리스 | 서버리스 컴퓨트에서는 환경 버전 3 이상, Python 또는 SQL 사용 |
 | 지원 지역 | 문서는 특정 지역에서만 제공된다고 명시 (지역 목록은 페이지 참조) |
 | 지원 형식 | PDF, JPG/JPEG, PNG, TIFF/TIF, DOC/DOCX, PPT/PPTX |
+| 품질 개선 | 2026-12 릴리즈 노트: 스캔 문서의 회전된 텍스트·표 처리 개선, 서명 감지를 타이핑·전자 서명으로 확장 |
+| 바운딩 박스 | 페이지를 이미지로 바꾼 뒤 파싱하며, 바운딩 박스는 그 이미지의 왼쪽 위 기준 픽셀 위치. `imageOutputPath`로 페이지 이미지를 저장해 `document.pages[].image_uri`에 그림 |
 | 입력 | 바이너리 데이터. Spark `binaryFile` 리더의 바이너리 열 |
 | 권한 | 페이지에 명시 없음. 이미지 영속화(image persistence)를 쓸 때는 대상 Unity Catalog 볼륨 권한을 확인하라고 안내 |
 
@@ -193,6 +196,7 @@ FROM main.docs.parsed;
 
 ## 주의사항
 
+- **사용량은 시스템 테이블로 추적합니다.** `system.ai_gateway.usage`가 AI Functions 사용량(실행자, 요청 지연과 실패, `ai_parse_document`의 성공·실패 페이지 수)을 기록합니다.
 - **상태 라벨을 확인합니다.** `(Beta)` 함수를 핵심 파이프라인에 넣기 전 상세 문서와 릴리즈 노트를 확인합니다.
 - **`ai_decide` 문법 버전을 명시합니다.** version 1.0 문법은 2027-02-01부터 지원되지 않습니다.
 - **`ai_extract`의 NULL 입력 행을 `IS NULL`로 찾지 않습니다.** `is_variant_null(result:response)` 또는 `content IS NULL`을 씁니다.
@@ -219,3 +223,4 @@ FROM main.docs.parsed;
 - [ai_mask now supports a version 2.0 signature (Beta)](https://docs.databricks.com/aws/en/release-notes/product/2026/november#ai_mask-now-supports-a-version-20-signature-beta)
 - [What's coming — ai_forecast version 2](https://docs.databricks.com/aws/en/release-notes/whats-coming#ai_forecast-version-2-will-soon-be-available-by-default-for-workspaces-with-the-compliance-security-profile-enabled)
 - [What's coming — Version 1.0 syntax for ai_decide](https://docs.databricks.com/aws/en/release-notes/whats-coming#upcoming-breaking-change-version-10-syntax-for-ai_decide-will-no-longer-be-supported)
+- [Release notes, 2026년 12월](https://docs.databricks.com/aws/en/release-notes/product/2026/december)

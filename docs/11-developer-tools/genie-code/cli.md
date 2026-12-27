@@ -1,6 +1,6 @@
 # Genie Code CLI
 
-> 기준일: 2026-12-14 · 근거: 공식 문서 · 상태: **GA** · 수준: 200
+> 기준일: 2026-12-28 · 근거: 공식 문서 · 상태: **GA** · 수준: 200
 
 ## 왜 필요한가
 
@@ -26,6 +26,13 @@ curl -fsSL https://github.com/databricks/genie-code-cli/releases/latest/download
 
 Windows(PowerShell)는 문서가 `powershell -ExecutionPolicy Bypass -c "irm .../install.ps1 | iex"` 형식을 안내합니다. 문서는 경로의 나머지 부분을 생략해 표기하므로, 정확한 URL은 공식 문서의 설치 안내에서 복사합니다.
 
+> **참고** 버전 0.5.1 이상은 지원되는 Windows 11 기기에서 실행 격리로 Microsoft Execution Containers(MXC)를 기본 사용합니다. MXC는 관리자 설정 없이 로컬 명령을 격리합니다. MXC를 쓸 수 없거나 정책·네트워크 설정으로 막혀 있으면, 구성한 Windows 샌드박스가 있으면 그것을, 없으면 읽기 전용 권한으로 동작합니다. 자동 MXC 선택을 끄려면 `%USERPROFILE%\.genie\config.toml`을 다음과 같이 고친 뒤 CLI를 다시 시작합니다.
+
+```toml
+[features]
+prefer_mxc = false
+```
+
 설치 후 확인과 갱신은 다음과 같습니다.
 
 ```bash
@@ -39,7 +46,7 @@ genie update
 
 ### 사전 요건과 인증
 
-- **Databricks CLI 1.0.0 이상** 이 별도로 설치되어 있어야 합니다. Genie Code CLI는 인증과 `databricks genie` 명령에 Databricks CLI를 씁니다.
+- 현재 문서의 사전 요건에는 Databricks CLI 별도 설치 요건이 없습니다. 이전 문서에 있던 Databricks CLI 1.0.0 이상 별도 설치 요건은 2026-12-17 문서 갱신에서 삭제되었습니다.
 - 실행 시 Databricks CLI 프로필을 고르거나, 프로필이 없으면 인증합니다.
 - 프로필은 Unity Gateway를 통해 모델에 접근하는 데 쓰입니다. 다른 워크스페이스를 보려면 다른 프로필을 씁니다.
 - 문서는 "Only OAuth machine-to-machine (M2M) authentication is supported."라고 명시합니다. 사용자 신원으로 로그인하는 방식이 어떻게 맞는지는 문서만으로 확정하기 어려우므로, 실제 환경에서 인증 방식을 확인합니다.

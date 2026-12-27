@@ -1,6 +1,6 @@
 # Model Serving 커스텀 모델
 
-> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 200
+> 기준일: 2026-12-28 · 근거: 공식 문서 · 수준: 200
 
 Model Serving은 등록된 모델을 REST 엔드포인트로 노출하는 관리형 서빙 기능입니다. 이 페이지는 **커스텀 모델**(MLflow 형식의 Python 모델)의 엔드포인트를 다룹니다. Foundation Model APIs와 외부 모델은 [Foundation Model APIs](foundation-model-apis.md)에서, 게이트웨이 거버넌스는 [Unity Gateway](unity-gateway.md)에서 다룹니다.
 
@@ -166,7 +166,9 @@ databricks permissions get serving-endpoints <endpoint-id>
 
 - **엔드포인트 이름과 모델 버전을 분리하십시오.** 클라이언트는 엔드포인트 이름만 알고, 교체는 서빙 엔티티 업데이트로 하는 구성이 유지보수에 좋습니다.
 - **Unity Catalog 모델을 우선 쓰십시오.** 문서가 "My models - Unity Catalog"를 권장합니다.
-- **생성자 계정 상태를 확인하십시오.** 문서는 엔드포인트를 만든 사람이 워크스페이스 멤버에서 빠지면 업데이트가 `PERMISSION_DENIED`로 실패한다고 설명합니다. 생성자 계정에 의존하지 않도록 서비스 프린시펄로 엔드포인트를 관리하는 구성은 설계 제안이며, 문서의 강제 규정은 아닙니다.
+- **생성자 계정 상태를 확인하십시오.** 문서는 엔드포인트를 만든 사람이 워크스페이스 멤버에서 빠지면 업데이트가 `PERMISSION_DENIED`로 실패한다고 설명합니다. 또한 엔드포인트는 만든 신원(identity)으로 Unity Catalog 리소스에 접근하며 이 설정은 생성 후 바꿀 수 없으므로, 문서는 오래 쓸 엔드포인트를 서비스 프린시펄로 만들라고 권장합니다.
+- **경로 최적화(Route optimization)는 생성 시점에 정하십시오.** 문서는 경로 최적화를 엔드포인트를 만들 때만 켤 수 있다고 설명합니다. 생성 요청에서 `name` 옆에 `"route_optimized": true`를 추가합니다.
+- **생성 전에 Unity Catalog 권한을 확인하십시오.** 문서는 모델의 카탈로그에 `USE CATALOG`, 스키마에 `USE SCHEMA`, 모델에 `EXECUTE`가 필요하다고 적습니다.
 - **운영 엔드포인트는 스케일 투 제로를 끄십시오.**
 - **삭제 전에 호출하는 클라이언트를 확인하십시오.** 삭제는 되돌릴 수 없습니다.
 

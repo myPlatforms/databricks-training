@@ -1,6 +1,6 @@
 # 서버리스 이그레스와 NCC
 
-> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 300
+> 기준일: 2026-12-28 · 근거: 공식 문서 · 수준: 300
 
 ## 한눈에 보기
 
@@ -20,7 +20,7 @@
 
 ### 서버리스 이그레스 제어
 
-문서 기준 Enterprise 요금제가 필요합니다. 적용 대상은 노트북, Lakeflow Jobs, SQL 웨어하우스, Lakehouse//RT (Beta), Lakeflow pipelines, Model Serving, Data Quality Monitoring, Databricks Apps(제한적 지원)입니다. 네트워크 정책 관리 문서는 네트워크 정책이 Databricks Apps의 이그레스 제한에도 적용된다고 설명합니다.
+문서 기준 Enterprise 요금제가 필요합니다. 적용 대상은 노트북, Lakeflow Jobs, SQL 웨어하우스, Lakehouse//RT (Public Preview), Lakeflow pipelines, Model Serving, Data Quality Monitoring, Databricks Apps(제한적 지원)입니다. 네트워크 정책 관리 문서는 네트워크 정책이 Databricks Apps의 이그레스 제한에도 적용된다고 설명합니다.
 
 네트워크 접근 모드는 두 가지입니다.
 
@@ -41,6 +41,7 @@ Restricted Access에서 허용되는 목적지는 다음과 같습니다.
 | 다른 Databricks 워크스페이스 | 정책에 나열해야 하며, 목적지 워크스페이스의 인그레스 규칙도 허용해야 함 |
 | 워크스페이스 자체 S3 버킷, 필수 시스템 테이블, 읽기 전용 샘플 데이터 | 암시적으로 허용 |
 | Model Serving 외부 모델 제공자와 MCP 서버 | Restricted 모드에서 DNS 이름을 추가해야 함 |
+| Databricks Sandbox | 지원 리전에서 이그레스 제어를 켜면 네트워크 정책이 Sandbox에서 실행되는 코드가 시작하는 아웃바운드 연결을 통제함. Sandbox 접근 주체나 Sandbox로 들어오는 연결은 통제하지 않음 |
 
 > **참고** 문서에는 네트워크 정책을 NCC나 계정 설정을 통해 연결하는 구체 절차가 이 페이지 범위에서 명시되지 않았습니다. 정책 연결 절차는 "Manage network policies for serverless egress control" 페이지에서 확인하십시오.
 

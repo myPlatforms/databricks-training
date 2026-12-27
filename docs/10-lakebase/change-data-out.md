@@ -1,6 +1,6 @@
 # 변경 데이터 반출: CDF와 논리 복제
 
-> 기준일: 2026-10-28 · 근거: 공식 문서 · 수준: 300
+> 기준일: 2026-12-28 · 근거: 공식 문서 · 수준: 300
 
 이 페이지는 Lakebase 안에서 일어난 **변경(삽입·수정·삭제)** 을 밖으로 내보내는 두 기능을 다룹니다.
 
@@ -73,7 +73,7 @@ CDF는 Postgres의 쓰기 로그(write-ahead log)에서 변경을 읽어 Delta �
 
 **사전 준비**
 
-1. 프로젝트의 Postgres 버전이 16, 17, 18 중 하나인지 확인합니다.
+1. 프로젝트의 Postgres 버전이 16, 17, 18, 19 중 하나인지 확인합니다.
 2. 워크스페이스 관리자가 워크스페이스의 **Previews** 페이지에서 프리뷰를 켭니다.
 3. 피드를 설정하는 사용자는 대상 카탈로그와 스키마에서 `USE CATALOG`, `USE SCHEMA`, `CREATE TABLE` 권한이 있어야 합니다.
 4. Postgres 역할은 프로젝트에 대해 **CAN MANAGE** 권한이 있어야 합니다. 프로젝트 소유자는 기본으로 가집니다.
@@ -111,7 +111,21 @@ ALTER TABLE playing_with_lakebase REPLICA IDENTITY FULL;
 
 Branch overview > Lakebase CDF 탭에서 **Disable** 을 누르고 확인합니다. 피드는 프로젝트의 모든 스키마에 대해 중지되며 컴퓨트를 다시 시작하지는 않는다고 문서가 설명합니다.
 
-> **참고** 문서는 CDF를 프로그램으로 관리하는 방법으로 Postgres REST API와 Databricks SDK를 가리킵니다. 이 페이지 근거 문서에는 CDF 전용 CLI 명령이나 파라미터 이름이 없으므로 여기에 쓰지 않습니다. 자동화하기 전에 해당 API 레퍼런스를 확인하십시오.
+> **참고** 프로그램으로 보면 피드 하나는 CDF 구성(CDF configuration)입니다. 구성 하나가 한 데이터베이스의 Postgres 스키마 하나를 Unity Catalog 스키마 하나로 복제합니다. 구성 ID 기본값은 Postgres 스키마 이름이며, 다른 ID를 쓰려면 `cdf_config_id`(Databricks CLI에서는 `--cdf-config-id`)를 넘깁니다. ID는 소문자로 시작하고 소문자·숫자·밑줄만 쓰며 최대 63자입니다. 만든 구성은 바꿀 수 없습니다.
+
+데이터베이스의 피드 목록과 구성 하나는 다음 명령으로 조회합니다. 구성 이름은 데이터베이스 리소스 이름 뒤에 `cdf-configs/<config-id>`를 붙인 형식입니다.
+
+```bash
+# 데이터베이스의 피드(CDF 구성) 목록
+databricks postgres list-cdf-configs \
+  projects/my-project/branches/production/databases/databricks-postgres
+
+# 피드 하나의 구성 조회
+databricks postgres get-cdf-config \
+  projects/my-project/branches/production/databases/databricks-postgres/cdf-configs/public
+```
+
+테이블별 상태는 구성 이름을 `list-cdf-statuses`에 넘겨 조회하고, 테이블 하나는 구성 이름 뒤에 `cdf-statuses/<table-name>`(Postgres 테이블 이름)을 붙여 조회합니다. Python SDK에서는 `w.postgres.list_cdf_configs`, `get_cdf_config`, `list_cdf_statuses`, `get_cdf_status`를 씁니다. 자동화하기 전에 해당 API 레퍼런스를 확인하십시오.
 
 ### 2.5 제약과 주의
 

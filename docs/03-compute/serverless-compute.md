@@ -1,6 +1,6 @@
 # 서버리스 컴퓨트
 
-> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 200
+> 기준일: 2026-12-28 · 근거: 공식 문서 · 수준: 200
 
 서버리스 컴퓨트(Serverless compute)는 노트북, 워크플로(Job), Lakeflow 파이프라인을 Databricks가 관리하는 온디맨드 자원에서 실행하는 방식입니다. 이 페이지는 서버리스가 어떤 워크로드를 지원하는지, 환경 버전(Environment version)과 기본 환경(Base environment)이 무엇인지, 노트북과 Job에서 각각 어떻게 설정하는지, 성능 모드와 타임아웃을 다룹니다. 제약과 지원 기능의 세부 목록은 [서버리스 제약과 지원 기능](serverless-limitations.md) 페이지에 있습니다.
 
@@ -88,7 +88,7 @@ Job에서는 **Configure environment** 대화상자의 **Base environment** 드�
 
 - **수동 연결**: 노트북 상단의 컴퓨트 드롭다운에서 **Serverless** 를 고릅니다.
 - **자동 연결**: 새 노트북은 다른 리소스를 고르지 않은 상태에서 코드를 실행하면 서버리스가 기본으로 선택됩니다.
-- **Git 폴더와 번들**: Shared Serverless(Beta)로 `pyproject.toml`에서 정의한 컴퓨트와 환경을 여러 파일이 함께 쓸 수 있습니다. 번들에서는 번들 루트의 `pyproject.toml`에 정의한 환경을 쓰며, 워크스페이스 관리자가 **Previews** 페이지에서 Project-Scoped Shared Compute를 켜야 합니다.
+- **Git 폴더와 번들**: Shared Serverless(Beta)로 `pyproject.toml`에서 정의한 컴퓨트와 환경을 여러 파일이 함께 쓸 수 있습니다. 번들에서는 번들 루트의 `pyproject.toml`에 정의한 환경을 쓰며, 워크스페이스 관리자가 **Previews** 페이지에서 Project-Scoped Shared Compute를 켜야 합니다. What's coming 페이지에 따르면 서버리스 컴퓨트 요건을 충족하는 컴플라이언스 보안 프로필 워크스페이스에서도 Shared Serverless가 곧 기본으로 제공될 예정이며, 그전까지는 워크스페이스 관리자가 Previews 페이지에서 Project-Scoped Shared Compute 프리뷰를 켤 수 있습니다.
 
 서버리스 노트북에서 지원하는 기능의 예는 다음과 같습니다.
 
@@ -198,3 +198,4 @@ Job으로 옮길 때는 같은 코드를 노트북 태스크로 등록하고, �
 - [2026년 10월 릴리즈 노트: Shared Serverless (Beta)](https://docs.databricks.com/aws/en/release-notes/product/2026/october#shared-serverless-beta)
 - [Genie Migrate for Serverless (Beta) (릴리즈 노트, 2026년 11월)](https://docs.databricks.com/aws/en/release-notes/product/2026/november#genie-migrate-for-serverless-beta)
 - [Serverless rate limits are now in Beta (릴리즈 노트, 2026년 11월)](https://docs.databricks.com/aws/en/release-notes/product/2026/november#serverless-rate-limits-are-now-in-beta)
+- [Shared Serverless will soon be available by default for workspaces with the compliance security profile enabled (What's coming)](https://docs.databricks.com/aws/en/release-notes/whats-coming#shared-serverless-will-soon-be-available-by-default-for-workspaces-with-the-compliance-security-profile-enabled)

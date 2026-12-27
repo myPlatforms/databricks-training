@@ -1,6 +1,6 @@
 # 대시보드 작성: 데이터셋·위젯·필터·파라미터
 
-> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 200
+> 기준일: 2026-12-28 · 근거: 공식 문서 · 수준: 200
 
 ## 한눈에 보기
 
@@ -48,7 +48,7 @@ AI/BI 대시보드는 데이터셋을 공유 단위로 만들고, 필터와 파�
 
 위젯은 시각화, 필터, 텍스트 상자, 이미지로 나뉩니다. 공식 문서 기준으로 위젯 하나는 데이터셋의 결과를 받아 그립니다. 시각화 종류는 막대, 선, 영역, 산점도, 원형, 히트맵, 피벗 테이블 등 여러 가지입니다.
 
-텍스트 위젯과 위젯 제목에는 리치 텍스트를 쓸 수 있습니다. 2026-08-06 릴리즈 노트에 따르면 제목과 설명에 서식, 링크, 표를 넣을 수 있습니다. 2026-09-17 릴리즈 노트에는 제목이나 설명에 `@`를 입력하면 살아 있는(live) 서식 지정 지표 참조를 넣을 수 있다는 항목도 있습니다.
+텍스트 위젯과 위젯 제목에는 리치 텍스트를 쓸 수 있습니다. 2026-08-06 릴리즈 노트에 따르면 제목과 설명에 서식, 링크, 표를 넣을 수 있습니다. 2026-09-17 릴리즈 노트에는 제목이나 설명에 `@`를 입력하면 살아 있는(live) 서식 지정 지표 참조를 넣을 수 있다는 항목도 있습니다. 2026-12-03 릴리즈 노트에 따르면 영역, 막대, 선, 산점도 차트에는 사용자 지정 툴팁(custom tooltip)을 쓸 수 있습니다. 기본 호버 내용을 작성자가 쓴 서식 텍스트로 바꾸며, 데이터와 필터의 값을 넣을 수 있습니다.
 
 ### 필터의 종류와 범위
 
@@ -69,6 +69,21 @@ AI/BI 대시보드는 데이터셋을 공유 단위로 만들고, 필터와 파�
 | 위젯 필터(Widget-level filter) | 작성자가 정한 고정 값 | 해당 위젯에만 적용. 뷰어는 바꿀 수 없음 |
 
 활성 필터 바(Active filter bar)에는 "All"이 아닌 글로벌 필터, 페이지 필터, 교차 필터가 표시됩니다.
+
+다른 시각화를 필터링하지 않고 차트에서 한 시리즈만 보려면, 차트 범례에서 해당 시리즈를 오른쪽 클릭해 분리(isolate)합니다.
+
+### 날짜 수준 드릴다운
+
+차트의 날짜 축이 Yearly, Monthly, Daily처럼 두 개 이상의 날짜 수준을 제공하면, 뷰어가 기간으로 드릴다운하고 수준을 바꿀 수 있습니다. 차트가 제공할 수준은 대시보드 작성자가 고릅니다.
+
+| 조작 | 동작 |
+|---|---|
+| 데이터 포인트 오른쪽 클릭 → **Drill down** | 선택한 기간으로 필터링하고 다음 하위 수준을 표시. 더 세밀한 수준이 있을 때만 나타남 |
+| **Drill up** | 시각화 헤더에서 한 수준 위로 돌아감 |
+| **View time by** | 필터링 없이 수준을 바꿈. 활성 필터 바에 필터를 추가하지 않음 |
+| **Reset to default** | 작성자가 정한 수준으로 되돌리고, 차트의 드릴다운과 교차 필터 선택을 지움 |
+
+드릴다운은 같은 데이터셋을 쓰는 다른 시각화를 교차 필터링하고, 드릴한 기간의 필터를 활성 필터 바에 추가합니다. 다른 시각화의 날짜 수준은 바뀌지 않습니다. 대시보드 URL이 차트마다 드릴 수준을 저장하므로 새로 고치거나 링크를 공유해도 같은 화면이 복원됩니다. 차트 데이터를 내려받으면 차트에 보이는 수준과 드릴다운 상태로 내보냅니다.
 
 위젯 필터 표시기(widget filter indicator)는 시각화에 영향을 주는 대시보드 필터의 수를 위젯 헤더에 보여 줍니다. 글로벌 필터, 필터 위젯, 다른 위젯의 교차 필터 선택, 다른 페이지의 드릴 스루 선택을 셉니다. 위젯 자체의 선택, 위젯 필터, 위젯이 무시하는 필터, All로 설정된 필터는 세지 않습니다. 소스가 9개를 넘으면 9+로 표시합니다.
 
@@ -113,6 +128,8 @@ FROM catalog.schema.metric_view(discount => :discount)
 데이터셋을 **Export to Materialized View** 로 구체화된 뷰(materialized view)로 내보낼 수 있습니다. 구체화된 뷰는 결과를 캐시하고 일정에 따라 갱신합니다. 기본적으로 대시보드에 함께 추가되며, 끌 수 있습니다.
 
 상태 라벨에는 주의가 필요합니다. 데이터셋 구체화 문서 페이지에는 Beta 라벨이 없지만, 2026-10-01 릴리즈 노트는 "Materialize SQL datasets"를 Beta로 표기합니다. 같은 문서의 메트릭 뷰 내보내기는 Public Preview로 표기되어 있습니다. 세 표기가 엇갈리므로 이 장에서는 릴리즈 노트의 Beta를 기준으로 쓰고, 실제 적용 전에 대상 워크스페이스에서 확인하십시오.
+
+> **참고** 예정 변경(What's coming)에 따르면 2027-01-20부터 AI/BI Dashboard Materialization이 기본으로 켜집니다. 구체화는 데이터셋 결과를 미리 계산해 저장하므로, 대시보드가 더 적은 웨어하우스 쿼리로 더 빨리 렌더링됩니다.
 
 ### 주요 한도
 
@@ -195,3 +212,4 @@ FROM catalog.schema.metric_view(discount => :discount)
 - [AI/BI 릴리즈 노트 (2026)](https://docs.databricks.com/aws/en/ai-bi/release-notes/2026)
 - [Dashboard relationships are now generally available (AI/BI 릴리즈 노트)](https://docs.databricks.com/aws/en/ai-bi/release-notes/2026#dashboard-relationships-are-now-generally-available)
 - [Value lists for AI/BI dashboard parameters are generally available (릴리즈 노트, 2026년 11월)](https://docs.databricks.com/aws/en/release-notes/product/2026/november#value-lists-for-aibi-dashboard-parameters-are-generally-available)
+- [AI/BI Dashboard Materialization will soon be enabled by default (What's coming)](https://docs.databricks.com/aws/en/release-notes/whats-coming#aibi-dashboard-materialization-will-soon-be-enabled-by-default)

@@ -1,6 +1,6 @@
 # Agent Bricks CLI로 에이전트 개발하기
 
-> 기준일: 2026-12-14 · 근거: 공식 문서 · 수준: 200
+> 기준일: 2026-12-28 · 근거: 공식 문서 · 수준: 200
 
 ## 왜 필요한가
 
@@ -8,7 +8,7 @@
 
 Agent Bricks CLI(`agentbricks`)는 이 준비 작업을 프로젝트 템플릿으로 묶습니다. 프로젝트를 만들면 에이전트 코드, 선언형 설정 파일(`agent.toml`), 채팅 앱, 트레이싱 연결이 함께 생깁니다. 로컬 실행과 배포도 같은 CLI에서 합니다.
 
-> **참고** 이 CLI는 공식 문서에서 Beta로 표기되어 있습니다. 퀵스타트 페이지는 "This feature is in Beta. No workspace setting is required to enable it."라고 명시합니다.
+> **참고** 이 CLI는 공식 문서에서 Beta로 표기되어 있습니다. 퀵스타트와 CLI 문서는 사전 요건으로 워크스페이스 관리자가 Previews 페이지에서 **Agent Memory Sessions** 프리뷰를 켜야 한다고 명시합니다. 기본 프로젝트가 메모리·세션 저장소를 쓰기 때문입니다. 예전 문서의 "No workspace setting is required to enable it." 문구는 2026-12-16 갱신에서 삭제되었습니다.
 
 ## 어떻게 동작하는가
 
@@ -87,7 +87,7 @@ agentbricks sessions bind my-agent-sessions
 agentbricks memory bind my-agent-memory
 ```
 
-세션은 한 번의 상호작용 상태(대화 기록, 도구 호출 결과)를 담고, 메모리는 여러 대화에 걸친 사실이나 결정을 담습니다. 두 저장소는 독립적이므로 세션을 지워도 메모리는 남습니다. 두 저장소 모두 Lakebase 위에 있다고 문서가 설명합니다. 자세한 내용은 [에이전트 메모리와 세션](https://docs.databricks.com/aws/en/agents/custom-agents/stateful-agents) 문서를 참고하십시오.
+세션은 한 번의 상호작용 상태(대화 기록, 도구 호출 결과)를 담고, 메모리는 여러 대화에 걸친 사실이나 결정을 담습니다. 두 저장소는 독립적이므로 세션을 지워도 메모리는 남습니다. 두 저장소 모두 Lakebase 위에 있다고 문서가 설명합니다. 메모리 문서는 Memory History로 메모리 쓰기를 출처까지 추적하고 메모리 항목의 버전을 비교할 수 있다고 소개합니다. 자세한 내용은 [에이전트 메모리와 세션](https://docs.databricks.com/aws/en/agents/custom-agents/stateful-agents) 문서를 참고하십시오.
 
 ### 4. 트레이싱 연결
 
@@ -206,6 +206,7 @@ agent = create_react_agent(
 - **Python 버전**: 퀵스타트의 요구 사항은 Python 3.11 이상이며, 문서는 Python 3.12를 권장합니다. Agent Bricks CLI 문서는 패키지 자체는 Python 3.10에서도 설치되지만, 생성된 프로젝트에는 Python 3.11 이상이 필요하다고 설명합니다.
 - **`uv` 필요**: `init`, `dev`, `deploy`는 프로젝트 실행에 `uv`를 씁니다. 설치 실패 시 문서가 안내하는 명령은 `pip install --only-binary :all: databricks-agentbricks`와 `uv tool install --python 3.12 databricks-agentbricks`입니다.
 - **배포 권한**: `agentbricks deploy`를 실행하는 사용자는 앱, 저장소, MLflow 실험을 만들거나 관리할 권한이 있어야 합니다. 문서는 `--auth app` 도구에 한해 앱 서비스 프린시펄에 접근을 부여한다고 설명합니다.
+- **`FEATURE_DISABLED` 오류**: 워크스페이스에서 Agent Memory Sessions 프리뷰가 꺼져 있으면 deploy, memory, sessions 명령이 `FEATURE_DISABLED`로 실패합니다. `agent.toml`이 메모리나 세션 저장소를 바인드하면 `agentbricks deploy`는 아무것도 만들기 전에 멈춥니다. 관리자에게 프리뷰를 켜 달라고 요청하거나(적용에 몇 분 걸릴 수 있음), `agentbricks memory unbind`·`agentbricks sessions unbind`로 저장소 없이 배포합니다. 저장소 없이 배포하면 장기 메모리나 대화 기록 없이 실행됩니다.
 - **로컬 실행의 메모리 상태**: 로컬 채팅 앱은 메모리가 "Not connected"로 표시될 수 있습니다. 배포 전에 원격 저장소 연결을 확인하십시오.
 - **템플릿 모델 값**: 모델 값은 `agent/agent.py`에 있습니다. 엔드포인트 이름을 바꿀 때 이 파일과 `agent.toml`을 함께 확인하십시오.
 
